@@ -1,0 +1,38 @@
+{# 글 본문 그리기 — 종류: p h2 h3 ul ol note table #}
+{% macro render_body(body) %}
+{% set ns = namespace(h=0) %}
+{% for kind, content in body %}
+{% if kind == 'p' %}<p>{{ content|rich }}</p>
+{% elif kind == 'h2' %}{% set ns.h = ns.h + 1 %}<h2 id="s{{ ns.h }}">{{ content|plain }}</h2>
+{% elif kind == 'h3' %}<h3>{{ content|plain }}</h3>
+{% elif kind == 'ul' %}<ul>{% for li in content %}<li>{{ li|rich }}</li>{% endfor %}</ul>
+{% elif kind == 'ol' %}<ol>{% for li in content %}<li>{{ li|rich }}</li>{% endfor %}</ol>
+{% elif kind == 'note' %}<p class="note">{{ content|rich }}</p>
+{% elif kind == 'table' %}<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table class="cols-{{ content.head|length }}">{% if content.caption %}<caption>{{ content.caption }}</caption>{% endif %}<thead><tr>{% for h in content.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in content.rows %}<tr>{% for c in r %}{% if loop.first %}<th scope="row">{{ c|rich }}</th>{% else %}<td>{{ c|rich }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endfor %}
+{% endmacro %}
+
+{# 목차 — 중간 제목(h2)이 3개 이상일 때만 #}
+{% macro render_toc(body, has_faq=false) %}
+{% set heads = body|selectattr('0', 'equalto', 'h2')|list %}
+{% if heads|length >= 3 %}
+<nav class="toc" aria-label="목차">
+  <b>목차</b>
+  <ol>
+    {% for kind, content in heads %}<li><a href="#s{{ loop.index }}">{{ content|plain }}</a></li>
+    {% endfor %}
+    {% if has_faq %}<li><a href="#faq">자주 묻는 질문</a></li>{% endif %}
+  </ol>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# 질문과 답 #}
+{% macro render_faq(items, open_first=false) %}
+<div class="faq">
+  {% for f in items %}
+  <details{% if f.id %} id="{{ f.id }}"{% endif %}{% if open_first and loop.first %} open{% endif %}><summary>{{ f.q|plain }}</summary><div class="a">{{ f.a|rich }}</div></details>
+  {% endfor %}
+</div>
+{% endmacro %}

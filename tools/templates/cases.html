@@ -14,6 +14,7 @@
       <button type="button" aria-pressed="true" data-filter="all">전체 {{ cases|length }}건</button>
       {% for t in case_tags %}<button type="button" aria-pressed="false" data-filter="{{ t }}">{{ t }}</button>{% endfor %}
     </div>
+    <h2 class="sr-only">공개 공실개발 사례</h2>
     <div class="case-list" id="case-list">
       {% for c in cases %}{% include "_case_row.html" %}{% endfor %}
       <p class="case-empty" id="case-empty" hidden>해당 조건의 공개 사례가 아직 없습니다. 비슷한 조건이라면 문의를 남겨주세요.</p>
@@ -31,6 +32,10 @@
     <ul class="type-grid">
       {% for t in case_types %}<li><b>{{ t.name }}</b><p>{{ t.desc }}</p></li>{% endfor %}
     </ul>
+    <div class="section-head" style="margin-top:clamp(40px,5vw,64px);margin-bottom:24px">
+      <h3>내 공간과 가까운 유형의 가이드</h3>
+    </div>
+    <p class="chips">{% for t in pillar.types %}<a href="{{ t.href }}">{{ t.name }}</a>{% endfor %}<a href="/guide">공실 해결 가이드</a></p>
   </div>
 </section>
 

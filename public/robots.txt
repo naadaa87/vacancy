@@ -1,3 +1,7 @@
+# 공백 (vacancy.co.kr)
+# 검색엔진과 AI 검색·답변 서비스(GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended 등)의 수집을 막지 않습니다.
+# AI용 요약: https://vacancy.co.kr/llms.txt
+
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -7,6 +11,7 @@ Disallow: /reset-password
 Disallow: /setup-check
 Disallow: /documents/
 Disallow: /center
+Disallow: /search
 Disallow: /cdn-cgi/
 
 Sitemap: https://vacancy.co.kr/sitemap.xml

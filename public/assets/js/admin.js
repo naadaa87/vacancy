@@ -506,7 +506,23 @@
           '<label class="pj-switch"><input type="checkbox" name="digest"' + (ST.digest === 'on' ? ' checked' : '') + '><span><b>임대인·파트너에게 아침 요약 메일 보내기</b><br><span class="muted-s">기한이 오늘·내일인 일, 내일 일정이 있는 분에게만 하루 한 통 보냅니다. 받는 분이 직접 끌 수도 있습니다. 꺼 두면 알림함에만 표시됩니다(처음에는 꺼져 있습니다).</span></span></label>' +
           '<label class="pj-switch" style="margin-top:0"><input type="checkbox" name="digest_admin"' + (ST.digest_admin !== 'off' ? ' checked' : '') + '><span><b>관리자 요약 메일 받기</b><br><span class="muted-s">답변 대기 문의, 승인 대기, 지급 요청, 오늘·내일 일정과 기한을 모아 문의 알림 받는 주소로 보냅니다.</span></span></label>' +
           '<p class="muted-s" style="margin-top:8px">기한·일정 알림은 한국시간 오전 8시 이후 홈페이지에 첫 방문이 있을 때 하루 한 번 실행됩니다. 마지막 실행: ' + esc(ST.daily_last || '아직 없음') + '</p>' +
-          '<p style="margin-top:10px"><button type="button" class="btn btn-outline btn-sm" id="set-run">지금 한 번 보내 보기</button></p></div></div></form>' : '');
+          '<p style="margin-top:10px"><button type="button" class="btn btn-outline btn-sm" id="set-run">지금 한 번 보내 보기</button></p></div></div></form>' : '') +
+        '<div class="card" style="margin-top:14px"><h2>검색엔진에 알리기</h2><div class="grid2"><div>' +
+          '<p class="muted-s">글을 새로 올리거나 고친 뒤 누르면 사이트맵에 있는 모든 주소를 네이버·Bing 등(IndexNow 참여 검색엔진)에 바로 알립니다. 하루에 여러 번 누를 필요는 없고, 내용이 바뀐 날 한 번이면 충분합니다.</p>' +
+          '<p style="margin-top:10px"><button type="button" class="btn btn-ink btn-sm" id="set-indexnow">바뀐 내용 알리기</button> <span class="muted-s" id="set-indexnow-r"></span></p></div><div>' +
+          '<ul class="todo">' +
+          '<li><span class="dot"></span><div><b>구글</b><p>구글은 이 방식을 쓰지 않습니다. 서치 콘솔에 사이트맵(<code>/sitemap.xml</code>)을 한 번 제출해 두면 알아서 가져갑니다.</p></div></li>' +
+          '<li><span class="dot"></span><div><b>새 글 구독 주소</b><p>RSS: <code>/rss.xml</code> — 네이버 서치어드바이저의 ‘RSS 제출’에 넣어 두세요.</p></div></li>' +
+          '</ul></div></div></div>';
+      var ib = $('#set-indexnow');
+      if (ib) ib.onclick = function () {
+        var out = $('#set-indexnow-r'); ib.disabled = true; out.textContent = '보내는 중…';
+        post('/api/admin/indexnow', {}).then(function (j) {
+          ib.disabled = false;
+          if (!j.ok) { out.textContent = '보내지 못했습니다. ' + ((j.results || []).map(function (r) { return r.name + ' ' + (r.status || '연결 실패'); }).join(', ') || errText(j)); return; }
+          out.textContent = j.dry ? '시험 환경이라 실제로 보내지는 않았습니다. 보낼 주소 ' + j.count + '개' : '주소 ' + j.count + '개를 알렸습니다. (' + j.results.filter(function (r) { return r.ok; }).map(function (r) { return r.name; }).join(', ') + ')';
+        });
+      };
       var sf = $('#set-center');
       if (sf) {
         sf.onsubmit = function (e) { e.preventDefault(); post('/api/admin/settings', { action: 'save', pay_note: sf.pay_note.value, digest: sf.digest.checked ? 'on' : 'off', digest_admin: sf.digest_admin.checked ? 'on' : 'off' }).then(function (j) { toast(j.ok ? '저장했습니다.' : errText(j), !j.ok); }); };

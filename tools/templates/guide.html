@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_body.html" import render_body, render_toc, render_faq %}
+{% block ogtype %}article{% endblock %}
+{% block head %}
+<meta property="article:published_time" content="{{ pillar.date }}T09:00:00+09:00">
+<meta property="article:modified_time" content="{{ pillar.updated }}T09:00:00+09:00">
+{% endblock %}
+{% block main %}
+<section class="page-head" style="border-bottom:0;padding-bottom:0">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>공실 해결 가이드</span></div>
+    <div class="article-head">
+      <p class="meta"><span class="cat">가이드</span>게시 <time datetime="{{ pillar.date }}">{{ pillar.date|replace('-', '.') }}</time>{% if pillar.updated != pillar.date %} · 수정 <time datetime="{{ pillar.updated }}">{{ pillar.updated|replace('-', '.') }}</time>{% endif %} · 공백 편집</p>
+      <h1>{{ pillar.h1 }}</h1>
+      <p class="summary">{{ pillar.lead }}</p>
+    </div>
+  </div>
+</section>
+<section class="section-tight" style="padding-top:0">
+  <div class="wrap">
+    <article class="article">
+      <div class="answer-box"><b>핵심 요약</b><p>{{ pillar.answer|rich }}</p></div>
+      <nav class="toc" aria-label="목차">
+        <b>목차</b>
+        <ol>
+          {% for kind, content in pillar.body|selectattr('0', 'equalto', 'h2') %}<li><a href="#s{{ loop.index }}">{{ content|plain }}</a></li>
+          {% endfor %}
+          <li><a href="#types">공실 유형별 가이드</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      {{ render_body(pillar.body) }}
+    </article>
+  </div>
+</section>
+
+<section class="section section-alt" id="types">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>공실 유형별 가이드</h2>
+      <p>같은 공실이라도 층과 건물 유형에 따라 먼저 볼 것이 다릅니다. 내 공간과 가까운 유형을 고르세요.</p>
+    </div>
+    <ul class="guide-types">
+      {% for t in pillar.types %}
+      <li><a href="{{ t.href }}"><b>{{ t.name }}</b><p>{{ t.desc }}</p><span class="go">읽기</span></a></li>
+      {% endfor %}
+    </ul>
+    <div class="section-foot"><a class="link-more" href="/insights/">인사이트 {{ insights|length }}편 모두 보기</a><a class="link-more" href="/cases">실제 개발사례</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="faq">자주 묻는 질문</h2>
+    </div>
+    {{ render_faq(pillar.faq) }}
+    <div class="section-foot"><a class="link-more" href="/faq">질문 더 보기</a><a class="link-more" href="/glossary">용어 사전</a></div>
+  </div>
+</section>
+
+{% include "_cta.html" %}
+{% endblock %}

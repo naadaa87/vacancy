@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>검색</span></div>
+    <h1>사이트 검색</h1>
+    <form class="search-form" id="search-form" action="/search" method="get" role="search">
+      <label class="sr-only" for="q">검색어</label>
+      <input id="q" type="search" name="q" placeholder="예: 렌트프리, 지하 상가, 환산보증금" autocomplete="off" autofocus>
+      <button class="btn btn-ink" type="submit">검색</button>
+    </form>
+    <p class="search-hint">가이드, 인사이트, 개발사례, 자주 묻는 질문, 용어 사전을 한 번에 찾습니다.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ol class="search-results" id="search-results"></ol>
+    <div class="search-suggest" id="search-suggest">
+      <b>많이 찾는 주제</b>
+      <p class="chips">
+        {% for k in ['2층 상가', '지하', '엘리베이터', '렌트프리', '환산보증금', '상가 MD', '마스터리스', '건축물대장', '공실 비용', '파티룸', '무인', '매각'] %}<a href="/search?q={{ k|urlencode }}">{{ k }}</a>{% endfor %}
+      </p>
+      <ul class="ref-links">
+        <li><a href="/guide"><b>공실 해결 가이드</b><span>원인 진단부터 여섯 가지 선택지까지</span></a></li>
+        <li><a href="/faq"><b>자주 묻는 질문</b><span>비용, 기간, 운영, 계약</span></a></li>
+        <li><a href="/glossary"><b>용어 사전</b><span>{{ glossary|length }}개 용어</span></a></li>
+      </ul>
+    </div>
+    <noscript><p>검색은 자바스크립트가 켜져 있어야 동작합니다. <a href="/insights/">인사이트 목록</a>, <a href="/faq">자주 묻는 질문</a>, <a href="/glossary">용어 사전</a>에서 직접 찾아보실 수 있습니다.</p></noscript>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/assets/js/search.js?v={{ build_id }}" defer></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>용어 사전</span></div>
+    <h1>공실·상가 임대 용어 사전</h1>
+    <p>상가 임대차와 공실개발을 이야기할 때 자주 나오는 말 {{ glossary|length }}개를 쉬운 말로 풀었습니다. 법령과 통계에 관한 용어는 조문과 조사 기준을 따랐습니다.</p>
+    <nav class="anchor-nav" aria-label="용어 분류">
+      {% for g in glossary_groups %}<a href="#g{{ loop.index }}">{{ g }} <small>{{ glossary|selectattr('group', 'equalto', g)|list|length }}</small></a>{% endfor %}
+    </nav>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap glossary">
+    {% for g in glossary_groups %}
+    <section class="gloss-group" id="g{{ loop.index }}" aria-labelledby="hg{{ loop.index }}">
+      <h2 id="hg{{ loop.index }}">{{ g }}</h2>
+      <dl>
+        {% for t in glossary if t.group == g %}
+        <div class="term" id="{{ t.id }}">
+          <dt>{{ t.term }}{% if t.aka %} <small>{{ t.aka }}</small>{% endif %}</dt>
+          <dd>{{ t.def|rich }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endfor %}
+    <p class="footnote">법령 관련 설명은 상가건물 임대차보호법, 민법, 건축법, 공중위생관리법의 일반적인 내용이며, 통계 용어는 한국부동산원 상업용부동산 임대동향조사의 기준입니다. 개별 사안은 전문가 확인이 필요합니다. 내용 확인일 {{ glossary_updated|replace('-', '.') }}.</p>
+    <ul class="ref-links">
+      <li><a href="/guide"><b>공실 해결 가이드</b><span>원인 진단부터 여섯 가지 선택지까지</span></a></li>
+      <li><a href="/faq"><b>자주 묻는 질문</b><span>비용, 기간, 운영, 계약에 대한 질문과 답</span></a></li>
+      <li><a href="/insights/"><b>인사이트</b><span>유형별 가이드와 실무 글 {{ insights|length }}편</span></a></li>
+    </ul>
+  </div>
+</section>
+{% include "_cta.html" %}
+{% endblock %}

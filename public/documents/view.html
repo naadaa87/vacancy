@@ -6,7 +6,9 @@
 <title>받은 자료 — 공백</title>
 <meta name="description" content="공백에서 보낸 자료">
 <link rel="canonical" href="https://vacancy.co.kr/documents/view">
-<meta name="robots" content="noindex, nofollow"><meta property="og:type" content="website">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="주식회사 블랭크">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="공백 — 주식회사 블랭크">
 <meta property="og:title" content="받은 자료 — 공백">
 <meta property="og:description" content="공백에서 보낸 자료">
@@ -14,36 +16,54 @@
 <meta property="og:image" content="https://vacancy.co.kr/assets/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="받은 자료 — 공백">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="받은 자료 — 공백">
+<meta name="twitter:description" content="공백에서 보낸 자료">
+<meta name="twitter:image" content="https://vacancy.co.kr/assets/img/og-image.png">
 <meta name="theme-color" content="#ffffff">
 <meta name="naver-site-verification" content="7954f0bb4985fce76a2252cdb7864c21b9d7d73e" />
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202611200020">
+<link rel="stylesheet" href="/assets/css/site.css?v=202611291629">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@graph": [
   {
-   "@type": "Organization",
+   "@type": [
+    "Organization",
+    "ProfessionalService"
+   ],
    "@id": "https://vacancy.co.kr/#org",
    "name": "주식회사 블랭크",
    "alternateName": [
     "공백",
     "GONG BAEK",
-    "BLANK Co., Ltd."
+    "BLANK Co., Ltd.",
+    "공실개발 솔루션 공백"
    ],
    "url": "https://vacancy.co.kr",
-   "logo": "https://vacancy.co.kr/assets/img/og-image.png",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://vacancy.co.kr/icon-512.png",
+    "width": 512,
+    "height": 512
+   },
+   "image": "https://vacancy.co.kr/assets/img/og-image.png",
+   "description": "주식회사 블랭크의 공실개발 솔루션 공백. 임대가 나가지 않는 상가·건물·비선호층 공실을 진단하고 수익모델 기획, 공간개발, 오픈, 운영체계까지 연결합니다.",
+   "slogan": "비어 있는 공간을, 운영 가능한 수익자산으로.",
    "email": "spaceblank0100@gmail.com",
    "telephone": "+82-10-2384-9580",
    "founder": {
     "@type": "Person",
+    "@id": "https://vacancy.co.kr/about#ceo",
     "name": "최시준"
    },
    "address": {
@@ -52,6 +72,33 @@
     "addressLocality": "강남구",
     "addressRegion": "서울특별시",
     "addressCountry": "KR"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "대한민국"
+   },
+   "knowsAbout": [
+    "상가 공실",
+    "건물 공실 해결",
+    "공실개발",
+    "공실 진단",
+    "상가 MD 구성",
+    "공간 수익성 평가",
+    "예약형 공간대여",
+    "파티룸 운영",
+    "무인매장 운영",
+    "상가 임대차",
+    "운영위탁",
+    "마스터리스",
+    "건물 밸류업"
+   ],
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer service",
+    "telephone": "+82-10-2384-9580",
+    "email": "spaceblank0100@gmail.com",
+    "availableLanguage": "Korean",
+    "url": "https://vacancy.co.kr/contact"
    }
   },
   {
@@ -59,10 +106,20 @@
    "@id": "https://vacancy.co.kr/#website",
    "url": "https://vacancy.co.kr",
    "name": "공백 — 주식회사 블랭크",
+   "alternateName": "공백",
+   "description": "주식회사 블랭크의 공실개발 솔루션 공백. 임대가 나가지 않는 상가·건물·비선호층 공실을 진단하고 수익모델 기획, 공간개발, 오픈, 운영체계까지 연결합니다.",
    "publisher": {
     "@id": "https://vacancy.co.kr/#org"
    },
-   "inLanguage": "ko-KR"
+   "inLanguage": "ko-KR",
+   "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+     "@type": "EntryPoint",
+     "urlTemplate": "https://vacancy.co.kr/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+   }
   },
   {
    "@type": "BreadcrumbList",
@@ -129,6 +186,8 @@
       <li><a href="/about">회사소개</a></li>
       <li><a href="/partners">파트너</a></li>
       <li><a href="/insights/">인사이트</a></li>
+      <li><a href="/guide">공실 해결 가이드</a></li>
+      <li><a href="/faq">자주 묻는 질문</a></li>
       <li><a href="/assessment">공간 사전진단</a></li>
       <li><a href="/contact">문의하기</a></li>
       <li><a href="/center">임대인센터</a></li>
@@ -192,11 +251,18 @@
           <a href="/center">임대인센터</a>
         </div>
         <div>
+          <strong>자료</strong>
+          <a href="/guide">공실 해결 가이드</a>
+          <a href="/insights/">인사이트</a>
+          <a href="/faq">자주 묻는 질문</a>
+          <a href="/glossary">용어 사전</a>
+          <a href="/search">사이트 검색</a>
+        </div>
+        <div>
           <strong>회사</strong>
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-          <a href="/insights/">인사이트</a>
         </div>
         <div>
           <strong>문의</strong>
@@ -226,8 +292,8 @@
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202611200020" defer></script>
-<script src="/assets/js/site.js?v=202611200020" defer></script>
+<script src="/assets/js/track.js?v=202611291629" defer></script>
+<script src="/assets/js/site.js?v=202611291629" defer></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search), t=q.get('t'), d=q.get('d');

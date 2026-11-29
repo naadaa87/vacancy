@@ -9,16 +9,18 @@ gongbaek-site/
 │  ├─ index.html, solution.html, models.html, cases.html, brands.html,
 │  │  about.html, partners.html, assessment.html, insights.html, contact.html,
 │  │  privacy.html, terms.html, 404.html
-│  ├─ insights/*.html   ← 인사이트 칼럼 6편
-│  ├─ assets/css/site.css · assets/js/*.js · assets/img/og-image.png
+│  ├─ guide.html, faq.html, glossary.html, search.html   ← 공실 해결 가이드 · 자주 묻는 질문 · 용어 사전 · 사이트 검색
+│  ├─ insights/*.html   ← 인사이트 글 19편
+│  ├─ assets/css/site.css · assets/js/*.js · assets/img/og-image.png · assets/img/og/*.png (글별 공유 이미지)
 │  ├─ _headers, _redirects, robots.txt, sitemap.xml, site.webmanifest, favicon.*
+│  ├─ rss.xml, llms.txt, llms-full.txt, search-index.json   ← 새 글 구독 · AI 검색용 요약 · 사이트 검색 색인 (빌드할 때 자동 생성)
 ├─ functions/api/            ← 서버 기능 (문의 접수, 회원가입·로그인, 마이페이지, 관리자)
 ├─ functions/_middleware.js  ← *.pages.dev 미리보기 주소 정리
 ├─ lib/server.js             ← 서버 공통 모듈 (DB 자동 생성, 비밀번호·세션, 메일)
 ├─ lib/analytics.js          ← 홈페이지 방문 집계 (KPI 리포트)
 ├─ lib/center.js             ← 임대인센터 공통 (프로젝트·권한·익명 처리)
 ├─ lib/workspace.js          ← 임대인센터 업무 기능 (알림·일정·확인 요청·하루 요약)
-└─ tools/               ← 콘텐츠 데이터(data.py)와 HTML 생성 스크립트(build.py). 배포에는 포함되지 않음
+└─ tools/               ← 콘텐츠(data.py · content_seo.py · content_articles.py)와 HTML 생성 스크립트(build.py). 배포에는 포함되지 않음
 ```
 
 ---
@@ -229,11 +231,15 @@ gongbaek-site/
 GitHub 웹에서 파일을 열고 연필 아이콘(Edit) → 수정 → Commit 하면 1~2분 안에 자동 재배포됩니다.
 
 ### 수치·사례·브랜드를 한 곳에서 관리 — `tools/data.py` + 빌드
-모든 페이지의 숫자, 사례, 브랜드, 모델, 연혁, 인사이트 글, SEO 문안은 `tools/data.py` 한 파일에 있습니다.
-이 파일을 고친 뒤 아래 명령을 실행하면 `public/`의 HTML이 모두 다시 생성됩니다.
+모든 페이지의 숫자, 사례, 브랜드, 모델, 연혁, 페이지별 제목·설명은 `tools/data.py`에 있고, 검색용 글은 아래 두 파일에 있습니다.
+
+- `tools/content_articles.py` — 인사이트 글 (유형별 가이드, 주제 글)
+- `tools/content_seo.py` — 공실 해결 가이드(`/guide`), 자주 묻는 질문(`/faq`), 용어 사전(`/glossary`), 예전 글 6편의 핵심 요약·질문
+
+고친 뒤 아래 명령을 실행하면 `public/`의 HTML과 사이트맵, RSS, AI용 요약, 검색 색인, 글별 공유 이미지가 모두 다시 생성됩니다.
 
 ```bash
-pip install jinja2          # 최초 1회
+pip install jinja2 pillow   # 최초 1회 (pillow 는 글별 공유 이미지를 만들 때 씁니다. 없으면 이미지만 건너뜁니다)
 python3 tools/build.py      # public/ 생성
 python3 tools/serve.py      # 로컬 미리보기 → http://localhost:8787
 ```
@@ -250,17 +256,48 @@ python3 tools/serve.py      # 로컬 미리보기 → http://localhost:8787
 | 개발모델 · 프로세스 · 서비스 유형 · 협업 방식 | `MODELS`, `PROCESS`, `SERVICE_TYPES`, `COLLAB` |
 | 연혁 · 대표 소개 · 일하는 원칙 | `TIMELINE`, `CEO`, `PRINCIPLES` |
 | 운영 브랜드 (노출 여부는 `public: True/False`) | `BRANDS` |
-| 인사이트 글 | `INSIGHTS` |
-| 페이지 제목·설명(SEO) | `PAGES` |
+| 인사이트 글 (2026-09 이전 6편) | `INSIGHTS` — 핵심 요약·질문·분류는 `content_seo.py`의 `INSIGHT_META` |
+| 인사이트 글 (새 글) | `content_articles.py`의 `ARTICLES` |
+| 페이지 제목·설명·주제어(SEO) | `PAGES` |
+| 공식 채널 주소 (네이버 블로그·플레이스, 인스타그램 등) | `SITE["same_as"]` — 실제 운영하는 주소만 넣으세요 |
 | 평가 플랫폼(BLANK SPACE INDEX) 주소 | `SITE["index_url"]` — 오픈 후 주소를 넣으면 회사소개에 버튼이 생깁니다 |
 | Cloudflare Web Analytics | `SITE["cf_analytics_token"]` |
+
+### 새 글 올리기 (`tools/content_articles.py`)
+`ARTICLES` 목록 맨 위에 아래 모양으로 하나를 더하고 빌드하면, 글 페이지·목록·사이트맵·RSS·검색 색인·공유 이미지·AI용 요약에 한꺼번에 반영됩니다.
+
+```python
+{
+    "slug": "영문-주소",                 # /insights/영문-주소 가 됩니다. 한번 정하면 바꾸지 마세요.
+    "title": "검색하는 사람이 쓰는 말로 쓴 제목",
+    "summary": "목록과 검색 결과에 보이는 두 문장 요약",
+    "date": "2026-12-10",               # 게시일. 나중에 고치면 "updated": "날짜" 를 더합니다.
+    "category": "유형별 가이드",         # 유형별 가이드 / 선택·계약 / 운영·수익 / 기초·확인
+    "keywords": ["주제어1", "주제어2"],
+    "answer": "질문에 바로 답하는 두세 문장. 글 맨 위 ‘핵심 요약’에 나옵니다.",
+    "body": [
+        ("p", "문단. [[보이는 글|/주소]] 로 링크, **굵게** 로 강조."),
+        ("h2", "중간 제목"),
+        ("ul", ["항목 1", "항목 2"]),
+        ("table", {"head": ["구분", "내용"], "rows": [["가", "나"]], "caption": "출처·기준"}),
+        ("note", "주의 사항이나 기준을 적는 회색 상자"),
+    ],
+    "faq": [{"q": "질문", "a": "답"}],   # 글 아래 ‘자주 묻는 질문’ + 검색엔진용 구조화 데이터
+    "sources": [{"name": "출처 이름", "url": "https://…"}],
+    "related": ["다른-글-slug"],
+},
+```
+
+- 통계와 법령은 출처와 기준 시점을 본문에 적습니다. 확인하지 못한 수치는 쓰지 않습니다.
+- 글을 올리거나 고친 뒤에는 관리자 화면 **설정 점검 → 검색엔진에 알리기** 버튼을 한 번 누르면 네이버·Bing에 바로 전달됩니다.
+- 분기마다 한국부동산원 통계가 새로 나오면 `data.py`의 `MARKET`과 통계 글(`vacancy-rate-statistics`)의 표를 함께 고칩니다.
 
 ---
 
 ## 4. 로고·사진 교체
 - **로고**: 현재는 SVG로 재구성한 마크(`base.html`의 `.brand-mark`)와 워드마크를 씁니다. 원본 로고를 쓰려면 `public/assets/img/logo.svg`(또는 png)를 넣고 `tools/templates/base.html`의 `<svg class="brand-mark">` 부분을 `<img src="/assets/img/logo.svg" alt="공백" height="34">`로 바꾼 뒤 빌드하세요. 파비콘은 `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-512.png`를 같은 이름으로 교체하면 됩니다.
 - **현장 사진**: 사례 카드는 사진 없이도 완결되도록 만들었습니다. 사진을 넣으려면 `public/assets/img/cases/홍대.jpg` 같은 파일을 두고 `_case_row.html`에 `<img>`를 추가하면 됩니다. 권장 비율 4:3, 가로 1600px, 같은 밝기로 통일.
-- **OG 이미지**(카카오톡·SNS 미리보기): `public/assets/img/og-image.png` (1200×630)
+- **OG 이미지**(카카오톡·SNS 미리보기): `public/assets/img/og-image.png` (1200×630). 인사이트 글과 가이드·질문·용어 페이지는 제목이 들어간 이미지를 빌드할 때 자동으로 만듭니다(`public/assets/img/og/`, 틀은 `tools/og.py`).
 
 ---
 
@@ -280,15 +317,29 @@ python3 tools/serve.py      # 로컬 미리보기 → http://localhost:8787
 
 ## 6. 검색엔진 등록 (배포 후)
 1. Google Search Console: 속성 추가 → `vacancy.co.kr` → DNS 확인 → **Sitemaps**에 `https://vacancy.co.kr/sitemap.xml` 제출
-2. 네이버 서치어드바이저: 사이트 등록 → 소유 확인(HTML 태그 방식이면 `base.html` `<head>`에 메타태그 추가 후 빌드) → 사이트맵 제출
-3. Cloudflare Web Analytics: Pages 프로젝트 → **Metrics → Enable Web Analytics** (또는 토큰을 `SITE["cf_analytics_token"]`에 입력)
+2. 네이버 서치어드바이저: 사이트 등록 → 소유 확인(HTML 태그 방식이면 `base.html` `<head>`에 메타태그 추가 후 빌드) → **요청 → 사이트맵 제출**에 `sitemap.xml`, **RSS 제출**에 `https://vacancy.co.kr/rss.xml`
+3. Bing Webmaster Tools: 사이트 추가(구글 서치 콘솔에서 가져오기 가능) → 사이트맵 제출. ChatGPT 검색과 Copilot이 Bing 색인을 함께 씁니다.
+4. 다음(Daum): 검색등록(register.search.daum.net)에서 사이트 주소 등록
+5. Cloudflare Web Analytics: Pages 프로젝트 → **Metrics → Enable Web Analytics** (또는 토큰을 `SITE["cf_analytics_token"]`에 입력)
+
+### 검색·AI 검색을 위해 사이트에 들어 있는 것
+| 항목 | 위치 | 설명 |
+|---|---|---|
+| 사이트맵 | `/sitemap.xml` | 페이지마다 실제 수정일이 들어갑니다 (글은 `date`/`updated`, 나머지는 템플릿의 마지막 커밋 날짜) |
+| RSS | `/rss.xml` | 인사이트 새 글 목록 |
+| IndexNow | `/{키}.txt` + 관리자 **설정 점검 → 검색엔진에 알리기** | 네이버·Bing 등에 바뀐 주소를 바로 알립니다. 키는 `SITE["indexnow_key"]`와 `functions/api/admin/indexnow.js`의 `KEY`가 같아야 합니다 |
+| AI용 요약 | `/llms.txt`, `/llms-full.txt` | 회사 정보·핵심 페이지·전체 글을 마크다운으로 정리한 파일 |
+| 구조화 데이터 | 각 페이지 `<script type="application/ld+json">` | 회사(Organization), 서비스, 글(BlogPosting), 질문(FAQPage), 용어(DefinedTermSet), 사례 목록, 경로(Breadcrumb) |
+| 수집 허용 | `/robots.txt` | 검색엔진과 AI 검색 로봇을 막지 않습니다. 회원·관리 화면과 `/search`만 제외 |
+
+> Cloudflare 대시보드 **Security → Settings → Bot traffic**의 AI 크롤러 설정(또는 AI Crawl Control)에서 AI 검색 로봇을 차단하도록 켜 두면 robots.txt와 상관없이 막힙니다. ChatGPT·Perplexity 같은 AI 검색 답변에 노출되려면 ‘검색’과 ‘사용자 요청’ 용도의 로봇은 허용으로 두세요.
 
 ---
 
 ## 7. 페이지 구성
 | 주소 | 내용 |
 |---|---|
-| `/` | 홈 — 핵심 메시지, 검증 수치, 시장 통계, 판단 기준, 5단계 프로세스, 수익 구조, 대표 사례 3건, 모델, 브랜드, 사전진단, 문의 |
+| `/` | 홈 — 핵심 메시지, 검증 수치, 시장 통계, 상황별 바로가기(유형별 가이드 연결), 판단 기준, 5단계 프로세스, 수익 구조, 대표 사례 3건, 모델, 브랜드, 사전진단, 최근 글, 문의 |
 | `/solution` | 공실개발 솔루션 — 5단계, 서비스 유형 5가지, 산출물 7종, 협업 방식 3가지, 의뢰 후 진행 관리(임대인센터 안내), FAQ |
 | `/models` | 개발모델 6군 — 유리한 조건과 확인 사항, 필수 고지 |
 | `/cases` | 개발사례 6건(필터) + 공실 유형별 접근 9가지 |
@@ -296,6 +347,10 @@ python3 tools/serve.py      # 로컬 미리보기 → http://localhost:8787
 | `/about` | 회사소개 — 시작한 이유, 연혁, 대표, 일하는 원칙, 회사 정보, BLANK SPACE INDEX 안내 |
 | `/partners` | 파트너 — 3자 역할, 협업 유형 5가지, 대가 고지 |
 | `/assessment` | 공간 사전진단 — 4단계 입력 → 모델별 적합도·확인 과제·다음 단계 (브라우저 안에서만 계산) |
-| `/insights`, `/insights/*` | 인사이트 칼럼 6편 |
+| `/insights`, `/insights/*` | 인사이트 글 19편 — 분류(유형별 가이드 · 선택·계약 · 운영·수익 · 기초·확인), 핵심 요약, 목차, 자주 묻는 질문, 참고 자료, 함께 읽을 글 |
+| `/guide` | 공실 해결 가이드 — 네 가지 원인, 다섯 가지 진단 질문, 여섯 가지 선택지 비교, 유형별 가이드 8편 연결 |
+| `/faq` | 자주 묻는 질문 35개 (서비스 범위 · 비용과 계약 · 진행 과정 · 운영 · 매각과 자산가치 · 파트너) |
+| `/glossary` | 공실·상가 임대 용어 사전 36개 |
+| `/search` | 사이트 검색 — 가이드·글·사례·질문·용어를 브라우저 안에서 검색 (검색어를 서버로 보내지 않음) |
 | `/contact` | 문의 — 실제 전송 폼, 개인정보 동의, 접수 완료 화면 |
 | `/privacy`, `/terms` | 개인정보처리방침, 이용약관 |

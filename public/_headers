@@ -11,6 +11,16 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/rss.xml
+  Cache-Control: public, max-age=3600
+/llms.txt
+  Cache-Control: public, max-age=3600
+/llms-full.txt
+  Cache-Control: public, max-age=3600
+/search-index.json
+  Cache-Control: public, max-age=600
+  X-Robots-Tag: noindex
+
 /account
   Cache-Control: no-store
 /admin

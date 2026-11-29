@@ -5,24 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.desc }}">
-<link rel="canonical" href="{{ site.domain }}{{ page.path if page.path != '/' else '/' }}">
-{% if page_id == '404' or page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
-<meta property="og:type" content="website">
+<link rel="canonical" href="{{ site.domain }}{{ page.path }}">
+{% if page_id == '404' or page.noindex %}<meta name="robots" content="noindex, nofollow">
+{% else %}<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+{% endif %}
+{% if page.keywords %}<meta name="keywords" content="{{ page.keywords|join(', ') }}">
+{% endif %}
+<meta name="author" content="{{ site.company }}">
+<meta property="og:type" content="{% block ogtype %}website{% endblock %}">
 <meta property="og:site_name" content="공백 — 주식회사 블랭크">
 <meta property="og:title" content="{{ page.title }}">
 <meta property="og:description" content="{{ page.desc }}">
 <meta property="og:url" content="{{ site.domain }}{{ page.path }}">
-<meta property="og:image" content="{{ site.domain }}/assets/img/og-image.png">
+<meta property="og:image" content="{{ site.domain }}{{ og_image or '/assets/img/og-image.png' }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ page.title }}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.title }}">
+<meta name="twitter:description" content="{{ page.desc }}">
+<meta name="twitter:image" content="{{ site.domain }}{{ og_image or '/assets/img/og-image.png' }}">
 <meta name="theme-color" content="#ffffff">
 <meta name="naver-site-verification" content="7954f0bb4985fce76a2252cdb7864c21b9d7d73e" />
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/assets/css/site.css?v={{ build_id }}">
@@ -49,7 +59,7 @@
     <nav class="site-nav" aria-label="주요 메뉴">
       <ul>
         {% for key, label, href in nav %}
-        <li><a href="{{ href }}"{% if page_id == key or (page_id == 'insight' and key == 'insights') or (page_id == 'case' and key == 'cases') %} aria-current="page"{% endif %}>{{ label }}</a></li>
+        <li><a href="{{ href }}"{% if page_id == key or (page_id in ['insight', 'guide', 'faq', 'glossary'] and key == 'insights') or (page_id == 'case' and key == 'cases') %} aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
       </ul>
     </nav>
@@ -67,6 +77,8 @@
       {% for key, label, href in nav %}
       <li><a href="{{ href }}">{{ label }}</a></li>
       {% endfor %}
+      <li><a href="/guide">공실 해결 가이드</a></li>
+      <li><a href="/faq">자주 묻는 질문</a></li>
       <li><a href="/assessment">공간 사전진단</a></li>
       <li><a href="/contact">문의하기</a></li>
       <li><a href="/center">임대인센터</a></li>
@@ -100,11 +112,18 @@
           <a href="/center">임대인센터</a>
         </div>
         <div>
+          <strong>자료</strong>
+          <a href="/guide">공실 해결 가이드</a>
+          <a href="/insights/">인사이트</a>
+          <a href="/faq">자주 묻는 질문</a>
+          <a href="/glossary">용어 사전</a>
+          <a href="/search">사이트 검색</a>
+        </div>
+        <div>
           <strong>회사</strong>
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-          <a href="/insights/">인사이트</a>
         </div>
         <div>
           <strong>문의</strong>

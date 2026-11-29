@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_body.html" import render_faq %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>자주 묻는 질문</span></div>
+    <h1>공실개발, 자주 묻는 질문</h1>
+    <p>상담에서 건물주와 임대인이 가장 많이 묻는 내용을 주제별로 모았습니다. 찾는 답이 없으면 <a href="/contact">문의</a>로 남겨 주세요.</p>
+    <nav class="anchor-nav" aria-label="질문 주제">
+      {% for g in faq_hub %}<a href="#{{ g.id }}">{{ g.name }} <small>{{ g['items']|length }}</small></a>{% endfor %}
+    </nav>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap faq-hub">
+    {% for g in faq_hub %}
+    <section class="faq-group" id="{{ g.id }}" aria-labelledby="h-{{ g.id }}">
+      <h2 id="h-{{ g.id }}">{{ g.name }}</h2>
+      {{ render_faq(g['items']) }}
+    </section>
+    {% endfor %}
+    <p class="footnote">법령·세무·인허가에 관한 답은 일반적인 설명이며, 개별 사안은 계약 내용과 지역에 따라 달라질 수 있습니다. 내용 확인일 {{ faq_updated|replace('-', '.') }}.</p>
+    <ul class="ref-links">
+      <li><a href="/guide"><b>공실 해결 가이드</b><span>원인 진단부터 여섯 가지 선택지까지 한 번에 보기</span></a></li>
+      <li><a href="/glossary"><b>용어 사전</b><span>환산보증금, 렌트프리, 마스터리스 등 {{ glossary|length }}개 용어</span></a></li>
+      <li><a href="/insights/"><b>인사이트</b><span>유형별 가이드와 실무 글 {{ insights|length }}편</span></a></li>
+    </ul>
+  </div>
+</section>
+{% include "_cta.html" %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  function openHash(){
+    var id=decodeURIComponent(location.hash.slice(1)); if(!id) return;
+    var el=document.getElementById(id);
+    if(el&&el.tagName==='DETAILS'){el.open=true; el.scrollIntoView({block:'center'});}
+  }
+  openHash(); window.addEventListener('hashchange',openHash);
+})();
+</script>
+{% endblock %}

@@ -10,6 +10,7 @@
 
 <section class="section">
   <div class="wrap">
+    <h2 class="sr-only">공실 수익모델 여섯 가지</h2>
     <div class="models">
       {% for m in models %}
       <article class="model{% if m.id == 'stay' %} is-stay{% endif %}" id="model-{{ m.id }}">
@@ -24,6 +25,14 @@
       {% endfor %}
     </div>
     <div class="notice" style="margin-top:28px">{{ model_notice }}</div>
+    <p class="chips" style="margin-top:22px">
+      <a href="/insights/partyroom-space-conditions">파티룸·모임공간으로 쓸 수 있는 상가의 조건</a>
+      <a href="/insights/unmanned-is-not-unmanaged">무인 운영에서 실제로 생기는 일</a>
+      <a href="/insights/rental-vs-lodging">공간대여와 숙박업의 차이</a>
+      <a href="/insights/sublease-masterlease-management">전대·마스터리스·운영위탁의 차이</a>
+      <a href="/insights/sangga-md">상가 MD 구성 순서</a>
+      <a href="/guide">공실 해결 가이드</a>
+    </p>
   </div>
 </section>
 

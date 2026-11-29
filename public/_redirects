@@ -8,3 +8,8 @@
 /home         /          301
 /25           /insights/ 301
 /article/*    /insights/ 301
+# 자주 쓰는 다른 표기
+/guides       /guide     301
+/qna          /faq       301
+/blog         /insights/ 301
+/feed         /rss.xml   301

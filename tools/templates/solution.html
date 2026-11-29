@@ -96,6 +96,7 @@
       <details><summary>{{ f.q }}</summary><div class="a">{{ f.a }}</div></details>
       {% endfor %}
     </div>
+    <div class="section-foot"><a class="link-more" href="/faq">질문 {{ faq_hub|map(attribute='items')|map('length')|sum }}개 모두 보기</a><a class="link-more" href="/guide">공실 해결 가이드</a></div>
   </div>
 </section>
 

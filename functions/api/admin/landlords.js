@@ -47,7 +47,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     }
     const vals = [f.name, f.kind, f.company, f.phone, f.email, f.portal, f.memo];
     if (b.action === 'create') {
-      const u = f.email ? await DB.prepare(`SELECT id FROM users WHERE email = ?1 AND email_verified = 1`).bind(f.email).first() : null;
+      const u = f.email ? await DB.prepare(`SELECT id FROM users WHERE email = ?1`).bind(f.email).first() : null;
       const r = await DB.prepare(`INSERT INTO landlords (name, kind, company, phone, email, portal, memo, user_id, inquiry_id, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?10)`)
         .bind(...vals, u ? u.id : null, toInt(b.inquiry_id), now).run();
       return json({ ok: true, id: r.meta.last_row_id, linked: !!u }, 201);
@@ -55,7 +55,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const ex = await DB.prepare(`SELECT * FROM landlords WHERE id = ?1`).bind(toInt(b.id)).first();
     if (!ex) throw new HttpError('not_found', 404);
     let userId = ex.user_id;
-    if ((ex.email || '') !== (f.email || '')) { const u = f.email ? await DB.prepare(`SELECT id FROM users WHERE email = ?1 AND email_verified = 1`).bind(f.email).first() : null; userId = u ? u.id : null; }
+    if ((ex.email || '') !== (f.email || '')) { const u = f.email ? await DB.prepare(`SELECT id FROM users WHERE email = ?1`).bind(f.email).first() : null; userId = u ? u.id : null; }
     await DB.prepare(`UPDATE landlords SET name=?1, kind=?2, company=?3, phone=?4, email=?5, portal=?6, memo=?7, user_id=?8, updated_at=?9 WHERE id=?10`).bind(...vals, userId, now, ex.id).run();
     return json({ ok: true });
   }
@@ -82,7 +82,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const link = l.user_id ? `${origin}/center` : `${origin}/signup?email=${encodeURIComponent(l.email)}&next=${encodeURIComponent('/center')}`;
     const ok = await sendMail(env, { to: l.email, subject: '[공백] 임대인센터 이용 안내',
       html: mailLayout('임대인센터 이용 안내', `<p>${esc(l.name)}님, 공백입니다.</p><p>의뢰하신 건물의 진행 상황, 공백의 보고, 요청 자료를 임대인센터에서 한곳에서 확인하실 수 있습니다.</p>
-        ${l.user_id ? '' : '<p>처음이시면 <b>' + esc(l.email) + '</b> 주소로 회원가입하고 이메일 인증을 마쳐 주세요. 인증이 끝나면 자동으로 연결됩니다.</p>'}
+        ${l.user_id ? '' : '<p>처음이시면 <b>' + esc(l.email) + '</b> 주소로 회원가입해 주세요. 공백이 확인한 뒤 바로 연결해 드립니다.</p>'}
         <p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#e5501c;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600">임대인센터 열기</a></p>`),
       text: `${l.name}님, 공백입니다.\n의뢰하신 건물의 진행 상황을 임대인센터에서 확인하실 수 있습니다.\n${link}` });
     if (!ok) throw new HttpError('mail_failed', 502);

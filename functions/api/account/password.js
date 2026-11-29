@@ -1,8 +1,10 @@
 // POST /api/account/password — 비밀번호 변경
 import { handle, readJson, json, HttpError, db, requireUser, verifyPassword, hashPassword, passwordProblem, nowIso, getCookie, sha256, SESSION_COOKIE } from '../../../lib/server.js';
+import { isAdmin } from '../../../lib/server.js';
 export const onRequestPost = handle(async ({ request, env }) => {
   const b = await readJson(request);
   const u = await requireUser(env, request);
+  if (isAdmin(env, u)) throw new HttpError('validation', 422, { message: '관리자 계정은 여기서 바꿀 수 없습니다. 관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿉니다.' });
   if (!(await verifyPassword(String(b.current || ''), u.password_hash))) throw new HttpError('wrong_password', 401, { fields: ['current'] });
   const pwErr = passwordProblem(b.password);
   if (pwErr) throw new HttpError('validation', 422, { fields: ['password'], message: pwErr });

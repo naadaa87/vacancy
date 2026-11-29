@@ -20,11 +20,19 @@ export const onRequestGet = handle(async ({ request, env }) => {
     DB.prepare(`SELECT id, created_at, name, type, address FROM inquiries WHERE stage='new' AND created_at < ?1 ORDER BY id LIMIT 10`).bind(d2),
   ]);
   const one = r => (r.results && r.results[0]) || {};
+  // 임대인·파트너 명단과 같은 이메일로 가입했지만 아직 연결하지 않은 회원
+  let linkWaiting = [];
+  try {
+    const free = t => `(${t}.user_id IS NULL OR ${t}.user_id NOT IN (SELECT id FROM users))`;
+    const r = await DB.prepare(`SELECT 'landlord' kind, l.id, l.name, u.email FROM landlords l JOIN users u ON lower(u.email) = lower(l.email) WHERE ${free('l')}
+      UNION ALL SELECT 'partner' kind, p.id, p.name, u.email FROM partners p JOIN users u ON lower(u.email) = lower(p.email) WHERE ${free('p')} LIMIT 20`).all();
+    linkWaiting = r.results || [];
+  } catch (_) { /* 임대인센터 표가 아직 없을 때 */ }
   return json({
     ok: true,
     inquiries: one(inq), members: one(mem), deliveries: one(docs),
     series: series.results || [], by_type: byType.results || [], by_role: byRole.results || [], by_stage: byStage.results || [],
-    recent: recent.results || [], overdue: overdue.results || [],
+    recent: recent.results || [], overdue: overdue.results || [], link_waiting: linkWaiting,
     setup: { mail: mailConfigured(env), from: true, site_url: !!env.SITE_URL },
   });
 });

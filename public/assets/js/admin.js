@@ -46,9 +46,7 @@
       if (j.configured === false || j._status === 404) return gate('데이터베이스가 아직 연결되지 않았습니다. Cloudflare Pages에 D1 데이터베이스를 변수명 <b>DB</b>로 연결한 뒤 다시 배포해 주세요. <a href="/setup-check">설정 점검</a>');
       if (!j.user) return gate();
       if (!j.user.is_admin) {
-        return gate(j.user.email_verified
-          ? esc(j.user.email) + ' 계정에는 관리자 권한이 없습니다. Cloudflare 환경변수 <b>ADMIN_EMAILS</b>에 이 이메일을 넣고 다시 배포해 주세요.'
-          : '관리자 권한은 이메일 인증을 마친 계정에만 열립니다. <a href="/account">마이페이지</a>에서 인증 메일을 받아 인증해 주세요.', true);
+        return gate(esc(j.user.email) + ' 계정은 관리자 계정이 아닙니다. Cloudflare에 정해 둔 관리자 아이디(<b>ADMIN_ID</b>)와 비밀번호(<b>ADMIN_PASSWORD</b>)로 로그인해 주세요.', true);
       }
       ME = j.user; MAIL = !!j.mail;
       // 관리자 브라우저의 홈페이지 방문은 KPI 집계에서 뺍니다 (KPI 리포트 > 지표 설명에서 바꿀 수 있음)
@@ -164,7 +162,8 @@
       if (C && C.week_events && C.week_events.length) todo.push(['', '<a href="#/calendar">7일 안의 일정 ' + C.week_events.length + '건</a>', esc(C.week_events.slice(0, 2).map(function (e) { return e.date.slice(5).replace('-', '/') + (e.time ? ' ' + e.time : '') + ' ' + e.title; }).join(' · '))]);
       if (C && C.counts.overdue) todo.push(['amber', '<a href="#/projects">기한이 지난 추진사항 ' + C.counts.overdue + '건</a>', '담당 파트너에게 확인하거나 기한을 조정해 주세요.']);
       if (C && C.counts.stale) todo.push(['', '<a href="#/projects">2주 넘게 움직임이 없는 프로젝트 ' + C.counts.stale + '건</a>', '진행 상황을 한 줄이라도 남겨 두면 임대인이 안심합니다.']);
-      if (M.unverified) todo.push(['', '<a href="#/members?filter=unverified">이메일 미인증 회원 ' + M.unverified + '명</a>', '필요하면 회원 상세에서 인증 처리할 수 있습니다.']);
+      var LW = j.link_waiting || [];
+      if (LW.length) todo.push(['amber', '<a href="#/' + LW[0].kind + '/' + LW[0].id + '">임대인센터 연결 대기 ' + LW.length + '명</a>', esc(LW.slice(0, 3).map(function (x) { return x.name + '(' + x.email + ')'; }).join(', ')) + ' — 명단과 같은 이메일로 가입했습니다. 본인이 맞는지 확인한 뒤 상세 화면의 ‘회원 계정 연결’에서 연결해 주세요.']);
       if (!todo.length) todo.push(['green', '<b>지금 처리할 일이 없습니다.</b>', '새 문의가 들어오면 이곳과 메일로 알려드립니다.']);
 
       // 30일 추이
@@ -292,7 +291,7 @@
   function members() {
     setTitle('회원 관리');
     var p = qs(), filter = p.filter || 'all', q = '';
-    var opts = [['all', '전체 회원'], ['marketing', '마케팅 수신 동의'], ['unverified', '이메일 미인증']].concat(Object.keys(ROLE).map(function (k) { return [k, '구분: ' + ROLE[k]]; }));
+    var opts = [['all', '전체 회원'], ['marketing', '마케팅 수신 동의']].concat(Object.keys(ROLE).map(function (k) { return [k, '구분: ' + ROLE[k]]; }));
     view.innerHTML = '<div class="v-head"><div><h1>회원 관리</h1><p id="mem-sum">회원을 선택해 자료나 안내를 보낼 수 있습니다.</p></div><div class="acts"><a class="btn btn-outline btn-sm" id="mem-csv" href="#">엑셀(CSV) 내려받기</a></div></div>' +
       '<div class="fbar"><select id="mem-f">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === filter ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><input type="search" id="mem-q" placeholder="이름·이메일·연락처·소속 검색"></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="chk"><input type="checkbox" id="mem-all" aria-label="전체 선택"></th><th>가입일</th><th>이름</th><th>이메일</th><th>연락처</th><th>구분</th><th>소속</th><th>인증</th><th>수신동의</th><th class="num">문의</th><th class="num">받은 자료</th></tr></thead><tbody id="mem-body"></tbody></table></div>' +
@@ -362,7 +361,7 @@
           '<label id="rc-users"' + (userIds.length ? '' : ' hidden') + '><input type="radio" name="mode" value="users"' + (mode === 'users' ? ' checked' : '') + '><div><b>선택한 회원 ' + userIds.length + '명</b><span id="rc-users-names"></span></div></label>' +
           '<label id="rc-inq"' + (p.inquiry ? '' : ' hidden') + '><input type="radio" name="mode" value="inquiry"' + (mode === 'inquiry' ? ' checked' : '') + '><div><b>문의 고객</b><span id="rc-inq-name">문의 #' + esc(p.inquiry || '') + '</span></div></label>' +
           '<label><input type="radio" name="mode" value="segment"' + (mode === 'segment' ? ' checked' : '') + '><div><b>회원 그룹</b><span>그룹 전체에게 보냅니다 (최대 500명)</span>' +
-            '<select name="segment"><option value="all">전체 회원</option><option value="verified">이메일 인증 회원</option><option value="marketing">마케팅 수신 동의 회원</option>' + Object.keys(ROLE).map(function (k) { return '<option value="' + k + '">구분: ' + ROLE[k] + '</option>'; }).join('') + '</select></div></label>' +
+            '<select name="segment"><option value="all">전체 회원</option><option value="marketing">마케팅 수신 동의 회원</option>' + Object.keys(ROLE).map(function (k) { return '<option value="' + k + '">구분: ' + ROLE[k] + '</option>'; }).join('') + '</select></div></label>' +
           '<label><input type="radio" name="mode" value="emails"><div><b>이메일 직접 입력</b><span>회원이 아닌 분께 보낼 때 (최대 50개, 쉼표·줄바꿈 구분)</span><textarea name="emails" placeholder="name@example.com"></textarea></div></label>' +
         '</div><p class="muted-s" style="margin-top:10px" id="count-line"></p></div>' +
         '<div class="card"><h2>내용</h2>' +
@@ -493,7 +492,7 @@
           row(h.mail, '이메일 발송 (RESEND_API_KEY)', h.mail ? '문의 알림·회신·자료 발송 메일을 보낼 수 있습니다.' : 'Settings → Variables and Secrets에 Secret으로 추가') +
           row(h.mail_from_set, '보내는 주소 (CONTACT_FROM)', h.mail_from_default ? '기본값 noreply@vacancy.co.kr 사용 중 (Resend 도메인 인증 필요)' : '설정됨') +
           row(h.contact_to_set, '문의 알림 받는 주소 (CONTACT_TO)', h.contact_to_default ? '기본값 spaceblank0100@gmail.com 사용 중' : '설정됨') +
-          row(h.admin_set, '관리자 이메일 (ADMIN_EMAILS)', h.admin_default ? '기본값 spaceblank0100@gmail.com 사용 중' : '설정됨') +
+          row(h.admin_set, '관리자 아이디·비밀번호 (ADMIN_ID · ADMIN_PASSWORD)', '설정됨 — 바꾸려면 Cloudflare의 값을 고치고 다시 배포합니다') +
         '</ul></div><div><div class="card"><h2>운영 메모</h2><ul class="todo">' +
           '<li><span class="dot"></span><div><b>메일 발송 한도</b><p>Resend 무료 요금제는 하루 100통, 월 3,000통입니다. 뉴스레터를 자주 보내면 유료 요금제를 검토하세요.</p></div></li>' +
           '<li><span class="dot"></span><div><b>첨부 파일</b><p>파일은 데이터베이스에 나눠 저장합니다(10MB 이하). D1 무료 용량은 5GB입니다.</p></div></li>' +
@@ -694,7 +693,7 @@
     l = l || {};
     return '<div class="pj-fgrid"><div class="field"><label>이름·법인명</label><input type="text" name="name" value="' + esc(l.name || '') + '" required></div><div class="field"><label>구분</label><select name="kind"><option value="person">개인</option><option value="corp"' + (l.kind === 'corp' ? ' selected' : '') + '>법인</option></select></div>' +
       '<div class="field"><label>담당자·법인 정보</label><input type="text" name="company" value="' + esc(l.company || '') + '" placeholder="법인명, 담당자 직함 등"></div><div class="field"><label>연락처</label><input type="text" name="phone" value="' + esc(l.phone || '') + '"></div>' +
-      '<div class="field full"><label>이메일 <span class="muted-s">(이 주소로 가입·인증하면 임대인센터에 자동 연결)</span></label><input type="email" name="email" value="' + esc(l.email || '') + '"></div>' +
+      '<div class="field full"><label>이메일 <span class="muted-s">(이 주소로 가입하면 관리자 화면에서 연결할 수 있습니다)</span></label><input type="email" name="email" value="' + esc(l.email || '') + '"></div>' +
       '<div class="field full"><label>메모 <span class="muted-s">(관리자만)</span></label><textarea name="memo" rows="2" style="min-height:60px">' + esc(l.memo || '') + '</textarea></div></div>' +
       '<label class="pj-switch"><input type="checkbox" name="portal"' + (l.portal === 0 ? '' : ' checked') + '><span>임대인센터 접속 허용</span></label>';
   }
@@ -702,7 +701,7 @@
   function landlords() {
     setTitle('임대인');
     get('/api/admin/landlords').then(function (j) {
-      view.innerHTML = '<div class="v-head"><div><h1>임대인</h1><p>프로젝트를 의뢰한 임대인·건물주입니다. 이메일이 같은 회원이 인증을 마치면 임대인센터에 자동으로 연결됩니다.</p></div><div class="acts"><button type="button" class="btn btn-primary btn-sm" id="ll-new">새 임대인</button></div></div>' +
+      view.innerHTML = '<div class="v-head"><div><h1>임대인</h1><p>프로젝트를 의뢰한 임대인·건물주입니다. 같은 이메일로 회원가입하면 대시보드에 ‘연결 대기’로 표시되고, 상세 화면에서 연결하면 임대인센터가 열립니다.</p></div><div class="acts"><button type="button" class="btn btn-primary btn-sm" id="ll-new">새 임대인</button></div></div>' +
         '<form class="card form-v" id="ll-form" hidden style="margin-bottom:14px"><h2>새 임대인</h2>' + landlordForm() + '<button class="btn btn-ink btn-sm">등록</button></form>' +
         '<div class="fbar"><input type="search" id="ll-q" placeholder="이름·연락처·이메일·프로젝트 검색"></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름</th><th>구분</th><th>연락처</th><th>이메일</th><th>임대인센터</th><th class="num">프로젝트</th><th>등록일</th></tr></thead><tbody id="ll-body"></tbody></table></div>';
       var items = j.ok ? j.items : [];
@@ -728,14 +727,14 @@
       view.innerHTML = '<a class="back" href="#/landlords">← 임대인</a><div class="v-head"><div><h1>' + esc(l.name) + '</h1><p>' + (l.user_id ? '임대인센터 연결됨 (회원 ' + esc(l.user_name || '') + ')' : '아직 임대인센터에 연결되지 않았습니다') + (l.invited_at ? ' · 안내 메일 ' + day(l.invited_at) : '') + '</p></div>' +
         '<div class="acts">' + (l.email ? '<button type="button" class="btn btn-outline btn-sm" id="l-inv">임대인센터 안내 메일</button>' : '') + '<a class="btn btn-primary btn-sm" href="#/project/new">새 프로젝트</a></div></div>' +
         '<div class="grid2"><div><form class="card form-v" id="l-form"><h2>임대인 정보</h2>' + landlordForm(l) + '<button class="btn btn-ink btn-sm">저장</button></form>' +
-          '<div class="card"><h2>회원 계정 연결</h2><p class="muted-s" style="margin-bottom:10px">보통은 같은 이메일로 가입·인증하면 자동으로 연결됩니다. 다른 이메일로 가입한 경우에만 직접 연결하세요.</p><form class="inline-form" id="l-link"><input type="email" name="email" placeholder="회원 이메일"><button class="btn btn-outline btn-sm">연결</button>' + (l.user_id ? '<button type="button" class="btn btn-outline btn-sm" id="l-unlink">연결 해제</button>' : '') + '</form></div></div>' +
+          '<div class="card"><h2>회원 계정 연결</h2><p class="muted-s" style="margin-bottom:10px">회원가입한 이메일을 넣고 연결을 누르면 임대인센터가 열립니다. 본인이 맞는지 확인한 뒤 연결해 주세요.</p><form class="inline-form" id="l-link"><input type="email" name="email" placeholder="회원 이메일" value="' + (l.user_id ? '' : esc(l.email || '')) + '"><button class="btn btn-outline btn-sm">연결</button>' + (l.user_id ? '<button type="button" class="btn btn-outline btn-sm" id="l-unlink">연결 해제</button>' : '') + '</form></div></div>' +
         '<div><div class="card"><h2>프로젝트</h2><ul class="mini-list">' + (j.projects.map(function (x) { return '<li><a href="#/project/' + x.id + '">' + esc(x.code || '') + ' ' + esc(x.title) + '</a><span>' + pstage(x.stage) + (x.landlord_access ? '' : ' <span class="age">열람 꺼짐</span>') + '</span></li>'; }).join('') || '<li class="muted-s">프로젝트가 없습니다.</li>') + '</ul></div>' +
           '<div class="card"><h2>홈페이지 문의</h2><ul class="mini-list">' + (j.inquiries.map(function (o) { return '<li><a href="#/inquiry/' + o.id + '">#' + o.id + ' ' + esc(TYPE[o.type] || o.type) + ' · ' + esc(o.address) + '</a><span>' + stage(o.stage) + '</span></li>'; }).join('') || '<li class="muted-s">같은 이메일·연락처의 문의가 없습니다.</li>') + '</ul></div>' +
           '<div class="card"><h2>삭제</h2><p class="muted-s" style="margin-bottom:10px">연결된 프로젝트가 없을 때만 삭제할 수 있습니다.</p><button type="button" class="btn btn-outline btn-sm" id="l-del">임대인 삭제</button></div></div></div>';
       $('#l-form').onsubmit = function (e) { e.preventDefault(); var b = landlordBody(e.target.elements); b.action = 'update'; b.id = l.id; post('/api/admin/landlords', b).then(function (k) { if (k.ok) { toast('저장했습니다.'); landlordDetail(id); } else toast(errText(k), true); }); };
       var inv = $('#l-inv'); if (inv) inv.onclick = function () { if (confirm(l.email + ' 로 임대인센터 안내 메일을 보낼까요?')) post('/api/admin/landlords', { action: 'invite', id: l.id }).then(function (k) { toast(k.ok ? '보냈습니다.' : errText(k), !k.ok); if (k.ok) landlordDetail(id); }); };
       $('#l-link').onsubmit = function (e) { e.preventDefault(); linkUser(e.target.email.value, '/api/admin/landlords', l.id, function () { landlordDetail(id); }); };
-      var ul = $('#l-unlink'); if (ul) ul.onclick = function () { if (confirm('회원 연결을 해제할까요? 이 임대인은 임대인센터에 들어올 수 없게 됩니다. (같은 이메일로 인증한 회원은 다시 자동 연결됩니다)')) post('/api/admin/landlords', { action: 'link', id: l.id, user_id: null }).then(function () { landlordDetail(id); }); };
+      var ul = $('#l-unlink'); if (ul) ul.onclick = function () { if (confirm('회원 연결을 해제할까요? 이 임대인은 임대인센터에 들어올 수 없게 됩니다. ')) post('/api/admin/landlords', { action: 'link', id: l.id, user_id: null }).then(function () { landlordDetail(id); }); };
       $('#l-del').onclick = function () { if (confirm(l.name + ' 임대인을 삭제할까요?')) post('/api/admin/landlords', { action: 'delete', id: l.id }).then(function (k) { if (k.ok) { toast('삭제했습니다.'); location.hash = '#/landlords'; } else toast(errText(k), true); }); };
     });
   }
@@ -771,7 +770,7 @@
     setTitle('파트너');
     get('/api/admin/partners').then(function (j) {
       var items = j.ok ? j.items : [], fld = '', st = 'active', q = '';
-      view.innerHTML = '<div class="v-head"><div><h1>파트너</h1><p>중개사·중개법인, 자산운용사, 명도·투자유치·리테일 담당 등 함께 일하는 협력 담당자입니다. 등록한 이메일로 가입·인증하면 임대인센터에 연결됩니다.</p></div><div class="acts"><button type="button" class="btn btn-primary btn-sm" id="pt-new">새 파트너</button></div></div>' +
+      view.innerHTML = '<div class="v-head"><div><h1>파트너</h1><p>중개사·중개법인, 자산운용사, 명도·투자유치·리테일 담당 등 함께 일하는 협력 담당자입니다. 등록한 이메일로 가입하면 대시보드에 ‘연결 대기’로 표시되고, 상세 화면에서 연결하면 임대인센터가 열립니다.</p></div><div class="acts"><button type="button" class="btn btn-primary btn-sm" id="pt-new">새 파트너</button></div></div>' +
         '<form class="card form-v" id="pt-form" hidden style="margin-bottom:14px"><h2>새 파트너</h2>' + partnerForm() + '<label class="pj-switch"><input type="checkbox" name="invite" checked><span>등록 후 임대인센터 안내 메일 보내기</span></label><button class="btn btn-ink btn-sm">등록</button></form>' +
         '<div class="pills" id="pt-st"></div><div class="fbar"><select id="pt-f"><option value="">분야 전체</option>' + Object.keys(PROLE).map(function (k) { return '<option value="' + k + '">' + PROLE[k] + '</option>'; }).join('') + '</select><input type="search" id="pt-q" placeholder="이름·회사·연락처·이메일 검색"></div>' +
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>담당자</th><th>분야</th><th>연락처</th><th>임대인센터</th><th>제휴</th><th>기본 조건</th><th class="num">진행 중</th><th class="num">지급 예정</th><th class="num">지급 완료</th></tr></thead><tbody id="pt-body"></tbody></table></div>';
@@ -807,9 +806,9 @@
       if (!j.ok) { view.innerHTML = '<a class="back" href="#/partners">← 파트너</a><p class="muted-s">' + errText(j) + '</p>'; return; }
       var x = j.item, MS = { plan: '예정', due: '청구·확정', done: '완료', cancel: '취소' };
       view.innerHTML = '<a class="back" href="#/partners">← 파트너</a><div class="v-head"><div><h1>' + esc(x.name) + (x.company ? ' <span class="muted-s">' + esc(x.company) + '</span>' : '') + '</h1><p>' + esc(PROLE[x.field] || '') + ' · ' +
-        (x.status === 'paused' ? '이용 중지' : x.user_id ? '임대인센터 연결됨' : '아직 가입·인증 전') + (x.invited_at ? ' · 안내 메일 ' + day(x.invited_at) : '') + '</p></div><div class="acts"><button type="button" class="btn btn-outline btn-sm" id="p-inv">임대인센터 안내 메일</button></div></div>' +
+        (x.status === 'paused' ? '이용 중지' : x.user_id ? '임대인센터 연결됨' : '아직 연결 전') + (x.invited_at ? ' · 안내 메일 ' + day(x.invited_at) : '') + '</p></div><div class="acts"><button type="button" class="btn btn-outline btn-sm" id="p-inv">임대인센터 안내 메일</button></div></div>' +
         '<div class="grid2"><div><form class="card form-v" id="p-form"><h2>파트너 정보</h2>' + partnerForm(x) + '<button class="btn btn-ink btn-sm">저장</button></form>' +
-          '<div class="card"><h2>회원 계정 연결</h2><p class="muted-s" style="margin-bottom:10px">같은 이메일로 가입·인증하면 자동으로 연결됩니다. 다른 이메일로 가입한 경우에만 직접 연결하세요.</p><form class="inline-form" id="p-link"><input type="email" name="email" placeholder="회원 이메일"><button class="btn btn-outline btn-sm">연결</button>' + (x.user_id ? '<button type="button" class="btn btn-outline btn-sm" id="p-unlink">연결 해제</button>' : '') + '</form></div></div>' +
+          '<div class="card"><h2>회원 계정 연결</h2><p class="muted-s" style="margin-bottom:10px">회원가입한 이메일을 넣고 연결을 누르면 임대인센터가 열립니다. 본인이 맞는지 확인한 뒤 연결해 주세요.</p><form class="inline-form" id="p-link"><input type="email" name="email" placeholder="회원 이메일" value="' + (x.user_id ? '' : esc(x.email || '')) + '"><button class="btn btn-outline btn-sm">연결</button>' + (x.user_id ? '<button type="button" class="btn btn-outline btn-sm" id="p-unlink">연결 해제</button>' : '') + '</form></div></div>' +
         '<div><div class="card"><h2>참여 프로젝트 <small>' + j.projects.length + '건</small></h2>' + (j.projects.length ? '<ul class="mini-list">' + j.projects.map(function (m) {
             return '<li><span><a href="#/project/' + m.id + '?tab=people">' + esc(m.code || '') + ' ' + esc(m.title) + '</a><br><span class="age">' + esc(PROLE[m.role] || '') + ' · 임대인에게 “' + esc(m.alias || '') + '” · ' + esc(feeText(m) || '조건 미설정') + (m.status !== 'active' ? ' · 참여 종료' : '') + '</span></span><span>' + pstage(m.stage) + '</span></li>';
           }).join('') + '</ul>' : '<p class="muted-s">참여한 프로젝트가 없습니다. 프로젝트의 참여자·권한 탭에서 추가하세요.</p>') + '</div>' +

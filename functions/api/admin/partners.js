@@ -58,17 +58,17 @@ export const onRequestPost = handle(async ({ request, env }) => {
     if (dup) throw new HttpError('validation', 422, { fields: ['email'], message: '같은 이메일의 파트너가 이미 있습니다.' });
     const vals = [f.name, f.company, f.title, f.field, f.phone, f.email, f.agreement, f.fee_rate, f.fee_base, f.success_fee, f.consulting_fee, f.fee_note, f.memo, f.status];
     if (b.action === 'create') {
-      // 같은 이메일로 가입·인증한 회원이 있으면 바로 연결
-      const u = await DB.prepare(`SELECT id FROM users WHERE email = ?1 AND email_verified = 1`).bind(f.email).first();
+      // 같은 이메일로 가입한 회원이 있으면 바로 연결 (관리자가 등록하는 시점)
+      const u = await DB.prepare(`SELECT id FROM users WHERE email = ?1`).bind(f.email).first();
       const r = await DB.prepare(`INSERT INTO partners (name, company, title, field, phone, email, agreement, fee_rate, fee_base, success_fee, consulting_fee, fee_note, memo, status, user_id, created_at, updated_at)
         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?16)`).bind(...vals, u ? u.id : null, now).run();
       return json({ ok: true, id: r.meta.last_row_id, linked: !!u }, 201);
     }
     const ex = await DB.prepare(`SELECT * FROM partners WHERE id = ?1`).bind(toInt(b.id)).first();
     if (!ex) throw new HttpError('not_found', 404);
-    // 이메일이 바뀌면 기존 회원 연결을 풀고, 새 이메일로 인증한 회원과 다시 연결합니다
+    // 이메일이 바뀌면 기존 회원 연결을 풀고, 새 이메일로 가입한 회원과 다시 연결합니다
     let userId = ex.user_id;
-    if (normEmail(ex.email) !== f.email) { const u = await DB.prepare(`SELECT id FROM users WHERE email = ?1 AND email_verified = 1`).bind(f.email).first(); userId = u ? u.id : null; }
+    if (normEmail(ex.email) !== f.email) { const u = await DB.prepare(`SELECT id FROM users WHERE email = ?1`).bind(f.email).first(); userId = u ? u.id : null; }
     await DB.prepare(`UPDATE partners SET name=?1, company=?2, title=?3, field=?4, phone=?5, email=?6, agreement=?7, fee_rate=?8, fee_base=?9, success_fee=?10, consulting_fee=?11, fee_note=?12, memo=?13, status=?14, user_id=?15, updated_at=?16 WHERE id=?17`)
       .bind(...vals, userId, now, ex.id).run();
     return json({ ok: true });
@@ -95,7 +95,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const link = p.user_id ? `${origin}/center` : `${origin}/signup?email=${encodeURIComponent(p.email)}&next=${encodeURIComponent('/center')}`;
     const ok = await sendMail(env, { to: p.email, subject: '[공백] 임대인센터 파트너 등록 안내',
       html: mailLayout('임대인센터 파트너 등록 안내', `<p>${esc(p.name)}님, 공백입니다.</p><p>공백 임대인센터에 협력 파트너로 등록되었습니다. 함께 진행하는 프로젝트의 정보, 추진사항, 소통 내용을 임대인센터에서 확인하실 수 있습니다.</p>
-        ${p.user_id ? '' : '<p>처음이시면 <b>' + esc(p.email) + '</b> 주소로 회원가입하고 이메일 인증을 마쳐 주세요. 인증이 끝나면 자동으로 연결됩니다.</p>'}
+        ${p.user_id ? '' : '<p>처음이시면 <b>' + esc(p.email) + '</b> 주소로 회원가입해 주세요. 공백이 확인한 뒤 바로 연결해 드립니다.</p>'}
         <p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#e5501c;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600">임대인센터 열기</a></p>
         <p style="color:#7a8087;font-size:13px">임대인센터의 정보는 프로젝트 진행 목적으로만 사용해 주세요.</p>`),
       text: `${p.name}님, 공백입니다.\n공백 임대인센터에 협력 파트너로 등록되었습니다.\n${link}` });

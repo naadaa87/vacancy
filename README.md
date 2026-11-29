@@ -88,19 +88,29 @@ gongbaek-site/
 | `RESEND_API_KEY` | **Secret** | 복사한 키 (`re_`로 시작) | **필수** — 없으면 메일이 나가지 않음 |
 | `CONTACT_FROM` | Text | `공백 <noreply@vacancy.co.kr>` | 같은 값 사용 (Resend 도메인 인증 필요) |
 | `CONTACT_TO` | Text | 문의 알림 받을 주소 (여러 개면 쉼표) | `spaceblank0100@gmail.com` |
-| `ADMIN_EMAILS` | Text | 관리자로 쓸 이메일 (여러 개면 쉼표) | `spaceblank0100@gmail.com` |
 | `SITE_URL` | Text | `https://vacancy.co.kr` | 접속한 주소를 그대로 사용 |
 | `SEND_CONFIRMATION` | Text | `off` 로 넣으면 문의자에게 가는 접수 확인 메일을 끔 | 접수 확인 메일 보냄 |
 
 6. 다시 **Retry deployment**
 
-### 2-3. 관리자 계정 만들기
-1. `https://vacancy.co.kr/signup` 에서 관리자 이메일(`ADMIN_EMAILS`, 비워 두면 `spaceblank0100@gmail.com`)로 가입
-2. 메일함의 **이메일 인증하기** 클릭 (관리자 권한은 이메일 인증을 마친 계정에만 열립니다)
-3. `https://vacancy.co.kr/admin` 접속 → 관리자 로그인 화면에서 로그인
+### 2-3. 관리자 아이디·비밀번호 정하기 (회원가입·이메일 인증 없음)
+관리자 계정은 Cloudflare에 적어 둔 아이디와 비밀번호로 정해집니다.
 
-> Resend 설정 전에 관리자 화면을 먼저 쓰고 싶다면: D1 → gongbaek-db → **Console**에서
-> `UPDATE users SET email_verified = 1 WHERE email = '관리자이메일';` 실행
+1. Cloudflare → **Workers & Pages → vacancy0100 → Settings → Variables and Secrets → Add**
+2. 아래 두 개를 넣습니다. (Production)
+
+| 변수 | 종류 | 값 |
+|---|---|---|
+| `ADMIN_ID` | Text | 관리자 아이디. 이메일 주소를 권장합니다(그 주소로 관리자 알림 메일이 갑니다). `admin` 같은 아이디도 됩니다 |
+| `ADMIN_PASSWORD` | **Secret** | 관리자 비밀번호 (영문·숫자·기호를 섞어 12자 이상 권장) |
+
+3. **Deployments → 가장 최근 배포의 ⋯ → Retry deployment** (값을 바꾼 뒤에는 다시 배포해야 반영됩니다)
+4. `https://vacancy.co.kr/admin` 에서 그 아이디와 비밀번호로 로그인
+
+- 비밀번호를 바꾸려면 `ADMIN_PASSWORD` 값을 고치고 다시 배포하면 됩니다. 홈페이지의 비밀번호 찾기·변경은 관리자 계정에 쓰이지 않습니다.
+- 5번 틀리면 15분 동안 잠깁니다.
+- 아이디를 바꾸면 이전 아이디의 관리자 권한은 사라집니다.
+- 회원가입에는 이메일 인증이 없습니다. 임대인·파트너가 명단과 같은 이메일로 가입하면 관리자 대시보드에 **임대인센터 연결 대기**로 표시되고, 상세 화면의 **회원 계정 연결**을 눌러야 임대인센터가 열립니다.
 
 ### 2-4. 점검
 1. `/admin` → **설정 점검** 메뉴에서 항목 확인 (또는 `/setup-check`)

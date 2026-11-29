@@ -1,8 +1,10 @@
 // POST /api/auth/forgot — 비밀번호 재설정 메일 요청
-import { handle, readJson, json, HttpError, db, normEmail, isEmail, issueUserToken, sendMail, mailLayout, siteOrigin, mailConfigured, esc } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, db, normEmail, isEmail, isAdminEmail, adminAccount, issueUserToken, sendMail, mailLayout, siteOrigin, mailConfigured, esc } from '../../../lib/server.js';
 export const onRequestPost = handle(async ({ request, env }) => {
   const b = await readJson(request);
   const email = normEmail(b.email);
+  const A = adminAccount(env);
+  if (A && (email === A.id || isAdminEmail(env, email))) throw new HttpError('validation', 422, { fields: ['email'], message: '관리자 비밀번호는 Cloudflare 설정(ADMIN_PASSWORD)에서 바꿉니다.' });
   if (!isEmail(email)) throw new HttpError('validation', 422, { fields: ['email'] });
   if (!mailConfigured(env)) throw new HttpError('mail_not_configured', 503);
   const DB = await db(env);

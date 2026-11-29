@@ -525,7 +525,7 @@
     var PST = (window.GBProject && window.GBProject.STAGE) || {};
     S.charts.push(function () { peopleChart($('#k-people', S.el), d); });
     return '<div class="kpis k4">' +
-        tile({ l: '전체 회원', v: num(M.total) + '<small>명</small>', s: '이메일 인증 ' + pct(rate(M.verified, M.total)), href: '#/members' }) +
+        tile({ l: '전체 회원', v: num(M.total) + '<small>명</small>', s: '마케팅 수신 동의 ' + pct(rate(M.marketing, M.total)), href: '#/members' }) +
         tile({ l: '신규 가입', v: num(M.new_cur) + '<small>명</small>', d: delta(M.new_cur, M.new_prev), s: '이전 기간 ' + num(M.new_prev) + '명', href: '#/members' }) +
         tile({ l: '로그인한 회원', v: num(M.active_cur) + '<small>명</small>', s: '기간 중 마지막 로그인 기준' }) +
         tile({ l: '마케팅 수신 동의', v: num(M.marketing) + '<small>명</small>', s: '전체의 ' + pct(rate(M.marketing, M.total)), href: '#/members?filter=marketing' }) +

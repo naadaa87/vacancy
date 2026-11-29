@@ -131,7 +131,7 @@
   if (acc) {
     var flash = document.getElementById('acc-flash');
     var q = new URLSearchParams(location.search);
-    var msg = { 'welcome=mail': '가입을 환영합니다. 이메일로 보낸 인증 링크를 눌러 주세요.', 'welcome=1': '가입을 환영합니다.', 'verify=ok': '이메일 인증이 완료되었습니다.', 'verify=fail': '인증 링크가 만료되었거나 이미 사용되었습니다. 아래에서 다시 받아 주세요.' };
+    var msg = { 'welcome=1': '가입을 환영합니다.', 'verify=ok': '이메일 인증이 완료되었습니다.', 'verify=fail': '인증 링크가 만료되었거나 이미 사용되었습니다. 아래에서 다시 받아 주세요.' };
     Object.keys(msg).forEach(function (k) { var p = k.split('='); if (q.get(p[0]) === p[1]) { flash.textContent = msg[k]; flash.hidden = false; } });
 
     api('/api/auth/me').then(function (j) {
@@ -144,7 +144,6 @@
       document.getElementById('acc-acts').hidden = false;
       if (u.is_admin) document.getElementById('acc-admin').hidden = false;
       if (j.center === 'partner' || j.center === 'landlord') { document.getElementById('acc-center').hidden = false; document.getElementById('acc-center-t').textContent = j.center === 'landlord' ? '의뢰하신 건물의 진행 상황, 요청 자료, 공백의 보고를 확인하세요.' : '함께 진행 중인 프로젝트의 정보, 추진사항, 소통 내용을 확인하세요.'; }
-      if (!u.email_verified) document.getElementById('acc-verify').hidden = false;
       acc.hidden = false;
       document.getElementById('p-email').value = u.email;
       document.getElementById('p-name').value = u.name;
@@ -185,14 +184,6 @@
         }).join('') + '</ul>';
       });
     }
-
-    var resend = document.getElementById('acc-resend');
-    resend.addEventListener('click', function () {
-      resend.disabled = true;
-      api('/api/auth/resend-verification', {}).then(function (j) {
-        resend.textContent = j.ok ? '보냈습니다. 메일함을 확인해 주세요' : (ERR[j.error] || ERR.server_error);
-      });
-    });
 
     var pf = document.getElementById('profile-form');
     wire(pf, function (d) {

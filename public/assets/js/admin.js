@@ -11,7 +11,7 @@
   var TYPE = { develop: '공실개발 검토', valueup: '매각 전 밸류업', partner: '파트너 제안', tenant: '입점·운영 등록', other: '기타' };
   var ROLE = { owner: '임대인·건물주', seller: '매각 예정·투자자', broker: '중개', developer: '시행·디벨로퍼', operator: '운영사·브랜드', other: '기타' };
   var KIND = { report: '리포트·분석자료', notice: '안내·공지', newsletter: '뉴스레터' };
-  var ERR = { mail_not_configured: '이메일 발송(RESEND_API_KEY)이 설정되지 않았습니다. 설정 점검 메뉴를 확인해 주세요.', mail_failed: '메일 발송에 실패했습니다. Resend 설정과 보내는 주소를 확인해 주세요.',
+  var ERR = { mail_not_configured: '이메일 발송(RESEND_API_KEY)이 설정되지 않았습니다. 설정 점검 메뉴를 확인해 주세요.', mail_failed: '메일 발송에 실패했습니다. 설정 점검 메뉴에서 Gmail·Resend 설정을 확인해 주세요.',
     file_too_large: '파일은 10MB 이하만 올릴 수 있습니다.', no_recipients: '받는 사람이 없습니다.', validation: '입력값을 확인해 주세요.', forbidden: '관리자 권한이 없습니다.', unauthorized: '로그인이 필요합니다.', server_error: '일시적인 오류가 생겼습니다.' };
 
   /* ---------- 공통 ---------- */
@@ -280,7 +280,7 @@
         $('button', f).disabled = true;
         post('/api/admin/reply', { inquiry_id: r.id, subject: f.subject.value, body: f.body.value, next_stage: f.next_stage.value }).then(function (k) {
           $('button', f).disabled = false;
-          if (k.ok) { toast('회신 메일을 보냈습니다.'); refreshBadge(); inquiry(id); } else toast(errText(k), true);
+          if (k.ok) { toast(k.via === 'gmail' ? '회신 메일을 지메일로 보냈습니다.' : '회신 메일을 보냈습니다.'); refreshBadge(); inquiry(id); } else toast(errText(k), true);
         });
       });
     });
@@ -491,10 +491,11 @@
           row(h.db_bound && h.db_ready, '데이터베이스 (DB)', h.db_ready ? '연결되어 있고 테이블이 준비되었습니다.' : 'Settings → Bindings → D1 database, 변수명 <code>DB</code>') +
           row(h.mail, '이메일 발송 (RESEND_API_KEY)', h.mail ? '문의 알림·회신·자료 발송 메일을 보낼 수 있습니다.' : 'Settings → Variables and Secrets에 Secret으로 추가') +
           row(h.mail_from_set, '보내는 주소 (CONTACT_FROM)', h.mail_from_default ? '기본값 noreply@vacancy.co.kr 사용 중 (Resend 도메인 인증 필요)' : '설정됨') +
+          row(h.gmail, '고객 메일 지메일 발송 (GMAIL_CLIENT_ID · GMAIL_CLIENT_SECRET · GMAIL_REFRESH_TOKEN)', h.gmail ? '문의 회신·접수 확인·한 분에게 보내는 자료가 공간백서 공백 &lt;spaceblank0100@gmail.com&gt;으로 나가고 지메일 보낸편지함에 남습니다.' : '넣지 않으면 고객 메일도 Resend(보내는 주소 CONTACT_FROM)로 나갑니다. 지금 입력된 값: ' + ([h.gmail_client_set ? 'ID' : '', h.gmail_secret_set ? 'SECRET' : '', h.gmail_token_set ? 'TOKEN' : ''].filter(Boolean).join(' · ') || '없음')) +
           row(h.contact_to_set, '문의 알림 받는 주소 (CONTACT_TO)', h.contact_to_default ? '기본값 spaceblank0100@gmail.com 사용 중' : '설정됨') +
           row(h.admin_set, '관리자 아이디·비밀번호 (ADMIN_ID · ADMIN_PASSWORD)', '설정됨 — 바꾸려면 Cloudflare의 값을 고치고 다시 배포합니다') +
         '</ul></div><div><div class="card"><h2>운영 메모</h2><ul class="todo">' +
-          '<li><span class="dot"></span><div><b>메일 발송 한도</b><p>Resend 무료 요금제는 하루 100통, 월 3,000통입니다. 뉴스레터를 자주 보내면 유료 요금제를 검토하세요.</p></div></li>' +
+          '<li><span class="dot"></span><div><b>메일 발송 한도</b><p>Resend 무료 요금제는 하루 100통, 월 3,000통입니다. 뉴스레터를 자주 보내면 유료 요금제를 검토하세요. 지메일 발송은 하루 약 500통까지라 고객 한 분에게 가는 메일에만 씁니다.</p></div></li>' +
           '<li><span class="dot"></span><div><b>첨부 파일</b><p>파일은 데이터베이스에 나눠 저장합니다(10MB 이하). D1 무료 용량은 5GB입니다.</p></div></li>' +
           '<li><span class="dot"></span><div><b>광고성 메일</b><p>(광고) 표기·수신거부·회사 정보는 자동으로 들어갑니다. 야간(21시~08시) 발송은 별도 동의가 필요하니 낮 시간에 보내세요.</p></div></li>' +
           '<li><span class="dot"></span><div><b>데이터 백업</b><p>문의·회원 목록은 각 화면의 엑셀(CSV) 내려받기로 주기적으로 보관하세요.</p></div></li>' +

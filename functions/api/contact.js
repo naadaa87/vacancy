@@ -5,7 +5,7 @@
  *   Variables : RESEND_API_KEY(Secret) → 이메일 알림 (CONTACT_TO·CONTACT_FROM은 선택, 비우면 기본값)
  * 둘 중 하나만 설정돼도 접수됩니다. 둘 다 없으면 화면에서 '이메일로 보내기'로 대체 안내합니다.
  */
-import { json, fail, esc, clip, isEmail, nowIso, hasDb, db, currentUser, sendMail, mailConfigured, mailLayout, siteOrigin, LABEL } from '../../lib/server.js';
+import { json, fail, esc, clip, isEmail, nowIso, hasDb, db, currentUser, sendMail, sendPersonalMail, mailConfigured, mailLayout, siteOrigin, LABEL } from '../../lib/server.js';
 
 const ALLOWED = ['name', 'role', 'phone', 'email', 'type', 'address', 'floor_area', 'status', 'conditions', 'message', 'agree', 'marketing', 'source', 'page'];
 
@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
       text: rows.map(([k, v]) => `${k}: ${v || '-'}`).join('\n') + '\n\n문의 내용:\n' + d.message,
     });
     if (mailed && env.SEND_CONFIRMATION !== 'off') {
-      await sendMail(env, {
+      await sendPersonalMail(env, {
         to: d.email, replyTo: to,
         subject: '[공백] 문의가 접수되었습니다',
         html: mailLayout('문의가 접수되었습니다', `<p>${esc(d.name)}님, 공백에 문의해 주셔서 감사합니다.</p>

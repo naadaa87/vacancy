@@ -8,7 +8,7 @@
  *  dry_run('1'): 받는 사람 수만 계산
  */
 import { handle, json, HttpError, db, requireAdmin, clip, nowIso, isEmail, normEmail, randomToken, sha256, saveFile, MAX_FILE_BYTES,
-  sendMailBatch, mailConfigured, mailLayout, textToHtml, siteOrigin, esc, addNote, fmtSize, LABEL } from '../../../lib/server.js';
+  sendMailBatch, mailConfigured, sendPersonalMail, gmailConfigured, mailLayout, textToHtml, siteOrigin, esc, addNote, fmtSize, LABEL } from '../../../lib/server.js';
 
 const MAX_RECIPIENTS = 500;
 
@@ -117,7 +117,11 @@ export const onRequestPost = handle(async ({ request, env }) => {
       headers: isAd ? { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined,
     };
   });
-  const results = mailConfigured(env) ? await sendMailBatch(env, mails) : mails.map(() => false);
+  // 한 분에게 보내는 일반 안내는 Gmail(설정돼 있으면)로, 여러 명·광고성 안내는 Resend로 보냅니다
+  let results, via = 'resend';
+  if (mails.length === 1 && !isAd && gmailConfigured(env)) {
+    const r = await sendPersonalMail(env, mails[0]); results = [r.ok]; via = r.via;
+  } else results = mailConfigured(env) ? await sendMailBatch(env, mails) : mails.map(() => false);
   const stmts = prepared.map((r, i) => DB.prepare(`INSERT INTO deliveries (document_id, user_id, inquiry_id, email, name, token_hash, sent_at, mail_ok) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)`)
     .bind(doc.id, r.user_id || null, r.inquiry_id || null, r.email, r.name || null, r.hash, now, results[i] ? 1 : 0));
   for (let i = 0; i < stmts.length; i += 50) await DB.batch(stmts.slice(i, i + 50));
@@ -125,5 +129,5 @@ export const onRequestPost = handle(async ({ request, env }) => {
   for (const r of prepared.filter(x => x.inquiry_id)) await addNote(env, r.inquiry_id, 'doc', `[자료 발송] ${doc.title}${doc.file_name ? ' · ' + doc.file_name : ''}`, admin.name);
 
   const sent = results.filter(Boolean).length;
-  return json({ ok: true, document_id: doc.id, count: prepared.length, mailed: sent, excluded, mail_configured: mailConfigured(env) });
+  return json({ ok: true, document_id: doc.id, count: prepared.length, mailed: sent, excluded, via, mail_configured: mailConfigured(env) || gmailConfigured(env) });
 });

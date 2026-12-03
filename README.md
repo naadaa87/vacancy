@@ -93,6 +93,29 @@ gongbaek-site/
 
 6. 다시 **Retry deployment**
 
+### 2-2-1. 고객 메일을 지메일에서 보내기 — Gmail API (선택)
+문의 회신, 문의 접수 확인, 한 분에게 보내는 자료 메일을 **공간백서 공백 &lt;spaceblank0100@gmail.com&gt;** 이름으로 보냅니다. 보낸 메일은 지메일 보낸편지함에도 남습니다. 여러 명에게 한꺼번에 보내는 안내, 광고성 안내, 관리자 알림은 지금처럼 Resend로 나갑니다. 지메일 발송이 실패하면 같은 메일을 Resend로 다시 보냅니다.
+
+1. [Google Cloud 콘솔](https://console.cloud.google.com)에서 spaceblank0100@gmail.com 계정으로 프로젝트를 만듭니다 (예: `gongbaek-mail`)
+2. **API 및 서비스 → 라이브러리 → Gmail API → 사용**
+3. **OAuth 동의 화면(Google 인증 플랫폼)**: 외부(External), 앱 이름 `공백 홈페이지 메일`, 지원·연락처 이메일 spaceblank0100@gmail.com → 만든 뒤 **대상(Audience) → 앱 게시(프로덕션으로 푸시)**
+   - 테스트 상태로 두면 인증 토큰이 7일 뒤 만료됩니다. 반드시 프로덕션으로 게시합니다 (구글 검수는 받지 않아도 됩니다)
+4. **클라이언트 → 클라이언트 만들기**: 유형 웹 애플리케이션, 승인된 리디렉션 URI `https://developers.google.com/oauthplayground`
+5. [OAuth Playground](https://developers.google.com/oauthplayground) → 오른쪽 위 톱니바퀴 → *Use your own OAuth credentials* 체크, 클라이언트 ID·보안 비밀 입력 → 왼쪽 입력칸에 `https://www.googleapis.com/auth/gmail.send` 입력 후 **Authorize APIs** → spaceblank0100@gmail.com 로그인 (확인되지 않은 앱 경고가 나오면 고급 → 이동) → **Exchange authorization code for tokens** → **Refresh token** 복사
+6. Cloudflare Pages → Settings → Variables and Secrets (Production)
+
+| 변수 | 종류 | 값 |
+|---|---|---|
+| `GMAIL_CLIENT_ID` | Text | 클라이언트 ID (`…apps.googleusercontent.com`) |
+| `GMAIL_CLIENT_SECRET` | **Secret** | 클라이언트 보안 비밀 |
+| `GMAIL_REFRESH_TOKEN` | **Secret** | 5번에서 복사한 Refresh token |
+| `GMAIL_SENDER` | Text (선택) | 비우면 `spaceblank0100@gmail.com` |
+| `GMAIL_SENDER_NAME` | Text (선택) | 비우면 `공간백서 공백` |
+
+7. **Retry deployment** → 관리자 화면 **설정 점검**에서 '고객 메일 지메일 발송'이 완료로 보이는지 확인
+- 지메일 비밀번호를 바꾸거나 구글 계정 → 보안 → 서드파티 액세스에서 앱 연결을 끊으면 토큰이 무효가 됩니다. 그때는 5번부터 다시 해서 `GMAIL_REFRESH_TOKEN`만 바꾸면 됩니다.
+- 지메일은 하루 약 500통까지 보낼 수 있습니다.
+
 ### 2-3. 관리자 아이디·비밀번호 정하기 (회원가입·이메일 인증 없음)
 관리자 계정은 Cloudflare에 적어 둔 아이디와 비밀번호로 정해집니다.
 

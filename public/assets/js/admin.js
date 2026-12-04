@@ -76,7 +76,7 @@
   $('#logout').addEventListener('click', function () { post('/api/auth/logout', {}).then(function () { location.href = '/admin'; }); });
   function refreshBadge() {
     req('GET', '/api/admin/inquiries?stage=open').then(function (j) {
-      if (!j.ok) return; var n = (j.counts.new || 0) + (j.counts.review || 0); var b = $('#nav-open'); b.textContent = n; b.hidden = !n;
+      if (!j.ok) return; var n = j.attention != null ? j.attention : (j.counts.new || 0) + (j.counts.review || 0); var b = $('#nav-open'); b.textContent = n; b.hidden = !n;
     });
     req('GET', '/api/admin/center').then(function (j) {
       if (!j.ok) return; var n = (j.counts.pending || 0) + (j.counts.overdue || 0) + (j.counts.waiting || 0) + (j.counts.claims || 0); var b = $('#nav-proj'); b.textContent = n; b.hidden = !n;
@@ -153,6 +153,9 @@
       if (I.overdue) todo.push(['red', '<a href="#/inquiries?stage=new">신규 문의 ' + I.overdue + '건이 2일 넘게 대기 중</a>', '접수 후 영업일 2~3일 안에 1차 회신을 약속하고 있습니다.']);
       if (I.fresh) todo.push(['amber', '<a href="#/inquiries?stage=new">확인하지 않은 신규 문의 ' + I.fresh + '건</a>', '열어 보고 검토 중 또는 회신 단계로 바꿔 주세요.']);
       if ((I.open || 0) - (I.fresh || 0) > 0) todo.push(['amber', '<a href="#/inquiries?stage=review">검토 중인 문의 ' + (I.open - I.fresh) + '건</a>', '1차 회신이 나가면 자동으로 다음 단계로 바뀝니다.']);
+      var FU = j.followup || [], fuToday = j.today || day(new Date().toISOString());
+      if (FU.length) todo.push([FU.some(function (x) { return x.next_due < fuToday; }) ? 'red' : 'amber', '<a href="#/inquiries?stage=followup">후속 연락할 문의 ' + FU.length + '건</a>',
+        FU.slice(0, 3).map(function (x) { return '<a class="fu-a" href="#/inquiry/' + x.id + '">#' + x.id + ' ' + esc(x.name) + '</a> ' + esc(x.next_action) + ' ' + dueTag(x.next_due, fuToday); }).join('<br>') + (FU.length > 3 ? '<br>외 ' + (FU.length - 3) + '건' : '')]);
       if (D.failed) todo.push(['red', '<a href="#/documents">메일 발송 실패 ' + D.failed + '건</a>', '받는 사람은 마이페이지(회원)에서 자료를 볼 수 있지만, 메일 설정을 확인해 주세요.']);
       if (!j.setup.mail) todo.push(['red', '<a href="#/settings">이메일 발송이 설정되지 않음</a>', '문의 알림, 고객 회신, 자료 발송 메일이 나가지 않습니다.']);
       if (C && C.counts.pending) todo.push(['red', '<a href="#/projects">임대인센터 확인 대기 ' + C.counts.pending + '건</a>', '임대인 공개를 요청한 파트너 글·자료, 임대인이 보낸 자료입니다.']);
@@ -205,22 +208,24 @@
     setTitle('문의 관리');
     var p = qs(), cur = p.stage || 'all', q = p.q || '';
     view.innerHTML = '<div class="v-head"><div><h1>문의 관리</h1><p>단계를 바꾸고, 고객에게 회신하고, 자료를 보낼 수 있습니다.</p></div><div class="acts"><a class="btn btn-outline btn-sm" id="inq-csv" href="#">엑셀(CSV) 내려받기</a></div></div>' +
-      '<div class="pills" id="inq-pills"></div><div class="fbar"><input type="search" id="inq-q" placeholder="이름·연락처·이메일·주소·내용·메모 검색" value="' + esc(q) + '"></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>번호</th><th>접수</th><th>고객</th><th>유형</th><th>공간</th><th>단계</th><th>경과</th></tr></thead><tbody id="inq-body"><tr class="empty-row"><td colspan="7">불러오는 중…</td></tr></tbody></table></div>';
+      '<div class="pills" id="inq-pills"></div><div class="fbar"><input type="search" id="inq-q" placeholder="이름·연락처·이메일·주소·내용·메모·진행 기록 검색" value="' + esc(q) + '"></div>' +
+      '<div class="tbl-wrap"><table class="tbl tbl-inq"><thead><tr><th>번호</th><th>접수</th><th>고객</th><th>유형</th><th>공간</th><th>단계</th><th>다음 할 일</th><th>최근 기록</th></tr></thead><tbody id="inq-body"><tr class="empty-row"><td colspan="8">불러오는 중…</td></tr></tbody></table></div>';
     function load() {
       var url = '/api/admin/inquiries?stage=' + cur + (q ? '&q=' + encodeURIComponent(q) : '');
       $('#inq-csv').href = url + '&format=csv';
       get(url).then(function (j) {
-        if (!j.ok) { $('#inq-body').innerHTML = '<tr class="empty-row"><td colspan="7">' + errText(j) + '</td></tr>'; return; }
+        if (!j.ok) { $('#inq-body').innerHTML = '<tr class="empty-row"><td colspan="8">' + errText(j) + '</td></tr>'; return; }
+        var today = j.today || day(new Date().toISOString());
         var c = j.counts || {}, all = Object.keys(c).reduce(function (a, k) { return a + c[k]; }, 0);
-        var tabs = [['all', '전체', all], ['open', '처리 대기', (c.new || 0) + (c.review || 0)]].concat(STAGES.map(function (s) { return [s[0], s[1], c[s[0]] || 0]; }));
-        $('#inq-pills').innerHTML = tabs.map(function (t) { return '<button type="button" data-s="' + t[0] + '" aria-pressed="' + (t[0] === cur) + '">' + t[1] + '<span class="c">' + t[2] + '</span></button>'; }).join('');
+        var tabs = [['all', '전체', all], ['open', '처리 대기', (c.new || 0) + (c.review || 0)], ['followup', '후속 연락', j.followup || 0]].concat(STAGES.map(function (s) { return [s[0], s[1], c[s[0]] || 0]; }));
+        $('#inq-pills').innerHTML = tabs.map(function (t) { return '<button type="button" data-s="' + t[0] + '" aria-pressed="' + (t[0] === cur) + '"' + (t[0] === 'followup' ? ' class="pill-fu' + (t[2] ? ' on' : '') + '" title="다음 할 일 기한이 오늘이거나 지난 문의"' : '') + '>' + t[1] + '<span class="c">' + t[2] + '</span></button>'; }).join('');
         $('#inq-body').innerHTML = j.items.length ? j.items.map(function (r) {
           var open = r.stage === 'new' || r.stage === 'review' || !r.stage, hrs = (Date.now() - new Date(r.created_at)) / 36e5;
-          return '<tr data-id="' + r.id + '"><td class="nw">#' + r.id + '</td><td class="nw">' + dt(r.created_at) + '</td><td><b>' + esc(r.name) + '</b><div class="age">' + esc(ROLE[r.role] || '') + (r.user_id ? ' · 회원' : '') + '</div></td>' +
-            '<td class="nw">' + esc(TYPE[r.type] || r.type) + '</td><td class="ellipsis">' + esc(r.address) + (r.floor_area ? ' · ' + esc(r.floor_area) : '') + '</td><td>' + stage(r.stage) + '</td>' +
-            '<td class="nw">' + (open ? '<span class="age' + (hrs > 48 ? ' late' : '') + '">' + ago(r.created_at) + '</span>' : '<span class="age">' + day(r.updated_at || r.created_at) + '</span>') + '</td></tr>';
-        }).join('') : '<tr class="empty-row"><td colspan="7">' + (cur === 'open' ? '처리 대기 중인 문의가 없습니다.' : '해당하는 문의가 없습니다.') + '</td></tr>';
+          return '<tr data-id="' + r.id + '"><td class="nw">#' + r.id + '</td><td class="nw">' + dt(r.created_at) + (open ? '<div class="age' + (hrs > 48 ? ' late' : '') + '">' + ago(r.created_at) + '</div>' : '') + '</td><td><b>' + esc(r.name) + '</b><div class="age">' + esc(ROLE[r.role] || '') + (r.user_id ? ' · 회원' : '') + '</div></td>' +
+            '<td class="nw">' + esc(TYPE[r.type] || r.type) + '</td><td class="ellipsis">' + esc(r.address) + (r.floor_area ? ' · ' + esc(r.floor_area) : '') + (r.admin_memo ? '<div class="memo-s" title="' + esc(r.admin_memo) + '">' + esc(r.admin_memo) + '</div>' : '') + '</td><td>' + stage(r.stage) + '</td>' +
+            '<td class="td-next">' + (r.next_action ? '<div class="ellipsis" title="' + esc(r.next_action) + '">' + esc(r.next_action) + '</div>' + (r.next_due ? dueTag(r.next_due, today) : '') : '<span class="age">-</span>') + '</td>' +
+            '<td class="td-last">' + (r.last_note_at ? '<div class="age">' + dt(r.last_note_at).slice(5) + ' · ' + esc(KN[r.last_note_kind] || r.last_note_kind) + (r.note_count > 1 ? ' · ' + r.note_count + '건' : '') + '</div><div class="ellipsis" title="' + esc(r.last_note) + '">' + esc(r.last_note) + '</div>' : '<span class="age">기록 없음</span>') + '</td></tr>';
+        }).join('') : '<tr class="empty-row"><td colspan="8">' + (cur === 'open' ? '처리 대기 중인 문의가 없습니다.' : cur === 'followup' ? '기한이 된 다음 할 일이 없습니다.' : '해당하는 문의가 없습니다.') + '</td></tr>';
       });
     }
     $('#inq-pills').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.dataset.s; history.replaceState(null, '', '#/inquiries?stage=' + cur); load(); } });
@@ -231,17 +236,63 @@
 
   /* ---------- 문의 상세 ---------- */
   var REPLY_TPL = '보내주신 공간 정보를 검토했습니다.\n\n[1차 검토 의견]\n- \n\n[다음 단계 제안]\n- 현장진단을 통해 동선·설비·소음·주변 수요를 확인하고, 가능한 모델별 수지 비교를 드리겠습니다.\n\n편하신 일정을 알려주시면 방문 일정을 잡겠습니다.\n\n공백 드림';
+  // 진행 기록 종류: 직접 남기는 기록(수정·삭제 가능)과 자동 기록
+  var NK = { note: '메모', call: '통화', msg: '문자·카톡', meet: '미팅·방문', mail: '메일(직접)' };
+  var KN = { note: '메모', call: '통화', msg: '문자·카톡', meet: '미팅·방문', mail: '메일(직접)', email: '메일 회신', doc: '자료 발송', stage: '단계 변경', todo: '다음 할 일', in: '접수' };
+  var NK_PH = { note: '검토 의견, 확인할 점, 내부 공유 사항', call: '누구와 통화했고, 무엇을 이야기하고 약속했는지', msg: '문자·카톡으로 주고받은 내용', meet: '미팅·현장 방문 내용, 참석자, 정해진 사항', mail: '지메일 등에서 직접 주고받은 메일의 요지' };
+  var TL_F = { all: ['전체', null], mine: ['직접 기록', ['note', 'call', 'msg', 'meet', 'mail']], mail: ['메일·자료', ['email', 'doc']], flow: ['단계·할 일', ['stage', 'todo', 'in']] };
+  var DRAFT = {}; // 화면이 다시 그려져도 쓰던 기록·회신 내용을 잃지 않게 보관
+  function addDays(d, n) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function dayDiff(a, b) { return Math.round((new Date(a + 'T00:00:00Z') - new Date(b + 'T00:00:00Z')) / 864e5); }
+  function mmdd(d) { return d ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : ''; }
+  function dueTag(due, today) {
+    if (!due) return '';
+    var n = dayDiff(due, today), t = n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 ? n + '일 남음' : (-n) + '일 지남';
+    return '<span class="due' + (n < 0 ? ' late' : n === 0 ? ' today' : '') + '">' + mmdd(due) + ' · ' + t + '</span>';
+  }
   function inquiry(id) {
     setTitle('문의 #' + id);
     get('/api/admin/inquiry?id=' + id).then(function (j) {
       if (!j.ok) { view.innerHTML = '<a class="back" href="#/inquiries">← 문의 목록</a><p class="muted-s">' + (j.error === 'not_found' ? '문의를 찾을 수 없습니다.' : errText(j)) + '</p>'; return; }
-      var r = j.item, m = j.member;
-      var tl = j.notes.map(function (n) { return { t: n.created_at, k: n.kind, b: n.body, a: n.author }; })
-        .concat([{ t: r.created_at, k: 'in', b: '홈페이지 문의 접수', a: r.name }])
-        .sort(function (a, b) { return a.t < b.t ? 1 : -1; });
-      var KN = { note: '메모', email: '메일 회신', doc: '자료 발송', stage: '단계 변경', in: '접수' };
+      var r = j.item, m = j.member, today = j.today || day(new Date().toISOString());
+      var D = DRAFT[id] || (DRAFT[id] = { kind: 'note', body: '', stage: '', reply: null, filter: 'all', more: false });
+      var tl = j.notes.map(function (n) { return { id: n.id, t: n.created_at, k: n.kind, b: n.body, a: n.author, pin: !!n.pinned, ed: n.updated_at }; })
+        .concat([{ id: 0, t: r.created_at, k: 'in', b: '홈페이지 문의 접수', a: r.name }])
+        .sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : b.id - a.id; });
+      var cnt = {}; Object.keys(TL_F).forEach(function (f) { cnt[f] = TL_F[f][1] ? tl.filter(function (n) { return TL_F[f][1].indexOf(n.k) > -1; }).length : tl.length; });
+      var curStage = r.stage || 'new';
+
+      function noteLi(n) {
+        var manual = !!NK[n.k];
+        return '<li class="k-' + n.k + (n.pin ? ' pinned' : '') + '" data-nid="' + n.id + '"><div class="meta"><span class="kt">' + (KN[n.k] || n.k) + '</span>' + dt(n.t) + (n.a ? ' · ' + esc(n.a) : '') + (n.ed ? ' · <span title="' + dt(n.ed) + ' 수정">수정됨</span>' : '') + (n.pin ? ' · <b class="pin-t">고정</b>' : '') + '</div>' +
+          '<div class="body">' + esc(n.b) + '</div>' +
+          (n.id ? '<div class="tl-acts"><button type="button" data-a="pin">' + (n.pin ? '고정 해제' : '맨 위 고정') + '</button>' + (manual ? '<button type="button" data-a="edit">수정</button><button type="button" data-a="del">삭제</button>' : '') + '</div>' : '') + '</li>';
+      }
+      function timeline() {
+        var f = TL_F[D.filter] ? D.filter : 'all', ks = TL_F[f][1];
+        var list = tl.filter(function (n) { return !ks || ks.indexOf(n.k) > -1; });
+        var pins = f === 'all' ? list.filter(function (n) { return n.pin; }) : [];
+        var rest = f === 'all' ? list.filter(function (n) { return !n.pin; }) : list;
+        var LIM = 12, shown = D.more ? rest : rest.slice(0, LIM);
+        return '<div class="pills pills-s" id="tl-f">' + Object.keys(TL_F).map(function (k) { return '<button type="button" data-f="' + k + '" aria-pressed="' + (k === f) + '">' + TL_F[k][0] + '<span class="c">' + cnt[k] + '</span></button>'; }).join('') + '</div>' +
+          (pins.length ? '<ul class="timeline-a tl-pins">' + pins.map(noteLi).join('') + '</ul>' : '') +
+          (shown.length ? '<ul class="timeline-a">' + shown.map(noteLi).join('') + '</ul>' : '<p class="muted-s" style="padding:10px 0">해당하는 기록이 없습니다.</p>') +
+          (rest.length > LIM && !D.more ? '<button type="button" class="btn-more" id="tl-more">이전 기록 ' + (rest.length - LIM) + '건 더 보기</button>' : '');
+      }
+      function nextBox() {
+        if (r.next_action) return '<div class="next-box' + (r.next_due && r.next_due <= today ? ' due-now' : '') + '" id="next-view"><div><b>' + esc(r.next_action) + '</b>' + (r.next_due ? dueTag(r.next_due, today) : '<span class="due">기한 없음</span>') + '</div>' +
+          '<div class="acts"><button type="button" class="btn btn-ink btn-sm" id="next-done">완료</button><button type="button" class="btn btn-outline btn-sm" id="next-edit">바꾸기</button></div></div>' + nextForm(true);
+        return nextForm(false);
+      }
+      function nextForm(hidden) {
+        return '<form class="next-form" id="next-form"' + (hidden ? ' hidden' : '') + '><input type="text" name="next_action" maxlength="200" placeholder="예: 현장 방문 일정 확인 전화, 수지 비교표 보내기" value="' + esc(r.next_action || '') + '">' +
+          '<div class="next-row"><input type="date" name="next_due" value="' + esc(r.next_due || '') + '" aria-label="기한"><div class="chips">' +
+          [['오늘', 0], ['내일', 1], ['3일 뒤', 3], ['1주 뒤', 7]].map(function (c) { return '<button type="button" data-d="' + addDays(today, c[1]) + '">' + c[0] + '</button>'; }).join('') + '</div>' +
+          '<button class="btn btn-outline btn-sm">저장</button>' + (r.next_action ? '<button type="button" class="btn-link" id="next-clear">지우기</button><button type="button" class="btn-link" id="next-cancel">취소</button>' : '') + '</div></form>';
+      }
+
       view.innerHTML = '<a class="back" href="#/inquiries">← 문의 목록</a>' +
-        '<div class="v-head"><div><h1>' + esc(r.name) + ' <span class="muted-s">#' + r.id + '</span></h1><p>' + dt(r.created_at) + ' 접수 · ' + esc(TYPE[r.type] || r.type) + ' · ' + stage(r.stage) + '</p></div>' +
+        '<div class="v-head"><div><h1>' + esc(r.name) + ' <span class="muted-s">#' + r.id + '</span></h1><p>' + dt(r.created_at) + ' 접수 · ' + esc(TYPE[r.type] || r.type) + ' · ' + stage(r.stage) + (r.next_action && r.next_due ? ' · 다음 할 일 ' + dueTag(r.next_due, today) : '') + '</p></div>' +
         '<div class="acts"><a class="btn btn-outline btn-sm" href="tel:' + esc((r.phone || '').replace(/[^0-9+]/g, '')) + '">전화 걸기</a><a class="btn btn-outline btn-sm" href="#/project/new?inquiry=' + r.id + '">임대인센터 프로젝트로 만들기</a><a class="btn btn-primary btn-sm" href="#/send?inquiry=' + r.id + '">자료 보내기</a></div></div>' +
         '<div class="grid2"><div>' +
           '<div class="card"><h2>고객</h2><dl class="dl">' +
@@ -257,30 +308,93 @@
           (j.others.length ? '<div class="card"><h2>같은 고객의 다른 문의</h2><ul class="mini-list">' + j.others.map(function (o) { return '<li><a href="#/inquiry/' + o.id + '">#' + o.id + ' ' + esc(TYPE[o.type] || o.type) + ' · ' + esc(o.address) + '</a><span>' + stage(o.stage) + '</span></li>'; }).join('') + '</ul></div>' : '') +
           (j.deliveries.length ? '<div class="card"><h2>보낸 자료</h2><ul class="mini-list">' + j.deliveries.map(function (d) { return '<li><a href="#/document/' + d.document_id + '">' + esc(d.title) + '</a><span class="age">' + day(d.sent_at) + (d.opened_at ? ' · 열람' : ' · 미열람') + '</span></li>'; }).join('') + '</ul></div>' : '') +
         '</div><div>' +
-          '<div class="card"><h2>진행 단계</h2><div class="stage-pick" id="stage-pick">' + STAGES.map(function (s) { return '<button type="button" data-s="' + s[0] + '" aria-pressed="' + ((r.stage || 'new') === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-            '<form class="inline-form" id="memo-form"><input type="text" name="memo" maxlength="1000" placeholder="한 줄 메모 (목록 검색에도 쓰입니다)" value="' + esc(r.admin_memo || '') + '"><button class="btn btn-outline btn-sm">저장</button></form></div>' +
+          '<div class="card"><h2>진행 단계</h2><div class="stage-pick" id="stage-pick">' + STAGES.map(function (s) { return '<button type="button" data-s="' + s[0] + '" aria-pressed="' + (curStage === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+            '<form class="memo-form" id="memo-form"><label for="memo-in">요약 메모 <span class="muted-s">지금 상황을 한두 줄로 — 문의 목록에 함께 보입니다</span></label><div class="memo-row"><textarea id="memo-in" name="memo" maxlength="1000" rows="2" placeholder="예: 자료 공유 메일 받음. 검토 후 회신 필요">' + esc(r.admin_memo || '') + '</textarea><button class="btn btn-outline btn-sm">저장</button></div></form></div>' +
+          '<div class="card"><h2>다음 할 일 <small>기한이 되면 목록·대시보드·아침 요약 메일에 표시됩니다</small></h2>' + nextBox() + '</div>' +
+          '<div class="card"><h2>진행 기록 <small>통화·문자·미팅 내용을 남겨 두면 진행 상황을 한눈에 볼 수 있습니다</small></h2>' +
+            '<form class="note-form" id="note-form"><div class="kind-pick" role="radiogroup" aria-label="기록 종류">' + Object.keys(NK).map(function (k) { return '<button type="button" role="radio" data-k="' + k + '" aria-checked="' + (D.kind === k) + '">' + NK[k] + '</button>'; }).join('') + '</div>' +
+              '<textarea name="body" rows="3" maxlength="4000" placeholder="' + esc(NK_PH[D.kind]) + '">' + esc(D.body) + '</textarea>' +
+              '<div class="note-row"><select name="stage" aria-label="단계도 함께 바꾸기"><option value="">단계는 그대로 (' + STAGE[curStage] + ')</option>' + STAGES.filter(function (s) { return s[0] !== curStage; }).map(function (s) { return '<option value="' + s[0] + '"' + (D.stage === s[0] ? ' selected' : '') + '>단계도 바꾸기 → ' + s[1] + '</option>'; }).join('') + '</select>' +
+              '<button class="btn btn-ink btn-sm">기록 남기기</button></div><p class="hint">Ctrl + Enter로도 남길 수 있습니다.</p></form>' +
+            '<div id="tl">' + timeline() + '</div></div>' +
           '<div class="card"><h2>고객에게 메일 회신</h2>' + (MAIL ? '' : '<p class="result-box warn" style="margin:0 0 12px">이메일 발송이 설정되지 않아 회신 메일을 보낼 수 없습니다. <a href="#/settings">설정 점검</a></p>') +
             '<form class="form-v" id="reply-form"><div class="field"><label>제목</label><input type="text" name="subject" value="[공백] 문의하신 공간 1차 검토 회신드립니다" required></div>' +
-            '<div class="field"><label>내용 <span class="muted-s">(인사말 “' + esc(r.name) + '님, 안녕하세요. 공백입니다.”는 자동으로 붙습니다)</span></label><textarea name="body" required>' + esc(REPLY_TPL) + '</textarea></div>' +
+            '<div class="field"><label>내용 <span class="muted-s">(인사말 “' + esc(r.name) + '님, 안녕하세요. 공백입니다.”는 자동으로 붙습니다)</span></label><textarea name="body" required>' + esc(D.reply != null ? D.reply : REPLY_TPL) + '</textarea></div>' +
             '<div class="field"><label>보낸 뒤 단계</label><select name="next_stage"><option value="">자동 (신규·검토 중이면 1차 회신으로)</option>' + STAGES.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></div>' +
             '<button class="btn btn-ink"' + (MAIL ? '' : ' disabled') + '>회신 메일 보내기</button></form></div>' +
-          '<div class="card"><h2>처리 이력</h2><form class="inline-form" id="note-form" style="margin:0 0 10px"><input type="text" name="body" placeholder="통화 내용, 방문 일정 등 기록" required><button class="btn btn-outline btn-sm">기록</button></form>' +
-            '<ul class="timeline-a">' + tl.map(function (n) { return '<li class="k-' + n.k + '"><div class="meta">' + dt(n.t) + ' · ' + (KN[n.k] || n.k) + (n.a ? ' · ' + esc(n.a) : '') + '</div><div class="body">' + esc(n.b) + '</div></li>'; }).join('') + '</ul></div>' +
         '</div></div>';
 
+      var reload = function () { inquiry(id); };
       $('#stage-pick').addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        post('/api/admin/inquiry', { id: r.id, stage: b.dataset.s }).then(function (k) { if (k.ok) { toast('단계를 ' + STAGE[b.dataset.s] + '(으)로 바꿨습니다.'); refreshBadge(); inquiry(id); } else toast(errText(k), true); });
+        var b = e.target.closest('button'); if (!b || b.dataset.s === curStage) return;
+        post('/api/admin/inquiry', { id: r.id, stage: b.dataset.s }).then(function (k) { if (k.ok) { toast('단계를 ' + STAGE[b.dataset.s] + '(으)로 바꿨습니다.'); refreshBadge(); reload(); } else toast(errText(k), true); });
       });
-      $('#memo-form').addEventListener('submit', function (e) { e.preventDefault(); post('/api/admin/inquiry', { id: r.id, admin_memo: e.target.memo.value }).then(function (k) { toast(k.ok ? '메모를 저장했습니다.' : errText(k), !k.ok); }); });
-      $('#note-form').addEventListener('submit', function (e) { e.preventDefault(); var v = e.target.body.value.trim(); if (!v) return; post('/api/admin/notes', { inquiry_id: r.id, body: v }).then(function (k) { if (k.ok) inquiry(id); else toast(errText(k), true); }); });
+      $('#memo-form').addEventListener('submit', function (e) { e.preventDefault(); post('/api/admin/inquiry', { id: r.id, admin_memo: e.target.memo.value }).then(function (k) { toast(k.ok ? '요약 메모를 저장했습니다.' : errText(k), !k.ok); }); });
+
+      // 다음 할 일
+      var nf = $('#next-form');
+      nf.addEventListener('click', function (e) { var c = e.target.closest('.chips button'); if (c) nf.next_due.value = c.dataset.d; });
+      nf.addEventListener('submit', function (e) {
+        e.preventDefault(); var a = nf.next_action.value.trim();
+        if (!a) { nf.next_action.focus(); toast('할 일 내용을 적어 주세요.', true); return; }
+        post('/api/admin/inquiry', { id: r.id, action: 'next', next_action: a, next_due: nf.next_due.value }).then(function (k) { if (k.ok) { toast('다음 할 일을 저장했습니다.'); refreshBadge(); reload(); } else toast(errText(k), true); });
+      });
+      var nv = $('#next-view');
+      if (nv) {
+        $('#next-edit').onclick = function () { nv.hidden = true; nf.hidden = false; nf.next_action.focus(); };
+        $('#next-cancel').onclick = function () { nf.hidden = true; nv.hidden = false; };
+        $('#next-done').onclick = function () { post('/api/admin/inquiry', { id: r.id, action: 'next_done' }).then(function (k) { if (k.ok) { toast('완료로 기록했습니다.'); refreshBadge(); reload(); } else toast(errText(k), true); }); };
+        $('#next-clear').onclick = function () { if (!confirm('다음 할 일을 지울까요?')) return; post('/api/admin/inquiry', { id: r.id, action: 'next', next_action: '', next_due: '' }).then(function (k) { if (k.ok) { toast('지웠습니다.'); refreshBadge(); reload(); } else toast(errText(k), true); }); };
+      }
+
+      // 진행 기록 남기기
+      var f = $('#note-form');
+      $('.kind-pick', f).addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-k]'); if (!b) return;
+        D.kind = b.dataset.k; $$('.kind-pick button', f).forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+        f.body.placeholder = NK_PH[D.kind]; f.body.focus();
+      });
+      f.body.addEventListener('input', function () { D.body = f.body.value; });
+      f.stage.addEventListener('change', function () { D.stage = f.stage.value; });
+      f.body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); } });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var v = f.body.value.trim();
+        if (!v) { f.body.focus(); toast('기록할 내용을 적어 주세요.', true); return; }
+        var btn = $('button.btn', f); btn.disabled = true;
+        post('/api/admin/notes', { inquiry_id: r.id, kind: D.kind, body: v, stage: f.stage.value }).then(function (k) {
+          btn.disabled = false;
+          if (k.ok) { D.body = ''; D.stage = ''; toast(f.stage.value ? '기록을 남기고 단계를 ' + STAGE[f.stage.value] + '(으)로 바꿨습니다.' : '기록을 남겼습니다.'); if (f.stage.value) refreshBadge(); reload(); }
+          else toast(errText(k), true);
+        });
+      });
+
+      // 기록 목록: 걸러 보기·더 보기·고정·수정·삭제
+      var tlBox = $('#tl');
+      tlBox.addEventListener('click', function (e) {
+        var fb = e.target.closest('#tl-f button'); if (fb) { D.filter = fb.dataset.f; D.more = false; tlBox.innerHTML = timeline(); return; }
+        if (e.target.id === 'tl-more') { D.more = true; tlBox.innerHTML = timeline(); return; }
+        var ab = e.target.closest('.tl-acts button'); if (!ab) return;
+        var li = ab.closest('li'), nid = +li.dataset.nid, n = tl.filter(function (x) { return x.id === nid; })[0]; if (!n) return;
+        if (ab.dataset.a === 'pin') post('/api/admin/notes', { action: 'pin', id: nid, pinned: !n.pin }).then(function (k) { if (k.ok) reload(); else toast(errText(k), true); });
+        else if (ab.dataset.a === 'del') { if (confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')) post('/api/admin/notes', { action: 'delete', id: nid }).then(function (k) { if (k.ok) { toast('삭제했습니다.'); reload(); } else toast(errText(k), true); }); }
+        else if (ab.dataset.a === 'edit') {
+          li.innerHTML = '<form class="note-edit"><div class="kind-pick sm">' + Object.keys(NK).map(function (k) { return '<button type="button" role="radio" data-k="' + k + '" aria-checked="' + (n.k === k) + '">' + NK[k] + '</button>'; }).join('') + '</div>' +
+            '<textarea name="body" rows="4" maxlength="4000">' + esc(n.b) + '</textarea><div class="note-row"><button class="btn btn-ink btn-sm">저장</button><button type="button" class="btn-link" data-x>취소</button></div></form>';
+          var ef = $('form', li), ek = n.k; ef.body.focus();
+          $('.kind-pick', ef).onclick = function (ev) { var b = ev.target.closest('button[data-k]'); if (!b) return; ek = b.dataset.k; $$('.kind-pick button', ef).forEach(function (x) { x.setAttribute('aria-checked', x === b); }); };
+          $('[data-x]', ef).onclick = function () { tlBox.innerHTML = timeline(); };
+          ef.onsubmit = function (ev) { ev.preventDefault(); var v = ef.body.value.trim(); if (!v) return; post('/api/admin/notes', { action: 'edit', id: nid, kind: ek, body: v }).then(function (k) { if (k.ok) { toast('기록을 고쳤습니다.'); reload(); } else toast(errText(k), true); }); };
+        }
+      });
+
+      $('#reply-form').body.addEventListener('input', function (e) { D.reply = e.target.value; });
       $('#reply-form').addEventListener('submit', function (e) {
         e.preventDefault(); var f = e.target;
         if (!confirm(r.email + ' 로 회신 메일을 보낼까요?')) return;
         $('button', f).disabled = true;
         post('/api/admin/reply', { inquiry_id: r.id, subject: f.subject.value, body: f.body.value, next_stage: f.next_stage.value }).then(function (k) {
           $('button', f).disabled = false;
-          if (k.ok) { toast(k.via === 'gmail' ? '회신 메일을 지메일로 보냈습니다.' : '회신 메일을 보냈습니다.'); refreshBadge(); inquiry(id); } else toast(errText(k), true);
+          if (k.ok) { D.reply = null; toast(k.via === 'gmail' ? '회신 메일을 지메일로 보냈습니다.' : '회신 메일을 보냈습니다.'); refreshBadge(); reload(); } else toast(errText(k), true);
         });
       });
     });

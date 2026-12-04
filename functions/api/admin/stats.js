@@ -1,11 +1,11 @@
 // GET /api/admin/stats — 대시보드 지표
-import { handle, json, db, requireAdmin, mailConfigured } from '../../../lib/server.js';
+import { handle, json, db, requireAdmin, mailConfigured, kstDay } from '../../../lib/server.js';
 export const onRequestGet = handle(async ({ request, env }) => {
   await requireAdmin(env, request);
   const DB = await db(env);
   const now = Date.now();
   const d7 = new Date(now - 7 * 864e5).toISOString(), d2 = new Date(now - 2 * 864e5).toISOString(), d30 = new Date(now - 30 * 864e5).toISOString();
-  const [inq, mem, docs, series, byType, byRole, byStage, recent, overdue] = await DB.batch([
+  const [inq, mem, docs, series, byType, byRole, byStage, recent, overdue, followup] = await DB.batch([
     DB.prepare(`SELECT COUNT(*) total, SUM(CASE WHEN stage IN ('new','review') THEN 1 ELSE 0 END) open, SUM(CASE WHEN stage='new' THEN 1 ELSE 0 END) fresh,
       SUM(CASE WHEN created_at >= ?1 THEN 1 ELSE 0 END) week, SUM(CASE WHEN stage='new' AND created_at < ?2 THEN 1 ELSE 0 END) overdue FROM inquiries`).bind(d7, d2),
     DB.prepare(`SELECT COUNT(*) total, SUM(CASE WHEN created_at >= ?1 THEN 1 ELSE 0 END) week, SUM(CASE WHEN email_verified=0 THEN 1 ELSE 0 END) unverified,
@@ -18,6 +18,8 @@ export const onRequestGet = handle(async ({ request, env }) => {
     DB.prepare(`SELECT COALESCE(stage,'new') k, COUNT(*) n FROM inquiries GROUP BY k`),
     DB.prepare(`SELECT id, created_at, name, type, address, stage, user_id FROM inquiries ORDER BY id DESC LIMIT 6`),
     DB.prepare(`SELECT id, created_at, name, type, address FROM inquiries WHERE stage='new' AND created_at < ?1 ORDER BY id LIMIT 10`).bind(d2),
+    // 다음 할 일 기한이 오늘이거나 지난 문의
+    DB.prepare(`SELECT id, name, next_action, next_due, stage FROM inquiries WHERE next_action IS NOT NULL AND next_due IS NOT NULL AND next_due <= ?1 ORDER BY next_due, id LIMIT 20`).bind(kstDay()),
   ]);
   const one = r => (r.results && r.results[0]) || {};
   // 임대인·파트너 명단과 같은 이메일로 가입했지만 아직 연결하지 않은 회원
@@ -32,7 +34,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
     ok: true,
     inquiries: one(inq), members: one(mem), deliveries: one(docs),
     series: series.results || [], by_type: byType.results || [], by_role: byRole.results || [], by_stage: byStage.results || [],
-    recent: recent.results || [], overdue: overdue.results || [], link_waiting: linkWaiting,
+    recent: recent.results || [], overdue: overdue.results || [], followup: followup.results || [], today: kstDay(), link_waiting: linkWaiting,
     setup: { mail: mailConfigured(env), from: true, site_url: !!env.SITE_URL },
   });
 });

@@ -380,3 +380,76 @@ th[aria-sort="descending"] .th-sort::after { content: " ↓"; color: var(--point
   .kpi.kt { padding: 14px; }
   .kc-legend { flex-wrap: wrap; }
 }
+
+/* ---------- 문의 진행 기록 (2026-12) ---------- */
+.due { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; background: var(--paper-3); color: var(--ink-2); vertical-align: middle; }
+.due.today { background: #fbf1dd; color: var(--warn); }
+.due.late { background: var(--point-tint); color: var(--point-dark); }
+.memo-form { margin-top: 16px; }
+.memo-form label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 6px; }
+.memo-form label .muted-s { font-weight: 400; font-size: var(--fs-xs); margin-left: 4px; }
+.memo-row { display: flex; gap: 8px; align-items: flex-end; }
+.memo-row textarea { flex: 1; min-width: 0; resize: vertical; }
+.memo-form textarea, .note-form textarea, .note-edit textarea, .next-form input, .note-row select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--radius); background: #fff; font: inherit; font-size: var(--fs-sm); color: var(--ink); line-height: 1.6;
+}
+.note-form textarea, .note-edit textarea { resize: vertical; min-height: 84px; }
+.next-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 13px 14px; border: 1px solid var(--line); border-left: 3px solid var(--navy); border-radius: var(--radius); background: var(--paper-2); font-size: var(--fs-sm); }
+.next-box.due-now { border-left-color: var(--point); background: #fff; }
+.next-box b { font-weight: 600; }
+.next-box .acts { display: flex; gap: 6px; }
+.next-form { display: grid; gap: 8px; }
+.next-box + .next-form { margin-top: 0; }
+.next-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.next-row input[type=date] { width: auto; flex: 0 0 auto; min-height: 36px; padding: 6px 10px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chips button { font-size: var(--fs-xs); padding: 5px 9px; border: 1px solid var(--line-2); background: #fff; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+.chips button:hover { border-color: var(--ink); color: var(--ink); }
+.btn-link { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: var(--fs-sm); color: var(--ink-3); cursor: pointer; text-decoration: underline; }
+.btn-link:hover { color: var(--ink); }
+.note-form { display: grid; gap: 8px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.kind-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.kind-pick button { border: 1px solid var(--line-2); background: #fff; padding: 6px 11px; border-radius: 999px; font-size: var(--fs-sm); cursor: pointer; color: var(--ink-2); }
+.kind-pick button[aria-checked="true"] { background: var(--point); border-color: var(--point); color: #fff; font-weight: 600; }
+.kind-pick.sm button { padding: 3px 9px; font-size: var(--fs-xs); }
+.note-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.note-row select { flex: 1 1 200px; width: auto; min-height: 36px; padding: 7px 10px; }
+.note-form .hint { font-size: var(--fs-xs); color: var(--ink-3); margin: -2px 0 0; }
+.pills-s { margin: 0 0 6px; gap: 4px; }
+.pills-s button { padding: 4px 10px; font-size: var(--fs-xs); }
+.timeline-a .meta .kt { display: inline-block; font-weight: 700; color: var(--ink-2); margin-right: 6px; }
+/* 다른 화면의 .k-note 안내 상자 모양이 기록 목록에 섞이지 않게 */
+.timeline-a li.k-note { padding: 12px 0 12px 18px; margin: 0; border-radius: 0; background: none; color: inherit; font-size: var(--fs-sm); }
+.timeline-a li.k-call::before, .timeline-a li.k-meet::before { border-color: var(--point); }
+.timeline-a li.k-msg::before, .timeline-a li.k-mail::before { border-color: var(--navy); }
+.timeline-a li.k-todo::before { border-color: var(--ok); }
+.timeline-a li.k-in::before { border-color: var(--ink-3); background: var(--ink-3); }
+.timeline-a li.k-call .kt, .timeline-a li.k-meet .kt { color: var(--point-dark); }
+.timeline-a li.k-stage .body, .timeline-a li.k-todo .body { color: var(--ink-2); }
+.tl-pins { margin: 6px 0 10px; padding: 4px 12px 4px 0; background: var(--point-tint); border-radius: var(--radius); }
+.tl-pins li { border-left-color: var(--point-line); }
+.pin-t { color: var(--point-dark); font-weight: 700; }
+.tl-acts { display: flex; gap: 10px; margin-top: 4px; opacity: .55; }
+.timeline-a li:hover .tl-acts, .tl-acts:focus-within { opacity: 1; }
+.tl-acts button { background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-xs); color: var(--ink-3); cursor: pointer; }
+.tl-acts button:hover { color: var(--ink); text-decoration: underline; }
+.note-edit { display: grid; gap: 8px; padding-right: 4px; }
+.btn-more { display: block; width: 100%; margin-top: 8px; padding: 9px; border: 1px dashed var(--line-2); background: #fff; border-radius: var(--radius); font: inherit; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
+.btn-more:hover { border-color: var(--ink); color: var(--ink); }
+.tbl-inq .memo-s { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.tbl-inq .memo-s::before { content: "메모 "; color: var(--point-dark); font-weight: 600; }
+.tbl-inq .td-next, .tbl-inq .td-last { min-width: 150px; max-width: 220px; font-size: var(--fs-xs); }
+.tbl-inq div.ellipsis { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.tbl-inq .td-next .due { margin: 3px 0 0; }
+.pills button.pill-fu.on { border-color: var(--point-line); color: var(--point-dark); }
+.pills button.pill-fu.on[aria-pressed="true"] { background: var(--point); border-color: var(--point); color: #fff; }
+.todo .fu-a { font-weight: 600; color: var(--navy); }
+@media (max-width: 640px) {
+  .card h2 { flex-wrap: wrap; }
+  .card h2 small { flex-basis: 100%; }
+  .memo-row { flex-direction: column; align-items: stretch; }
+  .tl-acts { opacity: 1; }
+}
+@media print {
+  .adm-side, .acts, .note-form, .tl-acts, .stage-pick, .memo-row button, #next-form, #reply-form, .pills-s, .btn-more, .back { display: none !important; }
+}

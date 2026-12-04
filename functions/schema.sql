@@ -34,3 +34,11 @@ SELECT path, COUNT(*) pv FROM an_pv WHERE day >= date('now', '-30 days') GROUP B
 --    WHERE x.parent_id IS NULL AND x.kind = 'request' AND x.author_type != 'admin' AND x.answered_at IS NULL AND x.resolved_at IS NULL;
 -- 예) 확인 요청 응답 내역
 --   SELECT p.code, a.title, a.status, a.responded_at, a.response FROM project_approvals a JOIN projects p ON p.id = a.project_id ORDER BY a.id DESC;
+
+-- ---------------------------------------------------------------------------
+-- 문의 진행 기록 (2026-12, lib/server.js 의 db() 가 컬럼을 자동으로 추가합니다)
+--   inquiries.next_action, next_due(YYYY-MM-DD 한국 날짜)  다음 할 일과 기한
+--   inquiry_notes.kind  note·call·msg·meet·mail(직접 기록) / email·doc·stage·todo(자동 기록)
+--   inquiry_notes.pinned, updated_at  고정, 수정 시각
+-- 예) 기한이 된 다음 할 일
+--   SELECT id, name, next_action, next_due FROM inquiries WHERE next_action IS NOT NULL AND next_due <= date('now', '+9 hours') ORDER BY next_due;

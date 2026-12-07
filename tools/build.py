@@ -258,7 +258,7 @@ def page_names():
              "/about": "회사소개", "/partners": "파트너", "/insights": "인사이트 목록", "/assessment": "공간 사전진단",
              "/contact": "공간 검토 요청(문의)", "/privacy": "개인정보처리방침", "/terms": "이용약관", "/signup": "회원가입",
              "/login": "로그인", "/forgot-password": "비밀번호 찾기", "/reset-password": "비밀번호 재설정", "/account": "마이페이지",
-             "/center": "임대인센터", "/documents/view": "받은 자료 보기", "/setup-check": "설정 점검",
+             "/center": "임대인센터", "/center/guide": "임대인센터 이용가이드", "/documents/view": "받은 자료 보기", "/setup-check": "설정 점검",
              "/guide": "공실 해결 가이드", "/faq": "자주 묻는 질문", "/glossary": "용어 사전", "/search": "사이트 검색"}
     for a in INSIGHTS:
         names[a["path"]] = "인사이트: " + a["title"]
@@ -377,7 +377,8 @@ def main():
                           ("forgot", "forgot.html", "forgot-password.html"), ("reset", "reset.html", "reset-password.html"),
                           ("account", "account.html", "account.html"),
                           ("setup", "setup.html", "setup-check.html"), ("docview", "docview.html", "documents/view.html"),
-                          ("center", "center.html", "center.html"), ("search", "search.html", "search.html")]:
+                          ("center", "center.html", "center.html"), ("centerguide", "center_guide.html", "center/guide.html"),
+                          ("search", "search.html", "search.html")]:
         render(pid, tpl, out, index=False)
     render("admin", "admin.html", "admin.html", {"page_names": page_names()}, index=False)
     # 인사이트 개별 글

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% import "_intake.html" as ik %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><a href="/partners">파트너</a><span>/</span><span>공간·프로젝트 소개</span></div>
+    <h1>장기 공실, 미임차 상가,<br>명도 후 비어 있는 공간을 소개해 주세요.</h1>
+    <p>중개법인, 시행사, 관리·운영사가 가진 공간을 받습니다. 건물주의 참여 의사와 의뢰 권한을 먼저 확인한 뒤 검토를 시작하고, 소개 이력은 프로젝트에 그대로 남깁니다.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap contact-layout">
+    <div>
+      <form id="contact-form" class="form" data-intake="refer" action="{{ site.form_endpoint }}" method="post" novalidate>
+        <h2 class="cw-h">소개하는 분</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-org">회사<span class="opt">선택</span></label>
+            <input type="text" id="f-org" name="org" autocomplete="organization" placeholder="예: ○○부동산중개법인">
+          </div>
+          <div class="field">
+            <label for="f-role">역할<span class="req" aria-hidden="true">*</span></label>
+            <select id="f-role" name="role" required>
+              <option value="">선택</option>
+              <option value="broker">중개법인·공인중개사</option>
+              <option value="developer">시행사·디벨로퍼</option>
+              <option value="service">관리·운영사</option>
+              <option value="other">기타</option>
+            </select>
+            <p class="err">역할을 골라 주세요.</p>
+          </div>
+          <div class="field full">
+            <span class="label">건물주와의 관계<span class="req" aria-hidden="true">*</span></span>
+            <div class="chips" role="radiogroup" aria-label="건물주와의 관계">
+              <label><input type="radio" name="relation" value="agent" required><span>위임받아 관리·의뢰 중</span></label>
+              <label><input type="radio" name="relation" value="introducer"><span>소개만 합니다</span></label>
+              <label><input type="radio" name="relation" value="owner"><span>소유주 본인</span></label>
+            </div>
+            <p class="err">건물주와의 관계를 골라 주세요.</p>
+          </div>
+        </div>
+        <h2 class="cw-h">공간</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-region">지역<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="f-region" name="region" required placeholder="예: 부산 해운대구">
+            <p class="err">시·군·구까지 알려주세요.</p>
+          </div>
+          <div class="field">
+            <span class="label">건물주 참여 의사<span class="req" aria-hidden="true">*</span></span>
+            <div class="chips" role="radiogroup" aria-label="건물주 참여 의사">
+              <label><input type="radio" name="owner_will" value="검토 동의함" required><span>검토 동의함</span></label>
+              <label><input type="radio" name="owner_will" value="확인 전"><span>확인 전</span></label>
+            </div>
+            <p class="err">건물주가 검토에 동의했는지 알려주세요.</p>
+          </div>
+          <div class="field full">
+            <label for="f-space">공간 요약<span class="opt">선택</span></label>
+            <input type="text" id="f-space" name="space_summary" placeholder="예: 신축 상가 2~3층 각 150㎡, 준공 후 10개월 미임차">
+          </div>
+          <div class="field full">
+            <label for="f-share">공유해도 되는 범위<span class="opt">선택</span></label>
+            <input type="text" id="f-share" name="share_scope" placeholder="예: 정확한 주소는 건물주 동의 후, 사진은 공유 가능">
+          </div>
+        </div>
+        <h2 class="cw-h">연락</h2>
+        <div class="form-grid">
+          {{ ik.reply_fields("성함", "홍길동") }}
+          <div class="field full">
+            <label for="f-msg">더 남길 말<span class="opt">선택</span></label>
+            <textarea id="f-msg" name="message" placeholder="공실 기간, 지금까지 해본 일, 건물주가 원하는 결과 등을 적어 주세요."></textarea>
+          </div>
+          {{ ik.consent("성함, 회사, 연락처(전화 또는 이메일), 공간 위치·요약", "공간 소개 접수, 건물주 의사 확인과 검토 연락, 소개 이력 관리") }}
+        </div>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+        <div style="margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary btn-lg" id="f-submit">공간 소개하기</button>
+        </div>
+      </form>
+      {{ ik.done("접수 완료", "공간 소개를 받았습니다.", "건물주의 참여 의사와 의뢰 권한을 확인한 뒤 다음 절차를 안내드립니다.",
+        [("권한 확인", "건물주가 검토에 동의했는지, 누가 의뢰할 수 있는지 확인합니다."), ("1차 검토", "공개 가능한 자료로 먼저 검토할 방향을 정리합니다."), ("역할 정리", "중개가 포함되면 역할과 보수 기준을 먼저 문서로 정합니다.")],
+        [("협업 방식 보기", "/partners"), ("진행 방식 보기", "/process")]) }}
+    </div>
+    <aside class="contact-aside">
+      <div class="box">
+        <b>소개 이후</b>
+        <p>건물주가 직접 의뢰하면 프로젝트로 전환되고, 소개해 주신 분과의 역할은 처음부터 문서로 정합니다. 프로젝트에 참여하면 임대인센터에서 맡은 업무와 공유받은 자료를 볼 수 있습니다.</p>
+      </div>
+      <div class="box">
+        <b>중개와 보수</b>
+        <p>{{ partner_fee_notice }}</p>
+      </div>
+      <div class="box ct">
+        <b>직접 연락</b>
+        <a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/assets/js/contact.js?v={{ build_id }}" defer></script>{% endblock %}

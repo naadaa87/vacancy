@@ -3,7 +3,8 @@
  * POST /api/center/projects — 새 프로젝트 만들기 (관리자)
  */
 import { handle, readJson, json, HttpError, clip, normEmail, isEmail, nowIso, addNote } from '../../../lib/server.js';
-import { requireCenter, makeMasker, KINDS, PSTAGE_IDS, pick, cleanKinds, toDate, toInt, todayKst, nextCode, logp, templateRows, insertTasks, aliasOf } from '../../../lib/center.js';
+import { requireCenter, makeMasker, KINDS, PSTAGE_IDS, pick, cleanKinds, toDate, toInt, todayKst, nextCode, logp, templateRows, gateRows, insertTasks, aliasOf } from '../../../lib/center.js';
+import { GATE_IDS, gateStage, PURPOSES } from '../../../lib/process.js';
 import { dailyTick } from '../../../lib/workspace.js';
 
 const inList = ids => ids.map(() => '?').join(',') || 'NULL';
@@ -18,6 +19,11 @@ export const onRequestGet = handle(async (c) => {
   if (acc.admin) {
     const { results = [] } = await DB.prepare(
       `SELECT p.id, p.code, p.title, p.stage, p.kinds, p.priority, p.address, p.building_name, p.due_date, p.start_date, p.created_at, p.updated_at, p.landlord_access, p.next_action,
+        p.gate, p.gate_at, p.pm, p.next_due, p.status_note, p.route, p.verdict, p.prio, p.hold_kind, p.hold_reason, p.hold_owner, p.hold_until,
+        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND t.owner = 'l' AND t.status != 'done') ball_l,
+        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND t.owner LIKE 'm:%' AND t.status != 'done') ball_p,
+        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND t.gate = p.gate) gate_total,
+        (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND t.gate = p.gate AND t.status = 'done') gate_done,
         l.id landlord_id, l.name landlord_name, l.company landlord_company, l.user_id landlord_user,
         (SELECT COUNT(*) FROM project_members m WHERE m.project_id = p.id AND m.status = 'active') members,
         (SELECT group_concat(pt.name || CASE WHEN pt.company IS NOT NULL AND pt.company != '' THEN '(' || pt.company || ')' ELSE '' END, ', ') FROM project_members m JOIN partners pt ON pt.id = m.partner_id WHERE m.project_id = p.id AND m.status = 'active') member_names,
@@ -39,7 +45,7 @@ export const onRequestGet = handle(async (c) => {
   // 파트너로 참여 중인 프로젝트
   if (acc.partner) {
     const { results = [] } = await DB.prepare(
-      `SELECT p.id, p.code, p.title, p.stage, p.kinds, p.address, p.due_date, p.updated_at, p.closed_at, p.landlord_id, m.id member_id, m.role, m.alias, m.perms,
+      `SELECT p.id, p.code, p.title, p.stage, p.kinds, p.address, p.due_date, p.updated_at, p.closed_at, p.landlord_id, p.gate, p.status_note, p.next_due, p.hold_reason, m.id member_id, m.role, m.alias, m.perms,
         (SELECT COUNT(*) FROM project_approvals a WHERE a.project_id = p.id AND a.status = 'pending' AND a.target = 'm:' || m.id) approvals,
         (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND (t.visibility != 'internal' OR t.owner = 'm:' || m.id)) tasks_total,
         (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND (t.visibility != 'internal' OR t.owner = 'm:' || m.id) AND t.status = 'done') tasks_done,
@@ -60,7 +66,7 @@ export const onRequestGet = handle(async (c) => {
   const lids = acc.landlords.map(l => l.id);
   if (lids.length) {
     const { results = [] } = await DB.prepare(
-      `SELECT p.id, p.code, p.title, p.stage, p.kinds, p.address, p.due_date, p.updated_at, p.closed_at, p.landlord_id,
+      `SELECT p.id, p.code, p.title, p.stage, p.kinds, p.address, p.due_date, p.updated_at, p.closed_at, p.landlord_id, p.gate, p.status_note, p.next_due, p.hold_reason,
         (SELECT COUNT(*) FROM project_approvals a WHERE a.project_id = p.id AND a.status = 'pending' AND a.target = 'l') approvals,
         (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND (t.visibility = 'all' OR t.owner = 'l')) tasks_total,
         (SELECT COUNT(*) FROM project_tasks t WHERE t.project_id = p.id AND (t.visibility = 'all' OR t.owner = 'l') AND t.status = 'done') tasks_done,
@@ -95,7 +101,8 @@ export const onRequestGet = handle(async (c) => {
   const out = items.map(it => {
     const mask = maskers[it.id];
     const o = { id: it.id, code: it.code, title: mask(it.title), stage: it.stage, kinds: it.kinds, address: it.address, due_date: it.due_date, updated_at: it.updated_at,
-      as: it.as, tasks_total: it.tasks_total, tasks_done: it.tasks_done, my_open: it.my_open, unread: it.unread, approvals: it.approvals || 0, closed_at: it.closed_at };
+      as: it.as, tasks_total: it.tasks_total, tasks_done: it.tasks_done, my_open: it.my_open, unread: it.unread, approvals: it.approvals || 0, closed_at: it.closed_at,
+      gate: it.gate, status_note: mask(it.status_note), next_due: it.next_due, hold_reason: mask(it.hold_reason) };
     if (it.as === 'partner') { o.role = it.role; o.alias = aliasOf(it); }
     return o;
   });
@@ -132,15 +139,20 @@ export const onRequestPost = handle(async ({ request, env }) => {
 
   const kinds = cleanKinds(b.kinds);
   const code = await nextCode(DB);
+  const gate = GATE_IDS.includes(b.gate) ? b.gate : 'G1';
   const r = await DB.prepare(`INSERT INTO projects (code, title, landlord_id, inquiry_id, kinds, stage, priority, address, building_name, building_use, scale, land_area, gross_area, built_year,
-      vacancy, request, goal, finance, internal_memo, next_action, start_date, due_date, landlord_access, created_by, created_at, updated_at)
-      VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?25)`)
-    .bind(code, title, landlordId || null, toInt(b.inquiry_id), kinds, pick(b.stage, PSTAGE_IDS, 'intake'), pick(b.priority, ['high', 'normal', 'low'], 'normal'),
+      vacancy, request, goal, finance, internal_memo, next_action, start_date, due_date, landlord_access, created_by, created_at, updated_at, gate, gate_at, pm, purpose)
+      VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?25,?26,?25,?27,?28)`)
+    .bind(code, title, landlordId || null, toInt(b.inquiry_id), kinds, gateStage(gate), pick(b.priority, ['high', 'normal', 'low'], 'normal'),
       clip(b.address, 200) || null, clip(b.building_name, 100) || null, clip(b.building_use, 100) || null, clip(b.scale, 100) || null, clip(b.land_area, 50) || null, clip(b.gross_area, 50) || null, clip(b.built_year, 20) || null,
       clip(b.vacancy, 2000) || null, clip(b.request, 4000) || null, clip(b.goal, 2000) || null, clip(b.finance, 4000) || null, clip(b.internal_memo, 4000) || null, clip(b.next_action, 300) || null,
-      toDate(b.start_date) || today, toDate(b.due_date), b.landlord_access === false ? 0 : 1, user.name, now).run();
+      toDate(b.start_date) || today, toDate(b.due_date), b.landlord_access === false ? 0 : 1, user.name, now, gate, clip(b.pm, 60) || user.name, PURPOSES[b.purpose] ? b.purpose : null).run();
   const id = r.meta.last_row_id;
-  if (b.template !== false) await insertTasks(DB, id, templateRows(kinds, !!landlordId));
+  if (b.template !== false) {
+    const base = gateRows(gate, !!landlordId);
+    const seen = new Set(base.map(x => x.title));
+    await insertTasks(DB, id, [...base, ...templateRows(kinds, !!landlordId).filter(x => !seen.has(x.title))]);
+  }
   await logp(DB, id, user.name, 'create', `프로젝트 생성 (${code})${kinds ? ' · ' + kinds.split(',').map(k => KINDS[k]).join(', ') : ''}`);
   if (toInt(b.inquiry_id)) { try { await addNote(env, toInt(b.inquiry_id), 'note', `임대인센터 프로젝트 ${code} 생성 — ${title}`, user.name); } catch (_) {} }
   return json({ ok: true, id, code }, 201);

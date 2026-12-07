@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% import "_intake.html" as ik %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><a href="/partners">파트너</a><span>/</span><span>출점·운영 조건 등록</span></div>
+    <h1>브랜드를 열어갈 공간,<br>상품을 운영할 현장을 찾고 계신가요?</h1>
+    <p>희망 지역과 운영 조건을 알려주시면 조건이 맞는 프로젝트를 검토할 때 먼저 연락드립니다. 특정 공간을 약속드리는 접수는 아닙니다. 공간마다 필수조건 다섯 가지를 확인한 뒤에만 제안합니다.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap contact-layout">
+    <div>
+      <form id="contact-form" class="form" data-intake="tenant" action="{{ site.form_endpoint }}" method="post" novalidate>
+        <h2 class="cw-h">회사와 참여 방식</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-org">회사·브랜드명<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="f-org" name="org" required autocomplete="organization" placeholder="예: ○○베이커리">
+            <p class="err">회사나 브랜드 이름을 입력해 주세요.</p>
+          </div>
+          <div class="field">
+            <label for="f-role">역할<span class="req" aria-hidden="true">*</span></label>
+            <select id="f-role" name="role" required>
+              <option value="">선택</option>
+              <option value="operator">브랜드·리테일</option>
+              <option value="supplier">상품·유통</option>
+              <option value="service">운영·설비</option>
+              <option value="expert">전문가·컨설턴트</option>
+            </select>
+            <p class="err">역할을 골라 주세요.</p>
+          </div>
+          <div class="field full">
+            <span class="label">참여 방식<span class="req" aria-hidden="true">*</span></span>
+            <div class="chips" role="radiogroup" aria-label="참여 방식">
+              <label><input type="radio" name="mode" value="store" required><span>입점·운영</span></label>
+              <label><input type="radio" name="mode" value="pilot"><span>단기 실증·팝업</span></label>
+              <label><input type="radio" name="mode" value="supply"><span>설치·유통 제휴</span></label>
+              <label><input type="radio" name="mode" value="service"><span>운영·설비 서비스</span></label>
+            </div>
+            <p class="err">참여 방식을 하나 골라 주세요.</p>
+          </div>
+          <div class="field full">
+            <label for="f-concept">콘셉트·업종<span class="opt">선택</span></label>
+            <input type="text" id="f-concept" name="concept" placeholder="예: 스페셜티 커피, 무인 사진관, 쇼룸형 가구 매장">
+          </div>
+        </div>
+        <h2 class="cw-h">원하는 공간</h2>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="f-regions">희망 권역<span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="f-regions" name="regions" required placeholder="예: 서울 성수·서울숲, 경기 분당">
+            <p class="err">희망 지역을 알려주세요.</p>
+          </div>
+          <div class="field">
+            <label for="f-types">공간 유형<span class="opt">선택</span></label>
+            <input type="text" id="f-types" name="space_types" placeholder="예: 1층 점포, 상층부 전용층, 로비 일부">
+          </div>
+          <div class="field">
+            <label for="f-start">희망 개시 시점<span class="opt">선택</span></label>
+            <input type="text" id="f-start" name="start" placeholder="예: 2027년 3월 이후">
+          </div>
+          <div class="field">
+            <label for="f-amin">면적 하한(㎡)<span class="opt">선택</span></label>
+            <input type="text" id="f-amin" name="area_min" inputmode="decimal" placeholder="예: 40">
+          </div>
+          <div class="field">
+            <label for="f-amax">면적 상한(㎡)<span class="opt">선택</span></label>
+            <input type="text" id="f-amax" name="area_max" inputmode="decimal" placeholder="예: 80">
+          </div>
+          <div class="field full">
+            <label for="f-ess">꼭 필요한 시설·운영 조건<span class="opt">선택</span></label>
+            <textarea id="f-ess" name="essentials" placeholder="예: 전력 30kW, 급배수, 주방 배기, 오후 10시까지 영업, 화물 반입"></textarea>
+          </div>
+          <div class="field full">
+            <label for="f-cost">투자·운영비 분담<span class="opt">선택</span></label>
+            <input type="text" id="f-cost" name="cost_share" placeholder="예: 인테리어는 자사 부담, 임대인 원상복구 공사 요청">
+          </div>
+          <div class="field full">
+            <label for="f-links">운영 사례 링크<span class="opt">선택</span></label>
+            <input type="text" id="f-links" name="links" placeholder="홈페이지, SNS, 기존 매장 주소">
+          </div>
+        </div>
+        <h2 class="cw-h">연락</h2>
+        <div class="form-grid">
+          {{ ik.reply_fields() }}
+          <div class="field full">
+            <label for="f-msg">더 남길 말<span class="opt">선택</span></label>
+            <textarea id="f-msg" name="message" placeholder="출점 계획, 선호하는 계약 방식 등을 적어 주세요."></textarea>
+          </div>
+          {{ ik.consent("회사·브랜드명, 담당자 성함, 연락처(전화 또는 이메일), 출점·운영 조건", "출점·운영 조건 등록, 공간 검토와 제안 연락, 협업 이력 관리") }}
+        </div>
+        <p class="tiny" style="margin-top:6px">사업자 증빙, 인허가·보험, 손익 자료는 지금 보내지 않으셔도 됩니다. 검토가 진행되면 담당자가 필요한 자료와 제출 방법을 안내합니다.</p>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+        <div style="margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary btn-lg" id="f-submit">출점·운영 조건 등록</button>
+          <span class="tiny">같은 회사라도 조건이 다르면 따로 등록해 주세요.</span>
+        </div>
+      </form>
+      {{ ik.done("등록 완료", "출점·운영 조건이 등록되었습니다.", "조건이 맞는 공간을 검토할 때 남겨주신 방법으로 연락드립니다.",
+        [("조건 검토", "회사 정보와 이번 요청을 나눠 정리하고, 필요하면 확인 자료를 안내합니다."), ("공간과 짝짓기", "맞는 공간이 생기면 필수조건 다섯 가지를 먼저 확인합니다."), ("양측 의사 확인", "공간 별칭과 승인된 자료로 먼저 검토한 뒤 현장 확인을 잡습니다.")],
+        [("협업 방식 보기", "/partners"), ("진행 방식 보기", "/process")]) }}
+    </div>
+    <aside class="contact-aside">
+      <div class="box">
+        <b>공백이 먼저 확인하는 것</b>
+        <ul>
+          {% for c in pp.checks %}<li>{{ c[0] }}</li>{% endfor %}
+        </ul>
+        <p style="margin-top:8px">하나라도 확인되지 않으면 점수를 매기지 않고 보류합니다.</p>
+      </div>
+      <div class="box">
+        <b>공개 범위</b>
+        <p>처음에는 공간 별칭, 면적대, 승인한 사진으로 검토합니다. 다른 후보의 조건과 공백의 협상 정보는 공유하지 않으며, 보내주신 조건도 같은 원칙으로 다룹니다.</p>
+      </div>
+      <div class="box">
+        <b>특정 매장을 구하시나요?</b>
+        <p>이미 정해진 매물의 임대차 중개가 필요하면 등록 중개사에게 직접 의뢰하셔야 합니다. 공백은 공간과 사업 조건을 검토합니다.</p>
+      </div>
+      <div class="box ct">
+        <b>직접 연락</b>
+        <a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a>
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/assets/js/contact.js?v={{ build_id }}" defer></script>{% endblock %}

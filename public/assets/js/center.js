@@ -105,10 +105,13 @@
         var pct = p.tasks_total ? Math.round(p.tasks_done / p.tasks_total * 100) : 0;
         var kinds = String(p.kinds || '').split(',').filter(Boolean).map(function (k) { return '<span class="pj-chip kind">' + esc(G.KINDS[k] || k) + '</span>'; }).join('');
         var stage = (p.as === 'landlord' ? G.STAGE_EXT : G.STAGE)[p.stage] || '';
+        if (p.as === 'partner' && p.gate && G.GATE_NAMES && p.stage !== 'hold' && p.stage !== 'dropped') stage = p.gate + ' ' + G.GATE_NAMES[p.gate];
         return '<a class="ct-card" href="' + (admin ? '/admin#/project/' + p.id : '#/p/' + p.id) + '">' +
           '<div class="pj-meta"><span class="pj-code">' + esc(p.code || '') + '</span>' + kinds + (p.approvals ? '<span class="new">확인 요청 ' + p.approvals + '</span>' : '') + (p.unread ? '<span class="new">새 소식 ' + p.unread + '</span>' : '') + '</div><h3>' + esc(p.title) + '</h3><p class="addr">' + esc(p.address || '') + '</p>' +
           '<div class="row"><span>단계 <span class="ct-stage">' + esc(stage) + '</span>' + (p.as === 'partner' ? ' · ' + esc(p.alias || '') : '') + '</span><span>' + (p.my_open ? '<b class="late">' + (p.as === 'landlord' ? '요청 자료 ' : '내 할 일 ') + p.my_open + '</b> · ' : '') + '진행 ' + pct + '%</span></div>' +
-          '<div class="pj-progress"><i style="width:' + pct + '%"></i></div></a>';
+          '<div class="pj-progress"><i style="width:' + pct + '%"></i></div>' +
+          (p.stage === 'hold' && p.hold_reason ? '<p class="ct-note">잠시 멈춤 — ' + esc(p.hold_reason) + '</p>' : p.status_note ? '<p class="ct-note">' + esc(p.status_note) + '</p>' : '') +
+          (p.next_due && ACTIVE.indexOf(p.stage) > -1 ? '<p class="ct-due">다음 안내 ' + esc(p.next_due) + '</p>' : '') + '</a>';
       }
       var live = items.filter(function (p) { return ACTIVE.indexOf(p.stage) > -1 || p.stage === 'hold'; }), old = items.filter(function (p) { return live.indexOf(p) < 0; });
       var tasks = (j.my_tasks || []);

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import data as D
 import content_seo as C
 import content_articles as CA
+import content_process as CP
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
@@ -179,8 +180,12 @@ def jsonld(page_id, page, extra=None):
         graph.append({"@type": "Person", "@id": DOMAIN + "/about#ceo", "name": D.CEO["name"], "jobTitle": D.CEO["title"], "worksFor": {"@id": ORG_ID},
                       "alumniOf": {"@type": "CollegeOrUniversity", "name": "중앙대학교"}, "description": D.CEO["intro"],
                       "knowsAbout": ["공실개발", "공간기획", "예약형 공간대여 운영", "무인 매장 운영", "상업용 부동산 자산관리"], "url": url})
-    if page_id == "contact":
+    if page_id in ("contact", "partners_apply", "partners_refer"):
         graph.append({"@type": "ContactPage", "@id": url + "#page", "url": url, "name": page["title"], "about": {"@id": ORG_ID}, "inLanguage": "ko-KR"})
+    if page_id == "process":
+        graph.append({"@type": "HowTo", "@id": url + "#howto", "name": "공백 공실개발 진행 방식", "description": page["desc"], "inLanguage": "ko-KR",
+                      "step": [{"@type": "HowToStep", "position": i + 1, "name": st["label"], "text": st["do"] + " " + st["you"]} for i, st in enumerate(CP.STEPS)]})
+        graph.append(faq_node(CP.FAQ))
     if page_id == "cases":
         graph.append({"@type": "ItemList", "name": "공실개발 사례", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": c["title"], "url": url + "#case-" + c["id"]} for i, c in enumerate(D.CASES)]})
@@ -221,7 +226,9 @@ def common_ctx():
                 deliverables=D.DELIVERABLES, collab=D.COLLAB, center_features=D.CENTER_FEATURES, judgement=D.JUDGEMENT_ITEMS, simulation=D.SIMULATION, timeline=D.TIMELINE,
                 principles=D.PRINCIPLES, ceo=D.CEO, brands=D.BRANDS, system=D.SYSTEM, partner_types=D.PARTNER_TYPES, partner_fee_notice=D.PARTNER_FEE_NOTICE,
                 faq=D.FAQ, insights=INSIGHTS, categories=C.CATEGORIES, pillar=C.PILLAR, faq_hub=C.FAQ_HUB, glossary=C.GLOSSARY, glossary_groups=C.GLOSSARY_GROUPS,
-                intents=C.INTENTS, faq_updated=C.FAQ_UPDATED, glossary_updated=C.GLOSSARY_UPDATED, build_id=BUILD_ID, today=TODAY)
+                intents=C.INTENTS, faq_updated=C.FAQ_UPDATED, glossary_updated=C.GLOSSARY_UPDATED, build_id=BUILD_ID, today=TODAY,
+                pp=dict(roles=CP.ROLES, steps=CP.STEPS, principles=CP.PRINCIPLES, checks=CP.MATCH_CHECKS, docs=CP.DOCS, faq=CP.FAQ,
+                        partner_roles=CP.PARTNER_ROLES, partner_steps=CP.PARTNER_STEPS))
 
 def write(path, content):
     path = OUT / path
@@ -255,7 +262,7 @@ def render(page_id, template, out_name, extra=None, index=True, lastmod=None, pr
 def page_names():
     """KPI 리포트에서 쓰는 페이지 이름 (주소 → 이름)"""
     names = {"/": "홈", "/solution": "공실개발 솔루션", "/models": "개발모델", "/cases": "개발사례", "/brands": "운영브랜드",
-             "/about": "회사소개", "/partners": "파트너", "/insights": "인사이트 목록", "/assessment": "공간 사전진단",
+             "/about": "회사소개", "/partners": "파트너", "/process": "진행 방식", "/partners/apply": "출점·운영 조건 등록", "/partners/refer": "공간·프로젝트 소개", "/insights": "인사이트 목록", "/assessment": "공간 사전진단",
              "/contact": "공간 검토 요청(문의)", "/privacy": "개인정보처리방침", "/terms": "이용약관", "/signup": "회원가입",
              "/login": "로그인", "/forgot-password": "비밀번호 찾기", "/reset-password": "비밀번호 재설정", "/account": "마이페이지",
              "/center": "임대인센터", "/center/guide": "임대인센터 이용가이드", "/documents/view": "받은 자료 보기", "/setup-check": "설정 점검",
@@ -296,7 +303,8 @@ def build_llms():
     def li(title, path, desc): return "- [%s](%s%s): %s" % (title, DOMAIN, path, desc)
     core = [li("공실개발 솔루션", "/solution", P["solution"]["desc"]), li("개발모델", "/models", P["models"]["desc"]), li("개발사례", "/cases", P["cases"]["desc"]),
             li("운영 브랜드와 시스템", "/brands", P["brands"]["desc"]), li("회사소개", "/about", P["about"]["desc"]), li("파트너", "/partners", P["partners"]["desc"]),
-            li("공간 사전진단", "/assessment", P["assessment"]["desc"]), li("공간 검토 요청(상담)", "/contact", P["contact"]["desc"])]
+            li("공간 사전진단", "/assessment", P["assessment"]["desc"]), li("공간 검토 요청(상담)", "/contact", P["contact"]["desc"]),
+            li("진행 방식", "/process", P["process"]["desc"]), li("출점·운영 조건 등록", "/partners/apply", P["partners_apply"]["desc"]), li("공간·프로젝트 소개", "/partners/refer", P["partners_refer"]["desc"])]
     guides = [li("공실 해결 가이드", "/guide", P["guide"]["desc"]), li("자주 묻는 질문", "/faq", P["faq"]["desc"]), li("용어 사전", "/glossary", P["glossary"]["desc"])]
     arts = [li(a["title"], a["path"], a["summary"]) for a in INSIGHTS]
     head = "# 공백 (GONG BAEK) — 주식회사 블랭크의 공실개발 솔루션\n\n> %s 임대가 나가지 않는 상가·건물·비선호층(엘리베이터 없는 상층부, 지하 등)을 진단하고, 공간에 맞는 수익모델을 기획해 브랜딩·인테리어·오픈·운영체계까지 연결합니다. 모든 공간을 개발하지는 않으며, 수익을 보장하지 않습니다.\n\n" % D.SITE["tagline"]
@@ -310,6 +318,11 @@ def build_llms():
                 "\n\n### 서비스 유형\n\n" + "\n".join("- %s: %s" % (s["name"], s["desc"]) for s in D.SERVICE_TYPES) +
                 "\n\n### 협업 방식\n\n" + "\n".join("- %s: %s 적합: %s." % (c["name"], c["who"], c["fit"]) for c in D.COLLAB) +
                 "\n\n### 개발모델\n\n" + "\n".join("- %s (%s): %s" % (m["name"], m["examples"], m["point"]) for m in D.MODELS) + "\n\n" + D.MODEL_NOTICE)
+    full.append("## 진행 방식 — 임대인·공백·협력 파트너\n\n%s\n\n" % (DOMAIN + "/process") + "\n".join("- %s: %s 결정: %s." % (r["who"], r["lead"], ", ".join(r["decide"])) for r in CP.ROLES) +
+                "\n\n### 임대인에게 보이는 일곱 단계\n\n" + "\n".join("%d. %s — %s 임대인: %s 받는 것: %s" % (i + 1, st["label"], st["do"], st["you"], st["out"]) for i, st in enumerate(CP.STEPS)) +
+                "\n\n### 일하는 원칙\n\n" + "\n".join("- %s: %s" % (p["t"], p["d"]) for p in CP.PRINCIPLES) +
+                "\n\n### 후보 매칭 전 필수조건 다섯 가지\n\n" + "\n".join("- %s: %s" % c for c in CP.MATCH_CHECKS) +
+                "\n\n### 자주 묻는 질문\n\n" + "\n\n".join("**%s**\n%s" % (f["q"], f["a"]) for f in CP.FAQ))
     full.append("## 개발사례\n\n" + "\n\n".join("### %s\n- 조건: %s, %s, %s평\n- 문제: %s\n- 판단: %s\n- 모델: %s\n- 공실 당시 기대임대료 월 %s만 원 → 개발 후 월평균 매출 %s만 원"
                 % (c["title"], c["area_label"], c["floor"], c["pyeong"], c["problem"], c["judgement"], c["model"], c["rent_before"], c["sales_after"]) for c in D.CASES) + "\n\n" + D.CASE_FOOTNOTE)
     Pl = C.PILLAR
@@ -332,8 +345,9 @@ def build_search_index():
         idx.append({"k": kind, "t": title, "u": url, "s": summary[:160], "x": re.sub(r"\s+", " ", text)[:900]})
     P = D.PAGES
     for pid, name in [("solution", "공실개발 솔루션"), ("models", "개발모델"), ("cases", "개발사례"), ("brands", "운영 브랜드와 시스템"), ("about", "회사소개"),
-                      ("partners", "파트너"), ("assessment", "공간 사전진단"), ("contact", "공간 검토 요청")]:
-        add("페이지", name, P[pid]["path"], P[pid]["desc"], " ".join(P[pid].get("keywords", [])))
+                      ("partners", "파트너"), ("assessment", "공간 사전진단"), ("contact", "공간 검토 요청"), ("process", "진행 방식"),
+                      ("partners_apply", "출점·운영 조건 등록"), ("partners_refer", "공간·프로젝트 소개")]:
+        add("페이지", name, P[pid]["path"], P[pid]["desc"], " ".join(P[pid].get("keywords", [])) + (" " + " ".join(st["label"] + " " + st["do"] for st in CP.STEPS) if pid == "process" else ""))
     add("가이드", C.PILLAR["h1"], "/guide", P["guide"]["desc"], " ".join(P["guide"].get("keywords", [])) + " " + body_text(C.PILLAR["body"]))
     for a in INSIGHTS:
         add("글", a["title"], a["path"], a["summary"], " ".join(a["keywords"]) + " " + plain(a["answer"]) + " " + body_text(a["body"]))
@@ -363,8 +377,10 @@ def main():
     OUT.mkdir(exist_ok=True)
     print("Building…")
     render("index", "index.html", "index.html", priority="1.0")
-    for pid in ["solution", "models", "cases", "brands", "about", "partners", "assessment", "contact"]:
+    for pid in ["solution", "models", "cases", "brands", "about", "partners", "assessment", "contact", "process"]:
         render(pid, pid + ".html", pid + ".html")
+    render("partners_apply", "partners_apply.html", "partners/apply.html", priority="0.6")
+    render("partners_refer", "partners_refer.html", "partners/refer.html", priority="0.6")
     render("guide", "guide.html", "guide.html", lastmod=C.PILLAR["updated"], priority="0.9")
     render("faq", "faq.html", "faq.html", lastmod=C.FAQ_UPDATED, priority="0.7")
     render("glossary", "glossary.html", "glossary.html", lastmod=C.GLOSSARY_UPDATED, priority="0.7")

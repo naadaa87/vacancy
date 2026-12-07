@@ -2,7 +2,7 @@
  * 운영 보드 — 주간 진행 점검에서 먼저 볼 일 (관리자)
  * GET /api/admin/ops
  *   새 문의(담당 배정·첫 회신), 회신·안내 기한, 임대인·파트너 차례, 확인 요청 대기, 보류(사유·담당·다음 확인일),
- *   한 단계에 오래 머문 프로젝트, 문서 확인 중, 만료가 다가온 파트너 수요, 보류 중인 매칭
+ *   한 단계에 오래 머문 프로젝트, 문서 확인 중, 만료가 다가온 파트너 수요, 보류 중인 매칭, 제휴 파트너 후속 연락
  * 건마다 '다음 조치 하나, 담당, 날짜'가 보이도록 정리합니다.
  */
 import { handle, json, requireAdmin, kstDay } from '../../../lib/server.js';
@@ -36,6 +36,9 @@ export const onRequestGet = handle(async ({ request, env }) => {
     DB.prepare(`SELECT m.id, m.project_id, m.status, m.next_action, m.next_due, m.updated_at, r.code rq_code, r.org, p.code, p.title ptitle FROM project_matches m
       JOIN partner_requests r ON r.id = m.request_id JOIN projects p ON p.id = m.project_id WHERE m.status = 'hold' ORDER BY m.updated_at LIMIT 50`),
     DB.prepare(`SELECT kstage k, COUNT(*) n FROM partner_requests WHERE status IN ('active','hold') GROUP BY kstage`),
+    // 제휴 파트너 대장 — 후속 연락 기한이 된 곳
+    DB.prepare(`SELECT id, ext_key, name, status, deal, owner, next_action, next_due, last_contact_at FROM retail_partners
+      WHERE next_due IS NOT NULL AND next_due <= ?1 AND status IN ('prospect','contacted','talking','confirmed','hold') ORDER BY next_due, id LIMIT 60`).bind(soon),
   ];
   let r;
   try { r = await DB.batch(q); }
@@ -63,6 +66,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
     requests: r[5].results || [],
     match_holds: r[6].results || [],
     kstages: r[7].results || [],
+    retail: r[8].results || [],
     projects: P,
   };
   return json({ ok: true, ...out });

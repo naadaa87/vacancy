@@ -42,6 +42,14 @@
             <p class="err">참여 방식을 하나 골라 주세요.</p>
           </div>
           <div class="field full">
+            <span class="label">희망 계약 방식<span class="opt">선택</span></span>
+            <div class="chips" role="radiogroup" aria-label="희망 계약 방식">
+              {% for d in pp.deal_prefs %}<label><input type="radio" name="deal_pref" value="{{ d[0] }}"><span>{{ d[1] }}</span></label>
+              {% endfor %}
+            </div>
+            <p class="tiny" style="margin-top:6px">장비를 가져와 설치하고 매출을 나누는 방식이면 ‘설치 후 수익배분’, 매장을 맡아 운영하려면 ‘임차’나 ‘매출 연동’을 골라 주세요.</p>
+          </div>
+          <div class="field full">
             <label for="f-concept">콘셉트·업종<span class="opt">선택</span></label>
             <input type="text" id="f-concept" name="concept" placeholder="예: 스페셜티 커피, 무인 사진관, 쇼룸형 가구 매장">
           </div>
@@ -127,4 +135,12 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="/assets/js/contact.js?v={{ build_id }}" defer></script>{% endblock %}
+{% block scripts %}<script src="/assets/js/contact.js?v={{ build_id }}" defer></script>
+<script>
+/* /partners/apply?track=install|tenant 로 들어오면 참여 방식과 희망 계약 방식을 미리 골라 둡니다 */
+(function () {
+  var m = /[?&]track=(install|tenant)/.exec(location.search); if (!m) return;
+  var pick = function (name, val) { var el = document.querySelector('input[name="' + name + '"][value="' + val + '"]'); if (el) el.checked = true; };
+  if (m[1] === 'install') { pick('deal_pref', 'share'); pick('mode', 'supply'); } else { pick('deal_pref', 'lease'); pick('mode', 'store'); }
+})();
+</script>{% endblock %}

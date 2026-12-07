@@ -116,6 +116,9 @@
     [/^#\/kb\/(new|\d+)/, 'kb', kbDoc],
     [/^#\/kb/, 'kb', kb],
     [/^#\/process/, 'process', processGuide],
+    [/^#\/retail-mail/, 'retail-mail', retailMail],
+    [/^#\/retail\/(new|\d+)/, 'retail', retailDetail],
+    [/^#\/retail/, 'retail', retail],
   ];
   function route() {
     if (!ME) return;
@@ -132,6 +135,13 @@
     location.hash = '#/';
   }
   window.addEventListener('hashchange', route);
+
+  /* ---------- 제휴 파트너 대장 (retail.js) ---------- */
+  function rpHelpers() { return { get: get, post: post, toast: toast, errText: errText, qs: qs, setTitle: setTitle, debounce: debounce, dueTag: dueTag }; }
+  function rpReady() { if (window.GBRetail) return true; view.innerHTML = '<p class="muted-s">제휴 파트너 화면을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return false; }
+  function retail() { if (rpReady()) window.GBRetail.list(view, rpHelpers()); }
+  function retailDetail(id) { if (rpReady()) window.GBRetail.detail(view, rpHelpers(), id); }
+  function retailMail() { if (rpReady()) window.GBRetail.mail(view, rpHelpers()); }
 
   /* ---------- KPI 리포트 (kpi.js) ---------- */
   function kpi() {
@@ -313,7 +323,7 @@
       view.innerHTML = '<a class="back" href="#/inquiries">← 문의 목록</a>' +
         '<div class="v-head"><div><h1>' + esc(r.name) + ' <span class="muted-s">#' + r.id + (r.receipt ? ' · 접수번호 ' + esc(r.receipt) : '') + '</span></h1><p>' + dt(r.created_at) + ' 접수 · ' + (r.kind ? '<b>' + esc(IKIND[r.kind] || r.kind) + '</b> · ' : '') + esc(TYPE[r.type] || r.type) + ' · ' + stage(r.stage) + (r.next_action && r.next_due ? ' · 다음 할 일 ' + dueTag(r.next_due, today) : '') + '</p></div>' +
         '<div class="acts">' + (r.phone ? '<a class="btn btn-outline btn-sm" href="tel:' + esc((r.phone || '').replace(/[^0-9+]/g, '')) + '">전화 걸기</a>' : '') +
-          (r.kind === 'tenant' ? '<button type="button" class="btn btn-primary btn-sm" id="to-rq">파트너 수요(RQ)로 등록</button>' : '<a class="btn btn-outline btn-sm" href="#/project/new?inquiry=' + r.id + '">임대인센터 프로젝트로 만들기</a>') +
+          (r.kind === 'tenant' ? '<button type="button" class="btn btn-outline btn-sm" id="to-rp">제휴 파트너 대장에 추가</button><button type="button" class="btn btn-primary btn-sm" id="to-rq">파트너 수요(RQ)로 등록</button>' : '<a class="btn btn-outline btn-sm" href="#/project/new?inquiry=' + r.id + '">임대인센터 프로젝트로 만들기</a>') +
           (r.email ? '<a class="btn btn-' + (r.kind === 'tenant' ? 'outline' : 'primary') + ' btn-sm" href="#/send?inquiry=' + r.id + '">자료 보내기</a>' : '') + '</div></div>' +
         '<div class="grid2"><div>' +
           '<div class="card"><h2>고객</h2><dl class="dl">' +
@@ -349,6 +359,7 @@
         '</div></div>';
 
       var reload = function () { inquiry(id); };
+      var torp = $('#to-rp'); if (torp) torp.onclick = function () { post('/api/admin/retail', { action: 'from_inquiry', inquiry_id: r.id }).then(function (k) { if (k.ok) { toast(k.existed ? '이미 대장에 있는 업체입니다.' : k.key + ' 제휴 파트너 대장에 올렸습니다.'); location.hash = '#/retail/' + k.id; } else toast(errText(k), true); }); };
       var torq = $('#to-rq'); if (torq) torq.onclick = function () { post('/api/admin/requests', { action: 'from_inquiry', inquiry_id: r.id }).then(function (k) { if (k.ok) { toast(k.existed ? '이미 등록된 수요입니다.' : k.code + ' 수요로 등록했습니다.'); location.hash = '#/request/' + k.id; } else toast(errText(k), true); }); };
       $('#stage-pick').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || b.dataset.s === curStage) return;
@@ -1080,13 +1091,17 @@
         '<div class="card"><h2>작성·확인 중인 문서</h2>' + rowsTable(['코드', '문서', '담당', '상태', '최근 변경'], j.forms.map(function (f) { return '<tr data-href="#/project/' + f.project_id + '?tab=docs"><td class="nw"><span class="pj-code">' + esc(f.code || '') + '</span></td><td><b>' + esc(f.title) + (f.version > 1 ? ' v' + f.version : '') + '</b><div class="age">' + esc(f.ptitle) + '</div></td><td class="nw">' + tgt(f.assignee) + '</td><td class="nw">' + (f.status === 'review' ? '확인 요청 중' : '작성 요청') + '</td><td class="nw">' + ago(f.updated_at) + '</td></tr>'; }), '작성이나 확인을 기다리는 문서가 없습니다.') + '</div>' +
         '<div class="grid2"><div class="card"><h2>파트너 수요 — 만료·후속 <small>14일 안 만료 또는 후속 기한</small></h2>' + rowsTable(['코드', '회사·브랜드', '단계', '만료', '다음 조치'], j.requests.map(function (r) { return '<tr data-href="#/request/' + r.id + '"><td class="nw"><span class="pj-code">' + esc(r.code || '') + '</span></td><td><b>' + esc(r.org) + '</b></td><td class="nw">' + esc(r.kstage) + '</td><td class="nw">' + (r.expires ? dueTag(r.expires, td) : '-') + '</td><td>' + esc(r.next_action || '') + (r.next_due ? ' ' + dueTag(r.next_due, td) : '') + '</td></tr>'; }), '곧 만료되는 수요가 없습니다.') +
             '<p class="muted-s" style="margin-top:10px">활성 수요 단계: ' + ['K0', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6'].map(function (k) { return k + ' ' + (kmap[k] || 0); }).join(' · ') + '</p></div>' +
-          '<div class="card"><h2>보류 중인 매칭 <small>필수조건 미확인</small></h2>' + rowsTable(['프로젝트', '수요', '다음 조치'], j.match_holds.map(function (m) { return '<tr data-href="#/project/' + m.project_id + '?tab=match"><td><span class="pj-code">' + esc(m.code || '') + '</span> ' + esc(m.ptitle) + '</td><td class="nw">' + esc(m.rq_code + ' ' + m.org) + '</td><td>' + esc(m.next_action || '미확인 조건 확인') + (m.next_due ? ' ' + dueTag(m.next_due, td) : '') + '</td></tr>'; }), '보류 중인 매칭이 없습니다.') + '</div></div>';
+          '<div class="card"><h2>보류 중인 매칭 <small>필수조건 미확인</small></h2>' + rowsTable(['프로젝트', '수요', '다음 조치'], j.match_holds.map(function (m) { return '<tr data-href="#/project/' + m.project_id + '?tab=match"><td><span class="pj-code">' + esc(m.code || '') + '</span> ' + esc(m.ptitle) + '</td><td class="nw">' + esc(m.rq_code + ' ' + m.org) + '</td><td>' + esc(m.next_action || '미확인 조건 확인') + (m.next_due ? ' ' + dueTag(m.next_due, td) : '') + '</td></tr>'; }), '보류 중인 매칭이 없습니다.') + '</div></div>' +
+        '<div class="card"><h2>제휴 파트너 — 후속 연락 <small>2일 안 기한 · <a href="#/retail?due=1">대장에서 보기</a></small></h2>' + rowsTable(['코드', '업체', '상태', '담당', '다음 조치', '최근 연락'], (j.retail || []).map(function (x) {
+          return '<tr data-href="#/retail/' + x.id + '"><td class="nw"><span class="pj-code">' + esc(x.ext_key || '') + '</span></td><td><b>' + esc(x.name) + '</b></td><td class="nw">' + esc(RP_ST[x.status] || x.status) + '</td><td class="nw">' + esc(x.owner || '-') + '</td><td>' + esc(x.next_action || '후속 연락') + ' ' + dueTag(x.next_due, td) + '</td><td class="nw">' + (x.last_contact_at ? day(x.last_contact_at) : '-') + '</td></tr>';
+        }), '기한이 된 후속 연락이 없습니다.') + '</div>';
       $$('tr[data-href]', view).forEach(function (tr) { tr.onclick = function () { location.hash = tr.dataset.href; }; });
       $$('.ops-kpis a', view).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth' }); }; });
     });
   }
 
   /* ---------- 파트너 수요 (RQ) ---------- */
+  var RP_ST = { prospect: '후보', contacted: '연락함', talking: '협의 중', confirmed: '제휴 확정', hold: '보류', declined: '거절', optout: '연락 거부', excluded: '제외' };
   var RQ_MODES = { store: '입점·운영', pilot: '단기 실증·팝업', supply: '설치·유통 제휴', service: '운영·설비 서비스', other: '기타' };
   var RQ_ST = { active: '활성', hold: '보류', closed: '종료', expired: '만료' };
   var KST = [['K0', '확인'], ['K1', '등록'], ['K2', '검증'], ['K3', '수요 활성'], ['K4', '매칭 검토'], ['K5', '계약·실행'], ['K6', '성과·종료']];

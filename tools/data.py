@@ -535,6 +535,7 @@ PAGES = {
     "admin":      {"path": "/admin",           "title": "관리자 — 공백", "desc": "문의·회원 관리", "noindex": True},
     "docview":    {"path": "/documents/view",  "title": "받은 자료 — 공백", "desc": "공백에서 보낸 자료", "noindex": True},
     "center":     {"path": "/center",          "title": "임대인센터 — 공백", "desc": "공백이 초대한 임대인과 협력 파트너가 프로젝트 진행 상황, 일정, 확인 요청, 자료, 정산을 한곳에서 확인하는 임대인센터입니다.", "noindex": True},
+    "centerguide": {"path": "/center/guide", "title": "임대인센터 이용가이드 — 공백", "desc": "공백 임대인센터를 처음 쓰시는 임대인과 협력 파트너를 위한 안내입니다. 가입과 연결, 진행 현황 확인, 확인 요청 응답, 자료 올리기, 일정과 정산까지 순서대로 설명합니다.", "noindex": True, "crumb": "임대인센터 이용가이드"},
     "setup":      {"path": "/setup-check",     "title": "설정 점검 — 공백", "desc": "홈페이지 기능 설정 점검", "noindex": True},
     "404":        {"path": "/404",         "title": "페이지를 찾을 수 없습니다 — 공백", "desc": "요청하신 페이지가 없습니다."},
 }

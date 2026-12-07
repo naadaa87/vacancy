@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% macro fig(name, w, h, cap, cls='') -%}
+<figure class="cg-fig {{ cls }}"><a href="/assets/img/guide/{{ name }}.webp?v={{ build_id }}" target="_blank" rel="noopener" title="크게 보기"><img src="/assets/img/guide/{{ name }}.webp?v={{ build_id }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async" alt="{{ cap }}"></a><figcaption>{{ cap }}</figcaption></figure>
+{%- endmacro %}
+{% block main %}
+<section class="page-head cg-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><a href="/center">임대인센터</a><span>/</span><span>이용가이드</span></div>
+    <h1>임대인센터 이용가이드</h1>
+    <p>처음 쓰시는 분도 순서대로 따라 하실 수 있도록 정리했습니다. 안내 메일을 받은 뒤 가입하는 방법부터 진행 현황 확인, 확인 요청 응답, 자료 올리기, 일정과 정산까지 차근차근 설명합니다.</p>
+    <div class="cg-head-acts">
+      <a class="btn btn-primary" href="/center">임대인센터로 가기</a>
+      <button type="button" class="btn btn-outline" id="cg-print">인쇄·PDF로 저장</button>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight cg-pick-wrap">
+  <div class="wrap">
+    <p class="cg-pick-t">어떤 안내가 필요하신가요?</p>
+    <div class="cg-pick">
+      <a href="#start"><span class="k">STEP 0</span><b>처음 시작하기</b><span>안내 메일을 받았어요. 어떻게 들어가나요?</span></a>
+      <a href="#landlord"><span class="k">임대인·건물주</span><b>임대인 가이드</b><span>진행 상황 확인, 확인 요청 응답, 자료 올리기</span></a>
+      <a href="#partner"><span class="k">협력 파트너</span><b>파트너 가이드</b><span>맡은 일 처리, 공유 범위, 정산과 지급 요청</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section cg-body">
+  <div class="wrap cg-grid">
+    <nav class="cg-toc" aria-label="이용가이드 목차">
+      <b>목차</b>
+      <ol>
+        <li><a href="#start">처음 시작하기</a>
+          <ol><li><a href="#start-what">임대인센터란</a></li><li><a href="#start-flow">프로젝트 진행 순서</a></li><li><a href="#start-join">안내 메일을 받았을 때</a></li><li><a href="#start-where">어디에서 들어가나요</a></li><li><a href="#start-mypage">마이페이지와의 차이</a></li></ol></li>
+        <li><a href="#landlord">임대인 가이드</a>
+          <ol><li><a href="#ll-home">홈 화면</a></li><li><a href="#ll-status">진행 현황</a></li><li><a href="#ll-approve">확인 요청 응답</a></li><li><a href="#ll-docs">요청 자료 올리기</a></li><li><a href="#ll-talk">공백에 묻기</a></li><li><a href="#ll-schedule">일정·참석 응답</a></li><li><a href="#ll-bills">비용·정산</a></li><li><a href="#ll-history">건물 현황·기록</a></li><li><a href="#ll-mobile">휴대폰에서</a></li></ol></li>
+        <li><a href="#partner">파트너 가이드</a>
+          <ol><li><a href="#pt-start">시작하기</a></li><li><a href="#pt-tabs">프로젝트 화면</a></li><li><a href="#pt-tasks">맡은 일 처리</a></li><li><a href="#pt-share">소통과 공개 범위</a></li><li><a href="#pt-files">자료실</a></li><li><a href="#pt-pay">정산·지급 요청</a></li></ol></li>
+        <li><a href="#alerts">알림과 메일</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol>
+    </nav>
+
+    <div class="cg-main">
+      <p class="cg-sample">이 가이드의 화면은 설명을 위해 만든 예시 프로젝트입니다. 건물, 사람, 회사, 금액은 실제가 아닙니다. 그림을 누르면 크게 볼 수 있습니다.</p>
+
+      <!-- ============================================================ 처음 시작하기 -->
+      <section class="cg-part" id="start">
+        <div class="cg-part-h"><span class="k">STEP 0</span><h2>처음 시작하기</h2><p>임대인과 파트너 모두 먼저 읽어 주세요.</p></div>
+
+        <h3 id="start-what">임대인센터란</h3>
+        <p>공백에 맡기신 건물 프로젝트의 진행 상황, 확인이 필요한 일, 일정, 자료, 정산, 기록을 한곳에서 보는 곳입니다. 공백이 초대한 임대인과 협력 파트너만 쓸 수 있고, 로그인하면 <b>나와 관련된 프로젝트만</b> 보입니다.</p>
+        <div class="cg-note point"><b>권한만큼만 보입니다</b><p>같은 프로젝트라도 임대인, 파트너, 공백이 보는 화면이 다릅니다. 임대인 화면에서 파트너는 “중개 파트너”처럼 별칭으로만 표시되고, 글에 적힌 전화번호·이메일은 자동으로 가려집니다. 파트너가 임대인에게 보여 주려는 글과 자료는 공백이 먼저 확인한 뒤 공개됩니다.</p></div>
+
+        <h3 id="start-flow">프로젝트 진행 순서</h3>
+        <ol class="cg-flow">
+          <li><span class="s">1</span><b>문의 접수</b><p>공간 검토 요청 또는 상담</p></li>
+          <li><span class="s">2</span><b>프로젝트 생성</b><p>공백이 건물과 의뢰 내용을 등록</p></li>
+          <li><span class="s">3</span><b>안내 메일</b><p>임대인과 파트너에게 초대 메일 발송</p></li>
+          <li><span class="s">4</span><b>가입·연결</b><p>같은 이메일로 가입하면 공백이 확인 후 연결</p></li>
+          <li><span class="s">5</span><b>함께 진행</b><p>확인 요청, 자료, 일정, 소통, 진행 보고</p></li>
+          <li><span class="s">6</span><b>마무리·기록</b><p>정산, 결과 요약, 기록 보관</p></li>
+        </ol>
+        <p>프로젝트는 <b>접수 → 검토 중 → 제안 → 계약 → 진행 중 → 마무리 → 완료</b> 순서로 진행되고, 필요한 경우 보류나 종료가 됩니다. 단계가 바뀌면 알림함에 남습니다.</p>
+
+        <h3 id="start-join">안내 메일을 받았을 때</h3>
+        <ol class="cg-steps">
+          <li><b>메일의 ‘임대인센터 열기’ 버튼을 누릅니다</b><p>제목은 ‘[공백] 임대인센터 이용 안내’, 파트너는 ‘파트너 등록 안내’ 또는 ‘프로젝트 참여 요청’입니다. 버튼을 누르면 회원가입 화면이 열리고 이메일이 미리 채워져 있습니다.</p></li>
+          <li><b>메일을 받은 바로 그 이메일 주소로 가입합니다</b><p>이메일, 비밀번호, 이름, 구분만 넣으면 됩니다. 이메일 인증 절차는 없습니다. 이미 회원이시면 로그인만 하시면 됩니다.</p></li>
+          <li><b>공백이 확인한 뒤 프로젝트를 연결해 드립니다</b><p>다른 사람이 먼저 가입하는 일을 막기 위해 공백이 본인 여부를 확인하고 연결합니다. 연결되면 임대인센터에 프로젝트가 바로 나타납니다.</p></li>
+          <li><b>위쪽 메뉴의 ‘임대인센터’를 누릅니다</b><p>로그인은 같은 기기에서 30일 동안 유지됩니다. 비밀번호를 잊으셨으면 로그인 화면의 ‘비밀번호 찾기’를 이용해 주세요.</p></li>
+        </ol>
+        {{ fig('signup', 1400, 1284, '회원가입 화면. 안내 메일의 버튼으로 들어오면 이메일 칸이 채워져 있습니다.', 'narrow') }}
+        <div class="cg-note"><b>“연결된 프로젝트가 없습니다”라고 나오면</b><p>공백이 아직 연결하지 않았거나, 메일을 받은 주소와 다른 이메일로 가입하신 경우입니다. 가입한 이메일을 공백에 알려 주시면 확인 후 연결해 드립니다.</p></div>
+
+        <h3 id="start-where">어디에서 들어가나요</h3>
+        <div class="cg-table"><table>
+          <thead><tr><th>가려는 곳</th><th>컴퓨터</th><th>휴대폰</th></tr></thead>
+          <tbody>
+            <tr><th>임대인센터</th><td>위쪽 메뉴의 <b>임대인센터</b> (자물쇠 표시). 읽지 않은 알림이 있으면 숫자가 붙습니다.</td><td>오른쪽 위 메뉴(☰) → 임대인센터</td></tr>
+            <tr><th>마이페이지</th><td>로그인하면 ‘로그인’ 자리가 <b>마이페이지</b>로 바뀝니다.</td><td>메뉴(☰) → 마이페이지</td></tr>
+            <tr><th>이용가이드</th><td>임대인센터 화면 위쪽 오른쪽의 <b>이용가이드</b></td><td>같은 위치 (메뉴 줄을 옆으로 밀기)</td></tr>
+            <tr><th>새 문의</th><td>오른쪽 위 <b>공간 검토 요청</b></td><td>메뉴(☰) → 문의하기</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="start-mypage">마이페이지와의 차이</h3>
+        <p><b>마이페이지</b>는 회원이면 누구나 쓰는 ‘내 계정’ 화면입니다. 공백이 메일로 보낸 자료, 내가 남긴 문의와 진행 단계, 내 정보와 비밀번호를 관리합니다. <b>임대인센터</b>는 공백과 함께 진행 중인 건물 프로젝트를 보는 업무 공간으로, 공백이 연결해 드린 뒤부터 열립니다. 임대인센터에 연결되면 마이페이지 맨 위에 바로가기가 생깁니다.</p>
+        {{ fig('mypage', 1400, 1093, '마이페이지. 왼쪽은 받은 자료와 내 문의 내역, 오른쪽은 내 정보와 비밀번호 변경입니다.') }}
+      </section>
+
+      <!-- ============================================================ 임대인 -->
+      <section class="cg-part" id="landlord">
+        <div class="cg-part-h"><span class="k">임대인·건물주</span><h2>임대인 가이드</h2><p>바쁘시면 홈 화면의 위쪽 네 칸만 확인하셔도 됩니다.</p></div>
+
+        <h3 id="ll-home"><span class="n">1</span>홈 화면에서 할 일 확인하기</h3>
+        <p>임대인센터에 들어오면 맨 위 네 칸에 지금 확인할 일이 모입니다. 숫자가 있는 칸을 누르면 바로 처리할 수 있는 곳으로 이동합니다.</p>
+        {{ fig('ll-home', 1400, 1115, '임대인센터 홈. 확인 요청, 요청받은 자료, 새 소식, 7일 안의 일정') }}
+        <div class="cg-table"><table>
+          <thead><tr><th>칸</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><th>확인 요청</th><td>공백이 승인·확인을 부탁드린 사항</td></tr>
+            <tr><th>요청받은 자료</th><td>공백이 부탁드린 서류 (건축물대장, 임대차 현황표 등)</td></tr>
+            <tr><th>새 소식</th><td>아직 읽지 않은 공백의 보고와 답글</td></tr>
+            <tr><th>7일 안의 일정</th><td>현장 방문, 미팅, 계약 등 다가오는 일정</td></tr>
+          </tbody>
+        </table></div>
+        <p>그 아래에 진행 중인 프로젝트, 다가오는 일정, 최근 알림이 있습니다. 끝난 프로젝트는 ‘지난 프로젝트’로 옮겨져 계속 볼 수 있습니다.</p>
+
+        <h3 id="ll-status"><span class="n">2</span>진행 현황 보기</h3>
+        <p>프로젝트 카드를 누르면 <b>진행 현황</b>이 열립니다. 맨 위 단계 띠에서 검은색 칸이 지금 단계입니다. 그 아래에 공지, 확인이 필요한 사항, 납부 안내, 다가오는 일정 순으로 중요한 것부터 보입니다.</p>
+        {{ fig('ll-overview', 1400, 920, '진행 현황. 단계 띠, 공지, 확인이 필요한 사항, 납부 안내, 다가오는 일정') }}
+        <p>아래로 내리면 지금 단계와 진행률, 요청드린 자료, 진행 중인 일, 의뢰 내용, 함께하는 팀(공백과 파트너 별칭)이 이어집니다.</p>
+
+        <h3 id="ll-approve"><span class="n">3</span>확인 요청에 응답하기</h3>
+        <p>임대 조건, 공사 범위, 제안 내용처럼 임대인의 결정이 필요한 일은 공백이 <b>확인 요청</b>으로 보내 드립니다. 진행 현황 맨 위에 기한과 함께 나타납니다.</p>
+        <ol class="cg-steps">
+          <li><b>내용과 첨부 자료를 확인합니다</b><p>첨부 파일이 있으면 눌러서 열어 보세요.</p></li>
+          <li><b>의견이 있으면 입력 칸에 적습니다</b><p>수정 요청이나 보류일 때 이유를 적어 주시면 바로 반영할 수 있습니다.</p></li>
+          <li><b>승인합니다 / 수정 요청 / 보류 가운데 하나를 누릅니다</b><p>응답과 시각은 기록 탭에 남고, 공백에 바로 알림이 갑니다.</p></li>
+        </ol>
+        <div class="cg-note"><b>확인 요청의 응답은 계약이 아닙니다</b><p>응답은 진행 의사를 확인하는 기록입니다. 계약의 체결과 변경은 별도의 계약서에 따릅니다. 잘못 응답하셨으면 소통 탭이나 전화로 알려 주세요. 공백이 요청을 다시 열어 드립니다.</p></div>
+
+        <h3 id="ll-docs"><span class="n">4</span>요청받은 자료 올리기</h3>
+        <p>진행 현황의 <b>요청드린 자료</b>에서 서류 옆 <b>파일 올리기</b>를 누르고 파일을 고르면 끝입니다. 사진, PDF, 엑셀 모두 됩니다(파일당 10MB).</p>
+        {{ fig('ll-docs', 1330, 920, '요청드린 자료. 올리면 공백이 확인하고 해당 항목은 자동으로 완료됩니다.', 'narrow') }}
+        <p>올리신 파일은 바로 모두에게 공개되지 않습니다. 공백이 먼저 확인한 뒤 필요한 담당자에게만 공유합니다. 요청받지 않은 자료는 <b>자료</b> 탭의 ‘자료 보내기’로 보내시면 됩니다.</p>
+
+        <h3 id="ll-talk"><span class="n">5</span>공백에 묻고 요청하기</h3>
+        <p>궁금한 점과 요청 사항은 <b>소통</b> 탭에 남겨 주세요. 전화나 문자보다 기록이 남아 나중에 찾기 쉽습니다.</p>
+        {{ fig('ll-feed', 1400, 1086, '소통 탭. 볼 사람을 고르고, 종류를 정한 뒤 내용을 적습니다.') }}
+        <ul class="cg-dots">
+          <li><b>프로젝트 팀에 남기기</b>는 공백과 담당 파트너가 함께 보고, <b>공백에게만</b>은 공백만 봅니다.</li>
+          <li>사진·문서를 5개까지 붙일 수 있습니다. 글에 적은 연락처는 공백 밖으로 공유되지 않습니다.</li>
+          <li>문의 글은 <b>답변 대기 → 답변 완료 → 해결</b>로 표시됩니다. 공백이 답글을 달면 알림이 갑니다.</li>
+          <li>공백의 보고 글에는 <b>확인했습니다</b>를 눌러 읽으셨다는 것을 알려 주실 수 있습니다.</li>
+        </ul>
+
+        <h3 id="ll-schedule"><span class="n">6</span>일정 보고 참석 여부 알리기</h3>
+        <p><b>일정</b> 탭에서 현장 방문, 미팅, 계약, 공사 일정을 봅니다. 일정마다 <b>참석 / 불참 / 미정</b>을 눌러 주시면 일정 조율에 큰 도움이 됩니다. 달력 보기와 ‘내 캘린더로 내보내기(.ics)’로 휴대폰 달력에 넣을 수도 있습니다.</p>
+        {{ fig('ll-schedule', 1400, 746, '일정 탭. 목록과 달력으로 보고 참석 여부를 알립니다.') }}
+        <p>달력에는 자료 제출 기한, 확인 요청 기한, 납부 예정일, 임대차 만기도 함께 표시됩니다. 여러 건물을 맡기셨다면 위쪽 메뉴의 <b>일정</b>에서 모두 모아 봅니다.</p>
+
+        <h3 id="ll-bills"><span class="n">7</span>비용·정산 확인하기</h3>
+        <p>공백이 청구한 항목이 있으면 <b>비용·정산</b> 탭이 생깁니다. 청구 금액, 납부 기한, 납부 확인, 세금계산서 발행 여부와 납부 안내를 볼 수 있습니다.</p>
+        {{ fig('ll-bills', 1400, 523, '비용·정산 탭. 청구·납부 내역과 납부 안내') }}
+
+        <h3 id="ll-history"><span class="n">8</span>건물 현황과 기록</h3>
+        <p><b>건물 현황</b>에는 공백이 정리한 건물 정보와 층별 임대 현황이 있습니다. 실제와 다르면 소통 탭으로 알려 주세요. <b>기록</b> 탭에는 단계 변경, 진행 보고, 결정 사항, 확인 요청과 응답, 끝난 일정의 결과, 자료가 날짜순으로 쌓입니다.</p>
+        {{ fig('ll-history', 1400, 1109, '기록 탭. ‘기록 인쇄·PDF 저장’으로 보관할 수 있습니다.') }}
+        <p>프로젝트가 끝나도 기록은 그대로 남습니다. 마무리 단계에서 공백이 결과 요약을 남기고 <b>만족도 평가</b>를 부탁드립니다.</p>
+
+        <h3 id="ll-mobile"><span class="n">9</span>알림 설정과 휴대폰 사용</h3>
+        <div class="cg-side">
+          {{ fig('ll-mobile', 760, 1812, '휴대폰 화면', 'phone') }}
+          <div>
+            <p>새 글, 확인 요청, 일정 변경, 자료 공유, 청구 소식은 위쪽 <b>알림</b>에 쌓입니다. 알림 화면 오른쪽에서 메일 수신을 고를 수 있습니다.</p>
+            <ul class="cg-dots">
+              <li><b>소식이 올 때 메일 받기</b>: 공백이 메일 알림을 체크한 소식이 메일로도 옵니다. 확인 요청은 기본으로 메일이 함께 갑니다.</li>
+              <li><b>아침 요약 메일 받기</b>: 기한이 다가온 일과 오늘·내일 일정을 하루 한 통으로 받습니다. 공백이 이 기능을 켜 둔 경우에 발송됩니다.</li>
+            </ul>
+            <p>휴대폰 브라우저에서도 똑같이 쓸 수 있고 앱 설치는 필요 없습니다. 탭이 화면보다 길면 옆으로 밀어서 보세요. 브라우저 메뉴의 <b>홈 화면에 추가</b>로 바로가기를 만들어 두면 편합니다.</p>
+            <div class="cg-note point"><b>임대인께 드리는 부탁</b><p>진행에 관한 질문과 요청은 가능하면 소통 탭에 남겨 주세요. 담당자가 바뀌거나 시간이 지나도 무엇을 어떻게 정했는지 그대로 남습니다. 급한 일은 공백({{ site.phone }})으로 바로 연락 주세요.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 파트너 -->
+      <section class="cg-part" id="partner">
+        <div class="cg-part-h"><span class="k">협력 파트너</span><h2>파트너 가이드</h2><p>중개, 임차유치, 설계·시공, 명도, 자산운용 등으로 프로젝트에 참여하는 분을 위한 안내입니다.</p></div>
+
+        <h3 id="pt-start"><span class="n">1</span>시작하기</h3>
+        <p>공백의 안내 메일을 받은 이메일로 가입하면 공백이 확인 후 연결합니다(<a href="#start-join">처음 시작하기</a> 참고). 임대인센터 홈에는 참여 중인 프로젝트만 보이고, 맨 위에 확인 요청, 내 할 일, 새 소식, 7일 안의 일정이 모입니다. 공백이 참여를 종료하면 그 프로젝트는 바로 보이지 않습니다.</p>
+        {{ fig('pt-home', 1400, 742, '파트너의 임대인센터 홈') }}
+
+        <h3 id="pt-tabs"><span class="n">2</span>프로젝트 화면의 탭</h3>
+        <div class="cg-table"><table>
+          <thead><tr><th>탭</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th>개요</th><td>공지, 응답·요청 현황, 다가오는 일정, 진행률과 다음 할 일, 최근 소통</td></tr>
+            <tr><th>건물·임대</th><td>건물 정보와 의뢰 내용. 층별 임대 현황은 ‘임대 현황’ 권한이 있을 때 보입니다.</td></tr>
+            <tr><th>추진사항</th><td>단계별 할 일과 담당, 기한. 내 담당 업무의 상태와 진행 메모</td></tr>
+            <tr><th>소통</th><td>공백·참여 파트너와 글 주고받기</td></tr>
+            <tr><th>일정</th><td>미팅·현장·계약 일정, 참석 응답, 달력, 캘린더 내보내기</td></tr>
+            <tr><th>자료실</th><td>공유 자료 보기(자료실 권한), 파일 올리기(자료 올리기 권한)</td></tr>
+            <tr><th>정산·조건</th><td>이 프로젝트의 내 정산 조건, 지급 내역, 지급 요청</td></tr>
+            <tr><th>기록</th><td>단계 변경, 보고, 결정, 자료가 날짜순으로 쌓인 진행 기록</td></tr>
+          </tbody>
+        </table></div>
+        <p>무엇을 볼 수 있는지는 공백이 프로젝트마다 정한 권한에 따릅니다. 정산·조건 탭 오른쪽에서 내 권한으로 볼 수 있는 정보를 확인할 수 있습니다.</p>
+
+        <h3 id="pt-tasks"><span class="n">3</span>맡은 일 처리하기</h3>
+        <p>추진사항 탭의 <b>내 담당</b>에서 맡은 일을 봅니다. 시작하면 ‘진행 중’, 끝나면 ‘완료’로 바꿔 주세요. 막힌 일이 있으면 ‘이슈’로 바꾸고 <b>진행 메모</b>에 이유를 남기면 공백에 알림이 갑니다.</p>
+        {{ fig('pt-tasks', 1400, 709, '추진사항 탭. 전체, 남은 일, 내 담당, 지연, 완료로 걸러 봅니다.') }}
+        <p>기한이 내일·오늘인 일과 기한이 지난 일은 알림함에 자동으로 남습니다.</p>
+
+        <h3 id="pt-share"><span class="n">4</span>소통과 공개 범위</h3>
+        <p>글을 쓸 때 <b>누가 볼지</b>를 먼저 고릅니다. 가장 중요한 선택입니다.</p>
+        {{ fig('pt-feed', 1400, 937, '파트너의 글 남기기') }}
+        <div class="cg-table"><table>
+          <thead><tr><th>공개 범위</th><th>보는 사람</th><th>언제 쓰나요</th></tr></thead>
+          <tbody>
+            <tr><th>참여자 공유</th><td>공백과 이 프로젝트의 참여 파트너</td><td>실무 진행 상황, 파트너끼리 조율할 일</td></tr>
+            <tr><th>임대인 공유 요청</th><td>공백 확인 후 임대인에게도 공개</td><td>임대인께 보고드릴 내용. 공백이 표현을 다듬은 뒤 공개할 수 있습니다.</td></tr>
+            <tr><th>공백에게만</th><td>공백과 1:1</td><td>조건, 수수료, 민감한 의견</td></tr>
+          </tbody>
+        </table></div>
+        <div class="cg-note point"><b>파트너가 알아 두실 점</b>
+          <ul class="cg-dots">
+            <li>임대인 화면에는 파트너가 별칭으로만 보입니다. 글이나 파일 이름의 이름·회사명은 별칭으로, 전화번호·이메일·카카오톡 링크는 [연락처 비공개]로 자동으로 바뀝니다.</li>
+            <li>파일 <b>안의</b> 로고나 명함은 자동으로 가려지지 않습니다. 임대인 공유를 요청할 자료에는 넣지 말아 주세요.</li>
+            <li>‘참여자 공개’ 권한이 없으면 다른 파트너도 별칭으로 보입니다.</li>
+          </ul>
+        </div>
+
+        <h3 id="pt-files"><span class="n">5</span>자료실</h3>
+        <p>‘자료실’ 권한이 있으면 공유된 도면, 임대차 현황, 보고서를 보고 내려받을 수 있습니다. ‘자료 올리기’ 권한이 있으면 파일(10MB 이하)을 올리고 공개 범위를 정합니다. 임대인에게 공개하려는 자료는 공백이 확인한 뒤 공유됩니다. 맡은 일에 딸린 자료와 내가 쓴 글의 첨부 파일은 권한이 없어도 올릴 수 있습니다.</p>
+
+        <h3 id="pt-pay"><span class="n">6</span>정산 조건과 지급 요청</h3>
+        <p><b>정산·조건</b> 탭에 이 프로젝트에서 합의한 내 조건(역할, 수수료율과 기준, 성과보수, 컨설팅비)과 지급 내역이 있습니다. 지급 시점이 되면 <b>지급 요청하기</b>에 항목, 금액, 근거(계약 체결일, 세금계산서 발행 여부 등)를 적어 보내 주세요. 공백이 확인하고 지급 일정을 확정하면 상태가 바뀝니다.</p>
+        {{ fig('pt-terms', 1400, 843, '정산·조건 탭과 지급 요청') }}
+        <p class="cg-small">정산 조건은 공백과 서면으로 합의한 내용이 우선합니다.</p>
+      </section>
+
+      <!-- ============================================================ 알림 -->
+      <section class="cg-part" id="alerts">
+        <div class="cg-part-h"><span class="k">공통</span><h2>알림과 메일</h2><p>화면 알림은 항상 남고, 메일은 정해진 경우에만 갑니다.</p></div>
+        <div class="cg-table"><table>
+          <thead><tr><th>구분</th><th>언제 오나요</th></tr></thead>
+          <tbody>
+            <tr><th>화면 알림</th><td>글·답글, 확인 요청과 응답, 일정 등록·변경·취소, 단계 변경, 자료 공유, 담당 업무 배정, 청구·지급 변동이 생기면, 볼 수 있는 사람의 알림함에 남습니다.</td></tr>
+            <tr><th>기한·일정 알림</th><td>하루 한 번, 기한이 내일·오늘인 일과 확인 요청, 기한이 지난 항목, 오늘·내일 일정을 알림함에 남깁니다.</td></tr>
+            <tr><th>안내 메일</th><td>공백이 임대인센터 안내나 참여 요청을 보낼 때. 알림 설정과 관계없이 발송됩니다.</td></tr>
+            <tr><th>소식 메일</th><td>공백이 글·일정·자료를 올리면서 메일 알림을 체크했을 때. 확인 요청은 기본으로 메일이 갑니다. ‘소식이 올 때 메일 받기’를 끄면 화면 알림만 남습니다.</td></tr>
+            <tr><th>아침 요약 메일</th><td>공백이 기능을 켜 둔 경우, 하루 한 통</td></tr>
+          </tbody>
+        </table></div>
+        <div class="cg-note"><b>메일이 오지 않을 때</b><p>스팸함과 ‘프로모션’ 탭을 먼저 확인해 주세요. 공백 메일 주소(vacancy.co.kr, {{ site.email }})를 주소록에 넣어 두시면 받은편지함으로 들어옵니다. 메일이 오지 않아도 임대인센터 알림함에는 같은 내용이 남아 있습니다.</p></div>
+        {{ fig('ll-notifs', 1400, 549, '알림 화면과 메일 수신 설정') }}
+      </section>
+
+      <!-- ============================================================ FAQ -->
+      <section class="cg-part" id="faq">
+        <div class="cg-part-h"><span class="k">FAQ</span><h2>자주 묻는 질문</h2></div>
+        <div class="faq">
+          <details><summary>다른 이메일로 가입했는데 바꿀 수 있나요?</summary><div class="a">가입한 이메일은 바꿀 수 없습니다. 공백이 확인한 뒤 지금 계정으로 연결할 수 있으니 연락 주세요.</div></details>
+          <details><summary>건물을 여러 개 맡겼습니다. 따로 가입해야 하나요?</summary><div class="a">아닙니다. 한 계정에 여러 프로젝트가 연결되고, 홈과 일정에서 모두 모아 보실 수 있습니다.</div></details>
+          <details><summary>가족이나 관리인도 함께 보게 할 수 있나요?</summary><div class="a">한 프로젝트에 연결되는 임대인 계정은 하나입니다. 함께 보실 분이 있으면 공백과 상의해 주세요. 계정과 비밀번호를 다른 분과 같이 쓰는 것은 권하지 않습니다.</div></details>
+          <details><summary>파트너의 이름과 연락처는 왜 안 보이나요?</summary><div class="a">공백이 프로젝트 전체를 책임지고 조율하는 구조라서, 임대인 화면에는 파트너가 역할 이름(별칭)으로만 표시됩니다. 궁금한 점은 소통 탭이나 공백에 바로 물어보시면 됩니다.</div></details>
+          <details><summary>올린 파일을 지울 수 있나요?</summary><div class="a">공백이 확인하기 전이라면 소통 탭으로 알려 주세요. 공유된 뒤의 자료는 기록 관리를 위해 공백이 정리합니다.</div></details>
+          <details><summary>프로젝트가 끝나면 기록이 사라지나요?</summary><div class="a">사라지지 않습니다. 완료된 프로젝트는 ‘지난 프로젝트’에서 계속 볼 수 있고, 기록 탭에서 PDF로 저장해 두실 수도 있습니다.</div></details>
+          <details><summary>비밀번호를 잊었습니다.</summary><div class="a">로그인 화면의 ‘비밀번호 찾기’에 가입한 이메일을 넣으면 재설정 링크가 메일로 갑니다. 링크는 1시간 동안 쓸 수 있습니다. 비밀번호를 5번 틀리면 15분 동안 로그인이 잠깁니다.</div></details>
+          <details><summary>휴대폰 앱이 있나요?</summary><div class="a">따로 앱은 없고 휴대폰 브라우저에서 그대로 쓰시면 됩니다. ‘홈 화면에 추가’로 바로가기를 만들어 두면 앱처럼 열립니다.</div></details>
+          <details><summary>임대인센터의 정보는 어디에 쓰이나요?</summary><div class="a">프로젝트 진행을 위해서만 씁니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>에 있습니다.</div></details>
+        </div>
+        <div class="cg-contact">
+          <div><b>더 궁금하신 점이 있으면</b><p>공백(주식회사 블랭크) · {{ site.phone }} · {{ site.email }}</p></div>
+          <a class="btn btn-primary" href="/center">임대인센터로 가기</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var p = document.getElementById('cg-print'); if (p) p.addEventListener('click', function () { window.print(); });
+  // 인쇄할 때는 질문의 답을 모두 펼칩니다
+  window.addEventListener('beforeprint', function () { [].forEach.call(document.querySelectorAll('.faq details'), function (d) { d.open = true; }); });
+  // 목차: 지금 읽는 장 표시
+  var links = [].slice.call(document.querySelectorAll('.cg-toc a')), map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = map[e.target.id]; if (a) a.classList.add('on');
+      var part = e.target.closest('.cg-part'); if (part && map[part.id]) map[part.id].classList.add('on');
+    });
+  }, { rootMargin: '-90px 0px -70% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+</script>
+{% endblock %}

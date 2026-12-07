@@ -29,7 +29,8 @@
       '<div class="card ct-login"><span class="ct-lock" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>' +
         '<h2>로그인하면 내 프로젝트가 보입니다</h2><p>임대인센터에는 로그인한 분과 관련된 프로젝트만 표시됩니다. 다른 분의 프로젝트나 건물 정보는 보이지 않습니다.</p>' +
         '<div class="acts"><a class="btn btn-primary" href="/login?next=' + next + '">로그인</a><a class="btn btn-outline" href="/signup?next=' + next + '">회원가입</a></div>' +
-        '<p class="ct-hint">공백에서 안내 메일을 받으셨다면, 메일을 받은 이메일 주소로 가입해 주세요. 공백이 확인한 뒤 프로젝트를 연결해 드립니다.</p></div>' +
+        '<p class="ct-hint">공백에서 안내 메일을 받으셨다면, 메일을 받은 이메일 주소로 가입해 주세요. 공백이 확인한 뒤 프로젝트를 연결해 드립니다.</p>' +
+        '<a class="ct-guide-cta" href="/center/guide"><b>처음이신가요?</b><span>가입부터 진행 현황 확인까지, 이용가이드에서 순서대로 알려 드립니다.</span><em>이용가이드 보기 →</em></a></div>' +
       '<div class="ct-who"><div class="card"><h3>임대인</h3><p>공백에 건물을 맡기신 분</p><ul class="ct-checks"><li>진행 단계와 공백의 보고를 한곳에서 확인</li><li>승인이 필요한 사항에 바로 응답하고 기록으로 보관</li><li>미팅·현장 일정과 청구·납부 내역 확인</li><li>요청받은 자료 올리기, 궁금한 점 문의</li></ul></div>' +
         '<div class="card"><h3>협력 파트너</h3><p>공백과 함께 프로젝트를 진행하는 중개·자산운용·명도·투자유치·리테일 담당</p><ul class="ct-checks"><li>참여 중인 프로젝트의 건물 정보와 추진사항</li><li>검토 의견·진행 보고 공유, 내 담당 업무와 기한 알림</li><li>일정 확인과 참석 응답</li><li>정산 조건 확인과 지급 요청</li></ul></div></div>' +
       '<div class="ct-feats"><div><b>알림</b><span>새 소식·확인 요청·일정은 알림함에 모이고, 기한 전날 아침에 한 번 더 알려 드립니다.</span></div><div><b>기록</b><span>단계 변경, 결정 사항, 응답 내역이 날짜순으로 남고 PDF로 보관할 수 있습니다.</span></div><div><b>정보 보호</b><span>권한이 있는 정보만 보이고, 연락처는 공백을 통해서만 오갑니다.</span></div></div>' +
@@ -43,8 +44,9 @@
       ME = j.user;
       if (!j.center) return gate('연결된 프로젝트가 없습니다', '<p>' + esc(ME.email) + ' 계정에 연결된 프로젝트가 아직 없습니다. 임대인센터에는 로그인한 분과 관련된 프로젝트만 표시됩니다.</p>' +
         '<ul class="ct-checks"><li>공백에서 안내 메일을 받으셨다면, 그 메일을 받은 주소로 로그인했는지 확인해 주세요.</li><li>공백이 프로젝트를 연결하면 이 화면에 바로 나타납니다.</li><li>건물의 공실·임차·매각 등을 맡기시려면 공간 검토 요청을 남겨 주세요.</li></ul>',
-        '<a class="btn btn-primary" href="/contact">공간 검토 요청</a><button type="button" class="btn btn-outline" id="ct-out">다른 계정으로 로그인</button><a class="btn btn-outline" href="/account">마이페이지</a>');
+        '<a class="btn btn-primary" href="/contact">공간 검토 요청</a><button type="button" class="btn btn-outline" id="ct-out">다른 계정으로 로그인</button><a class="btn btn-outline" href="/account">마이페이지</a><a class="btn btn-outline" href="/center/guide#start-join">이용가이드</a>');
       ROLE = j.center;
+      var hg = document.querySelector('.ct-head-guide'); if (hg && ROLE !== 'admin') hg.href = '/center/guide#' + (ROLE === 'partner' ? 'partner' : 'landlord');
       route(); window.addEventListener('hashchange', route);
     });
     app.addEventListener('click', function (e) { if (e.target.id === 'ct-out') req('POST', '/api/auth/logout', {}).then(function () { location.href = '/login?next=' + encodeURIComponent('/center'); }); });
@@ -54,6 +56,7 @@
   function nav(cur) {
     return '<nav class="ct-nav" aria-label="임대인센터 메뉴"><a href="#/"' + (cur === 'home' ? ' aria-current="page"' : '') + '>홈</a><a href="#/calendar"' + (cur === 'calendar' ? ' aria-current="page"' : '') + '>일정</a>' +
       '<a href="#/notifs"' + (cur === 'notifs' ? ' aria-current="page"' : '') + '>알림<span class="n" id="ct-bell"' + (UNREAD ? '' : ' hidden') + '>' + UNREAD + '</span></a><span class="ct-nav-r">' +
+      '<a class="ct-guide-link" href="/center/guide' + (ROLE === 'partner' ? '#partner' : ROLE === 'landlord' ? '#landlord' : '') + '">이용가이드</a>' +
       (ROLE === 'admin' ? '<a href="/admin#/projects">관리자 화면</a>' : '<a href="/account">마이페이지</a>') + '</span></nav>';
   }
   function setBell(n) { UNREAD = n; var b = $('#ct-bell'); if (b) { b.textContent = n; b.hidden = !n; } }
@@ -138,7 +141,7 @@
           '<div class="card"><h2>이용 안내</h2><ul class="pj-guide-list todo">' +
             (landlordOnly ? '<li><span class="dot"></span><div><b>진행 상황</b><p>단계와 진행 항목이 바뀔 때마다 이곳에 반영되고 알림함에 표시됩니다.</p></div></li><li><span class="dot"></span><div><b>확인 요청</b><p>승인·확인이 필요한 사항은 프로젝트 화면 맨 위에 나타납니다. 응답은 기록으로 남습니다.</p></div></li><li><span class="dot"></span><div><b>자료·문의</b><p>요청받은 자료는 프로젝트 화면에서 바로 올리고, 궁금한 점은 소통 탭에 남겨 주세요.</p></div></li>'
               : '<li><span class="dot"></span><div><b>소통</b><p>검토 의견과 진행 보고는 프로젝트의 소통 탭에 남겨 주세요. 임대인에게 공유할 내용은 공백이 확인한 뒤 공개합니다.</p></div></li><li><span class="dot"></span><div><b>담당 업무</b><p>맡은 일의 상태와 진행 메모를 바꾸면 공백에 바로 알려집니다. 기한 전날 아침에 알림을 드립니다.</p></div></li><li><span class="dot"></span><div><b>익명 처리</b><p>임대인 화면에는 회사명과 이름 대신 별칭이 표시되고, 연락처는 가려집니다.</p></div></li>') +
-          '</ul></div></div></div>' +
+          '</ul><a class="ct-guide-more" href="/center/guide' + (landlordOnly ? '#landlord' : '#partner') + '">이용가이드 전체 보기 →</a></div></div></div>' +
         '<p class="ct-note">임대인센터의 정보는 프로젝트 진행 목적으로만 사용할 수 있습니다. 문의는 공백(' + esc((window.GB_SITE || {}).email || 'spaceblank0100@gmail.com') + ')으로 연락 주세요.</p>';
     });
   }

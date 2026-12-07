@@ -52,12 +52,14 @@ function shape(form, body) {
     d.address = g('regions', 300);
     d.floor_area = [g('area_min', 20), g('area_max', 20)].some(Boolean) ? `${g('area_min', 20) || '?'}~${g('area_max', 20) || '?'}㎡` : '';
     d.status = g('concept', 300);
-    d.conditions = [g('essentials', 600), g('cost_share', 300) && '비용 분담: ' + g('cost_share', 300)].filter(Boolean).join(' / ');
+    const dealPref = LABEL.deal_pref[g('deal_pref', 20)] ? g('deal_pref', 20) : '';
+    d.conditions = [dealPref && '희망 방식: ' + LABEL.deal_pref[dealPref], g('essentials', 600), g('cost_share', 300) && '비용 분담: ' + g('cost_share', 300)].filter(Boolean).join(' / ');
     if (!org) fields.push('org');
     if (!LABEL.mode[g('mode', 20)]) fields.push('mode');
     if (!d.address) fields.push('regions');
     extra = { org, contact: d.name, mode: g('mode', 20), concept: g('concept', 300), regions: g('regions', 300), space_types: g('space_types', 300), area_min: g('area_min', 20), area_max: g('area_max', 20),
-      start: g('start', 100), essentials: g('essentials', 1000), cost_share: g('cost_share', 500), links: g('links', 1000) };
+      start: g('start', 100), essentials: g('essentials', 1000), cost_share: g('cost_share', 500), links: g('links', 1000),
+      deal_pref: dealPref, deal_pref_label: dealPref ? LABEL.deal_pref[dealPref] : '' };
   } else if (form === 'refer') {
     d.type = 'partner';
     d.role = LABEL.role[g('role', 20)] ? g('role', 20) : 'broker';

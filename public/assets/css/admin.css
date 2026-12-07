@@ -522,3 +522,71 @@ th[aria-sort="descending"] .th-sort::after { content: " ↓"; color: var(--point
   details.pg-gate:not([open]) > *:not(summary) { display: block; }
 }
 .grid2 > .card + .card, .grid2 > form.card + form.card, .grid2 > .card + form.card, .grid2 > form.card + .card { margin-top: 0; }
+
+/* 제휴 파트너 대장 (retail.js) */
+.rp-tracks { display: grid; grid-template-columns: .8fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.rp-tracks button { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px; cursor: pointer; font: inherit; color: var(--ink-2); display: grid; gap: 4px; }
+.rp-tracks button:hover { border-color: var(--line-2); }
+.rp-tracks button b { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--ink); font-size: var(--fs-sm); }
+.rp-tracks button b span { font-size: 1.35rem; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.rp-tracks button small { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+.rp-tracks button[aria-pressed="true"] { border-color: var(--point); box-shadow: inset 0 0 0 1px var(--point); }
+.rp-tracks button[aria-pressed="true"] b span { color: var(--point-dark); }
+.pills .rp-due-pill { border-style: dashed; }
+.pills .rp-due-pill[aria-pressed="true"] { background: var(--point); border-color: var(--point); border-style: solid; }
+.rp-fbar label.pj-mini { white-space: nowrap; font-size: var(--fs-sm); }
+.rp-count { margin-bottom: 8px; }
+.rp-tbl td { vertical-align: top; }
+.rp-tbl tbody tr { cursor: pointer; }
+.rp-tbl tbody tr:hover td { background: var(--paper-2); }
+.rp-star { color: var(--point); margin-right: 4px; font-size: .9em; }
+.rp-tag { display: inline-block; padding: 1px 7px; margin: 0 4px 4px 0; border-radius: 4px; background: var(--paper-2); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.pj-chip.rp-deal { background: #fff; border: 1px solid var(--line-2); }
+.pj-chip.rp-t-install { border-color: #c9d6e3; color: var(--navy); background: var(--navy-tint); }
+.pj-chip.rp-t-tenant { border-color: #f3c9b5; color: var(--point-dark); background: var(--point-tint); }
+.rp-grade { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--paper-3); color: var(--ink-2); }
+.rp-grade.g-A { background: #e6f4ec; color: var(--ok); }
+.rp-grade.g-B { background: var(--navy-tint); color: var(--navy); }
+.st.rp-st-prospect { background: var(--paper-3); color: var(--ink-2); }
+.st.rp-st-contacted { background: var(--navy-tint); color: var(--navy); }
+.st.rp-st-talking { background: #fbf1dd; color: var(--warn); }
+.st.rp-st-confirmed { background: #e6f4ec; color: var(--ok); }
+.st.rp-st-hold { background: var(--paper-3); color: var(--ink-3); }
+.st.rp-st-declined, .st.rp-st-excluded { background: var(--paper-3); color: var(--ink-3); text-decoration: line-through; }
+.st.rp-st-optout { background: var(--point-tint); color: var(--point-dark); }
+.rp-selbar { flex-wrap: wrap; z-index: 5; }
+.rp-sel-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rp-sel-acts select, .rp-sel-acts input { padding: 7px 10px; border-radius: var(--radius); border: 0; font: inherit; font-size: var(--fs-sm); min-height: 36px; }
+.rp-sel-acts .rp-b-apply { background: #fff; color: var(--ink); border-color: #fff; }
+.rp-sel-acts .rp-b-clear { color: #fff; }
+.rp-bulk { margin-top: 14px; border-color: var(--point); }
+.rp-bm-res { list-style: none; margin: 12px 0 0; padding: 0; max-height: 280px; overflow: auto; font-size: var(--fs-sm); }
+.rp-bm-res li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rp-bm-res li.ok::before { content: "보냄 "; color: var(--ok); font-weight: 600; }
+.rp-bm-res li.skip::before { content: "건너뜀 "; color: var(--ink-3); font-weight: 600; }
+.rp-head-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.v-head h1 .rp-star { font-size: .8em; }
+.rq-steps.rp-steps { grid-template-columns: repeat(5, 1fr); max-width: 760px; }
+.rq-steps.rp-steps li.rp-side { border-color: var(--ink-3); background: var(--paper-3); color: var(--ink-2); }
+.rp-quick { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.rp-quick button { border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: var(--fs-xs); cursor: pointer; color: var(--ink-2); }
+.rp-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.rp-kinds label { cursor: pointer; }
+.rp-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+.rp-kinds span { display: inline-block; padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-xs); background: #fff; color: var(--ink-2); }
+.rp-kinds input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+.rp-kinds input:focus-visible + span { outline: 2px solid var(--point); outline-offset: 2px; }
+.rp-tl .rp-subj { font-weight: 600; margin-top: 2px; }
+.rp-tl details summary { cursor: pointer; font-size: var(--fs-xs); color: var(--navy); margin-top: 4px; }
+.rp-tl .rp-log-del { font-size: var(--fs-xs); margin-left: 6px; }
+.rp-dl dd { line-height: 1.65; }
+.rp-compose .rp-inline { margin-left: 8px; display: inline-block; vertical-align: middle; }
+.rp-compose .rp-proj { padding: 4px 8px; border: 1px solid var(--line-2); border-radius: var(--radius); font: inherit; font-size: var(--fs-xs); max-width: 260px; }
+.rp-compose textarea[name=body] { font-size: var(--fs-sm); line-height: 1.7; }
+.rp-public .rp-lock { background: var(--paper-2); padding: 12px 14px; border-radius: var(--radius); margin: 0; }
+.rp-tpl + .rp-tpl { margin-top: 14px; }
+.rp-tpl textarea { font-size: var(--fs-sm); line-height: 1.7; }
+@media (max-width: 900px) { .rp-tracks { grid-template-columns: 1fr; } .rq-steps.rp-steps { grid-template-columns: repeat(3, 1fr); } }
+.rp-tbl { min-width: 980px; }
+.rp-tbl td:nth-child(2) { min-width: 11em; }
+.rp-tbl td:nth-child(4) { min-width: 8em; }

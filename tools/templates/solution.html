@@ -95,7 +95,28 @@
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section section-alt" id="monetize">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>시설비 부담을 줄이는 공간 수익화 제휴</h2>
+      <p>공백과 함께 일하는 운영 파트너가 빈 공간을 채웁니다. 임대인이 큰 공사비를 먼저 쓰지 않아도 되는 두 가지 방식입니다.</p>
+    </div>
+    <div class="mz-grid">
+      {% for t in pp.tracks %}
+      <article class="mz-card t-{{ t.id }}">
+        <span class="mz-tag">{{ t.name }}</span>
+        <h3>{{ t.lead }}</h3>
+        <dl class="mz-rows">{% for r in t.rows %}<div><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div>{% endfor %}</dl>
+        <p class="mz-land">{{ t.landlord }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="footnote">어떤 파트너가 들어올지는 층·면적·전력·동선·건축물 용도를 확인한 뒤 공백이 후보를 추려 제안합니다. 협의 중인 업체의 이름과 조건은 공개하지 않으며, 계약 전에 운영 주체와 비용·수익 배분, 철수·원상복구 조건을 서면으로 안내합니다.</p>
+    <div class="section-foot"><a class="btn btn-primary" href="/contact">내 공간 검토 요청</a></div>
+  </div>
+</section>
+
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>의뢰 후 진행 관리</h2>
@@ -110,7 +131,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section-alt">
   <div class="wrap">
     <div class="section-head">
       <h2>자주 묻는 질문</h2>

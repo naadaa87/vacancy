@@ -5,7 +5,7 @@
     <div class="crumb"><a href="/">홈</a><span>/</span><span>파트너</span></div>
     <h1>공간을 가진 사람, 운영하는 사람,<br>전문가가 역할을 나눕니다.</h1>
     <p>공실 매물을 가진 중개법인과 시행사, 공간이 필요한 브랜드와 운영사, 세무·재무·설계·시공 같은 전문가와 프로젝트 단위로 협업합니다. 소개만 받는 구조가 아니라 누가 진단·계약·공사·운영을 맡는지부터 문서로 정리합니다.</p>
-    <div class="acts"><a class="btn btn-primary" href="/partners/apply">출점·운영 조건 등록</a><a class="btn btn-outline" href="/partners/refer">공간·프로젝트 소개</a></div>
+    <div class="acts"><a class="btn btn-primary" href="/partners/apply">출점·운영 조건 등록</a><a class="btn btn-outline" href="#monetize">공간 수익화 제휴</a><a class="btn btn-outline" href="/partners/refer">공간·프로젝트 소개</a></div>
   </div>
 </section>
 
@@ -24,7 +24,33 @@
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section section-alt" id="monetize">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>공간 수익화 제휴, 두 가지 방식</h2>
+      <p>공백은 여러 임대인과 함께 1층 점포부터 로비, 지하와 상층까지 빈 공간을 맡고 있습니다. 장비나 콘텐츠를 가져와 운영할 수 있는 분, 매장을 맡아 직접 운영할 분과 각각 다른 방식으로 함께합니다.</p>
+    </div>
+    <div class="mz-grid">
+      {% for t in pp.tracks %}
+      <article class="mz-card t-{{ t.id }}">
+        <span class="mz-tag">{{ t.name }}</span>
+        <h3>{{ t.lead }}</h3>
+        <p class="mz-who">{{ t.partner }}</p>
+        <dl class="mz-rows">{% for r in t.rows %}<div><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div>{% endfor %}</dl>
+        <a class="btn {{ 'btn-primary' if loop.first else 'btn-outline' }}" href="/partners/apply?track={{ t.id }}">{{ t.name }}으로 등록</a>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="notice notice-navy" style="margin-top:22px">제휴 파트너의 이름과 개별 조건은 공개하지 않습니다. 등록해 주신 내용은 공백의 공간 검토에만 쓰고, 다른 후보에게 전달하지 않습니다. 계약 단계에서 필요한 범위만 당사자 동의를 받아 공유합니다.</div>
+    <div class="mz-live" id="mz-live" hidden>
+      <h3>함께 운영하는 파트너</h3>
+      <p>제휴가 확정되고 이름 공개에 동의한 파트너입니다.</p>
+      <ul></ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>참여할 수 있는 역할</h2>
@@ -39,7 +65,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section-alt">
   <div class="wrap grid-2 pp-split">
     <div>
       <h2>등록 뒤에는<br>이렇게 진행됩니다</h2>
@@ -52,7 +78,7 @@
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>프로젝트에 참여하면</h2>
@@ -68,7 +94,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section-alt">
   <div class="wrap grid-2" style="align-items:start">
     <div>
       <h2>프로젝트를 소개해 주세요</h2>
@@ -84,4 +110,18 @@
 </section>
 
 {% include "_cta.html" %}
+{% endblock %}
+{% block scripts %}
+<script>
+/* 제휴가 확정되고 공개를 허용한 파트너만 보입니다. 없으면 이 칸은 숨겨 둡니다. */
+(function () {
+  var box = document.getElementById('mz-live'); if (!box || !window.fetch) return;
+  fetch('/api/partners/public', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.items || !j.items.length) return;
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    box.querySelector('ul').innerHTML = j.items.map(function (x) { return '<li><b>' + esc(x.name) + '</b><span>' + esc(x.field) + '</span></li>'; }).join('');
+    box.hidden = false;
+  }).catch(function () {});
+})();
+</script>
 {% endblock %}

@@ -228,7 +228,7 @@ def common_ctx():
                 faq=D.FAQ, insights=INSIGHTS, categories=C.CATEGORIES, pillar=C.PILLAR, faq_hub=C.FAQ_HUB, glossary=C.GLOSSARY, glossary_groups=C.GLOSSARY_GROUPS,
                 intents=C.INTENTS, faq_updated=C.FAQ_UPDATED, glossary_updated=C.GLOSSARY_UPDATED, build_id=BUILD_ID, today=TODAY,
                 pp=dict(roles=CP.ROLES, steps=CP.STEPS, principles=CP.PRINCIPLES, checks=CP.MATCH_CHECKS, docs=CP.DOCS, faq=CP.FAQ,
-                        partner_roles=CP.PARTNER_ROLES, partner_steps=CP.PARTNER_STEPS))
+                        partner_roles=CP.PARTNER_ROLES, partner_steps=CP.PARTNER_STEPS, tracks=CP.MONETIZE_TRACKS, deal_prefs=CP.MONETIZE_DEAL_PREFS))
 
 def write(path, content):
     path = OUT / path

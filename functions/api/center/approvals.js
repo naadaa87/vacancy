@@ -9,6 +9,7 @@
 import { handle, readJson, json, HttpError, clip, nowIso } from '../../../lib/server.js';
 import { projectCtx, requireWrite, canSeeApproval, whoOf, pick, toInt, toDate, APPROVAL_KINDS, logp, touch, ownerLabel } from '../../../lib/center.js';
 import { emit, ownerTarget } from '../../../lib/workspace.js';
+import { GATE_IDS } from '../../../lib/process.js';
 
 const ST = { approved: '승인', changes: '수정 요청', declined: '보류', pending: '응답 대기', cancel: '요청 취소' };
 
@@ -30,8 +31,9 @@ export const onRequestPost = handle(async ({ request, env }) => {
     if (fileId) { const f = await DB.prepare(`SELECT id FROM project_files WHERE id = ?1 AND project_id = ?2`).bind(fileId, project.id).first(); if (!f) fileId = null; }
     const kind = pick(b.kind, APPROVAL_KINDS, 'approve');
     const due = toDate(b.due_date);
-    const r = await DB.prepare(`INSERT INTO project_approvals (project_id, kind, title, detail, target, file_id, due_date, status, created_by, created_at, updated_at)
-      VALUES (?1,?2,?3,?4,?5,?6,?7,'pending',?8,?9,?9)`).bind(project.id, kind, title, clip(b.detail, 4000) || null, target, fileId, due, user.name, now).run();
+    const gate = GATE_IDS.includes(b.gate) ? b.gate : (project.gate || null);
+    const r = await DB.prepare(`INSERT INTO project_approvals (project_id, kind, title, detail, target, file_id, due_date, status, created_by, created_at, updated_at, gate, scope)
+      VALUES (?1,?2,?3,?4,?5,?6,?7,'pending',?8,?9,?9,?10,?11)`).bind(project.id, kind, title, clip(b.detail, 4000) || null, target, fileId, due, user.name, now, gate, clip(b.scope, 1000) || null).run();
     await touch(DB, project.id);
     await logp(DB, project.id, user.name, 'approval', `확인 요청: ${title} → ${ownerLabel(ctx, target)}${due ? ' (기한 ' + due + ')' : ''}`);
     const mailed = await emit(ctx, request, [ownerTarget(ctx, target)], { kind: 'approval', tab: 'overview', text: `확인을 요청드립니다: ${title}`, mail: b.notify !== false, subject: '확인 요청',
@@ -50,6 +52,11 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const response = clip(b.response, 2000) || null;
     if (status !== 'approved' && !response) throw new HttpError('validation', 422, { message: '어떤 점을 바꾸거나 더 확인하면 좋을지 적어 주세요.' });
     await DB.prepare(`UPDATE project_approvals SET status = ?1, response = ?2, responded_at = ?3, responded_by = ?4, updated_at = ?3 WHERE id = ?5`).bind(status, response, now, user.id, a.id).run();
+    // 양식(문서) 확인 요청이면 문서 상태도 맞춥니다: 승인 → 확정, 수정 요청·보류 → 공유됨(고쳐서 다시 요청)
+    if (a.form_id) {
+      await DB.prepare(`UPDATE project_forms SET status = ?1, agreed_at = ?2, updated_at = ?3 WHERE id = ?4 AND project_id = ?5 AND status = 'review'`)
+        .bind(status === 'approved' ? 'agreed' : 'shared', status === 'approved' ? now : null, now, a.form_id, project.id).run();
+    }
     await touch(DB, project.id);
     const who = ownerLabel({ ...ctx, role: 'admin' }, a.target);
     await logp(DB, project.id, who, 'approval', `확인 요청 응답: ${a.title} → ${ST[status]}${response ? ' — ' + response : ''}`);
@@ -69,6 +76,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (b.action === 'reopen' || b.action === 'cancel') {
     const status = b.action === 'reopen' ? 'pending' : 'cancel';
     await DB.prepare(`UPDATE project_approvals SET status = ?1, updated_at = ?2 WHERE id = ?3`).bind(status, now, a.id).run();
+    if (a.form_id) await DB.prepare(`UPDATE project_forms SET status = ?1, updated_at = ?2 WHERE id = ?3 AND status IN ('review','shared','agreed')`).bind(status === 'pending' ? 'review' : 'shared', now, a.form_id).run();
     await logp(DB, project.id, user.name, 'approval', `확인 요청 ${status === 'pending' ? '다시 요청' : '취소'}: ${a.title}`);
     if (status === 'pending') await emit(ctx, request, [ownerTarget(ctx, a.target)], { kind: 'approval', tab: 'overview', text: `다시 확인을 요청드립니다: ${a.title}` });
     return json({ ok: true });

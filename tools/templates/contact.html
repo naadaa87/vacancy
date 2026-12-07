@@ -2,9 +2,14 @@
 {% block main %}
 <section class="page-head">
   <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>문의</span></div>
-    <h1>공간 정보부터 보내주세요.<br>개발 가능성을 먼저 검토하겠습니다.</h1>
-    <p>긴 사업계획서는 필요하지 않습니다. 주소, 층수, 전용면적, 현재 상태와 목표를 남겨주시면 영업일 기준 2~3일 안에 1차 검토 방향을 회신드립니다.</p>
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>공간 검토 요청</span></div>
+    <h1>빈 공간, 어떻게 쓰는 게 좋을까요?</h1>
+    <p>지역·층·면적과 고민만 알려주세요. 공실의 상태와 임대 조건, 예상 운영비를 살펴 임대·운영·매각 준비 중 먼저 검토할 방향을 영업일 기준 2~3일 안에 회신드립니다. 1차 의견은 비용이 없습니다.</p>
+    <ul class="who-switch" aria-label="다른 목적으로 오셨나요?">
+      <li><a href="/partners/apply"><b>브랜드·운영사이신가요?</b><span>출점·운영 조건 등록</span></a></li>
+      <li><a href="/partners/refer"><b>공간을 소개하시나요?</b><span>공간·프로젝트 소개</span></a></li>
+      <li><a href="/center"><b>이미 진행 중이신가요?</b><span>임대인센터에서 확인</span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -12,107 +17,162 @@
   <div class="wrap contact-layout">
     <div>
       <p class="notice notice-navy" id="member-note" hidden style="margin-bottom:22px"></p>
-      <form id="contact-form" class="form" action="{{ site.form_endpoint }}" method="post" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="f-name">이름 / 소속<span class="req" aria-hidden="true">*</span></label>
-            <input type="text" id="f-name" name="name" required autocomplete="name" placeholder="홍길동 · ○○빌딩 소유주">
-            <p class="err">이름 또는 소속을 입력해 주세요.</p>
+      <form id="contact-form" class="form cw" data-intake="owner" action="{{ site.form_endpoint }}" method="post" novalidate>
+        <ol class="cw-steps" aria-label="입력 순서">
+          <li data-go="1" class="on"><span>1</span>공간</li>
+          <li data-go="2"><span>2</span>검토 목표</li>
+          <li data-go="3"><span>3</span>연락처</li>
+          <li data-go="4"><span>4</span>확인</li>
+        </ol>
+
+        <fieldset class="cw-panel" data-step="1">
+          <legend>어떤 공간인가요?</legend>
+          <p class="cw-lead">세부 주소나 서류가 없어도 첫 문의를 남길 수 있습니다. 모르는 항목은 비워 두세요.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-region">지역<span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="f-region" name="region" required placeholder="예: 서울 마포구" autocomplete="address-level2">
+              <p class="err">시·군·구까지 알려주세요.</p>
+            </div>
+            <div class="field">
+              <label for="f-detail">상세 위치<span class="opt">선택</span></label>
+              <input type="text" id="f-detail" name="address_detail" placeholder="동 이름이나 도로명까지만 적으셔도 됩니다">
+            </div>
+            <div class="field">
+              <label for="f-floor">층<span class="opt">선택</span></label>
+              <input type="text" id="f-floor" name="floor" placeholder="예: 지하 1층, 2~3층, 모름">
+            </div>
+            <div class="field">
+              <label for="f-area">면적<span class="opt">선택</span></label>
+              <input type="text" id="f-area" name="area" placeholder="예: 전용 66㎡(20평), 모름">
+            </div>
+            <div class="field full">
+              <span class="label">지금 상태<span class="opt">선택</span></span>
+              <div class="chips" role="radiogroup" aria-label="지금 상태">
+                {% for v in ["비어 있음", "일부만 비어 있음", "운영 중인데 바꾸고 싶음", "공사·준비 중", "모름"] %}
+                <label><input type="radio" name="space_state" value="{{ v }}"><span>{{ v }}</span></label>
+                {% endfor %}
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label for="f-role">구분<span class="req" aria-hidden="true">*</span></label>
-            <select id="f-role" name="role" required>
-              <option value="">선택</option>
-              <option value="owner">임대인·건물주</option>
-              <option value="seller">매각 예정 소유주·투자자</option>
-              <option value="broker">중개법인·공인중개사</option>
-              <option value="developer">시행사·디벨로퍼</option>
-              <option value="operator">운영사·브랜드</option>
-              <option value="other">기타</option>
-            </select>
-            <p class="err">구분을 선택해 주세요.</p>
+          <div class="cw-nav"><span></span><button type="button" class="btn btn-ink" data-next>다음</button></div>
+        </fieldset>
+
+        <fieldset class="cw-panel" data-step="2" hidden>
+          <legend>무엇을 검토할까요?</legend>
+          <div class="goal-cards" role="radiogroup" aria-label="검토 목표">
+            <label><input type="radio" name="goal" value="develop" required><span><b>공실 개발·운영</b><em>직접 또는 함께 운영해 수익을 만드는 방안을 봅니다.</em></span></label>
+            <label><input type="radio" name="goal" value="lease"><span><b>임대 조건 검토</b><em>임대가 오래 걸리는 이유와 조건·공간 보완을 봅니다.</em></span></label>
+            <label><input type="radio" name="goal" value="sell"><span><b>매각 준비</b><em>매각 전에 공간 상태와 임대 현황, 수지를 정리합니다.</em></span></label>
+            <label><input type="radio" name="goal" value="undecided"><span><b>아직 미정</b><em>무엇부터 확인할지 함께 정합니다.</em></span></label>
           </div>
-          <div class="field">
-            <label for="f-phone">연락처<span class="req" aria-hidden="true">*</span></label>
-            <input type="tel" id="f-phone" name="phone" required autocomplete="tel" inputmode="tel" placeholder="010-0000-0000">
-            <p class="err">연락 가능한 전화번호를 입력해 주세요.</p>
+          <p class="err goal-err">검토 목표를 하나 골라 주세요.</p>
+          <div class="cw-reads" id="cw-reads" hidden></div>
+          <div class="form-grid" style="margin-top:18px">
+            <div class="field full">
+              <span class="label">목표 시기<span class="opt">선택</span></span>
+              <div class="chips" role="radiogroup" aria-label="목표 시기">
+                {% for v in ["3개월 안", "6개월 안", "1년 안", "정하지 않음"] %}<label><input type="radio" name="timeline" value="{{ v }}"><span>{{ v }}</span></label>{% endfor %}
+              </div>
+            </div>
+            <div class="field full">
+              <label for="f-tried">지금까지 해본 일<span class="opt">선택</span></label>
+              <input type="text" id="f-tried" name="tried" placeholder="예: 임대료 10% 인하, 중개사 세 곳에 의뢰, 렌트프리 3개월 제안">
+            </div>
+            <div class="field full">
+              <label for="f-msg">더 남길 말<span class="opt">선택</span></label>
+              <textarea id="f-msg" name="message" placeholder="공간의 상황이나 궁금한 점을 적어 주세요. 사전진단 결과를 붙여넣으셔도 됩니다."></textarea>
+            </div>
           </div>
-          <div class="field">
-            <label for="f-email">이메일<span class="req" aria-hidden="true">*</span></label>
-            <input type="email" id="f-email" name="email" required autocomplete="email" placeholder="name@example.com">
-            <p class="err">회신을 받을 이메일을 입력해 주세요.</p>
+          <div class="cw-nav"><button type="button" class="btn btn-outline" data-prev>이전</button><button type="button" class="btn btn-ink" data-next>다음</button></div>
+        </fieldset>
+
+        <fieldset class="cw-panel" data-step="3" hidden>
+          <legend>어디로 회신드릴까요?</legend>
+          <div class="form-grid">
+            <div class="field full">
+              <span class="label">건물과의 관계<span class="req" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup" aria-label="건물과의 관계">
+                <label><input type="radio" name="relation" value="owner" required><span>소유주 본인</span></label>
+                <label><input type="radio" name="relation" value="agent"><span>관리·위임받음</span></label>
+                <label><input type="radio" name="relation" value="other"><span>기타</span></label>
+              </div>
+              <p class="err">건물과의 관계를 골라 주세요.</p>
+            </div>
+            <div class="field">
+              <label for="f-name">성함<span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="f-name" name="name" required autocomplete="name" placeholder="홍길동 또는 회사명">
+              <p class="err">어떻게 불러드리면 될지 알려주세요.</p>
+            </div>
+            <div class="field">
+              <span class="label">회신 받을 방법<span class="req" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup" aria-label="회신 받을 방법">
+                <label><input type="radio" name="reply_via" value="email" checked><span>이메일</span></label>
+                <label><input type="radio" name="reply_via" value="phone"><span>전화</span></label>
+              </div>
+            </div>
+            <div class="field" data-reply="email">
+              <label for="f-email">이메일<span class="req" aria-hidden="true">*</span></label>
+              <input type="email" id="f-email" name="email" autocomplete="email" placeholder="name@example.com">
+              <p class="err">회신받을 이메일을 확인해 주세요.</p>
+            </div>
+            <div class="field" data-reply="phone">
+              <label for="f-phone">연락처<span class="opt">선택</span></label>
+              <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000">
+              <p class="err">연락처 숫자를 확인해 주세요.</p>
+            </div>
+            <div class="field full consent">
+              <label><input type="checkbox" id="f-agree" name="agree" required value="yes"><span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
+              <p class="detail">수집 항목: 성함, 연락처(전화 또는 이메일), 건물과의 관계, 공간 위치·상태, 남긴 내용 / 이용 목적: 검토 요청 접수, 1차 검토와 회신, 상담 이력 관리 / 보유 기간: 상담 종료 후 1년 또는 동의 철회 시까지 / 동의를 거부할 수 있으나 접수가 제한됩니다. <a href="/privacy">개인정보처리방침</a></p>
+              <p class="err">개인정보 수집·이용에 동의해 주세요.</p>
+              <label><input type="checkbox" id="f-mkt" name="marketing" value="yes"><span>[선택] 공실개발 사례와 인사이트 소식을 이메일로 받겠습니다.</span></label>
+            </div>
           </div>
-          <div class="field">
-            <label for="f-type">문의 유형<span class="req" aria-hidden="true">*</span></label>
-            <select id="f-type" name="type" required>
-              <option value="">선택</option>
-              <option value="develop">공실개발 검토</option>
-              <option value="valueup">매각 전 밸류업</option>
-              <option value="partner">파트너 제안 (중개·시행·시공·투자)</option>
-              <option value="tenant">입점·운영 파트너 등록</option>
-              <option value="other">기타</option>
-            </select>
-            <p class="err">문의 유형을 선택해 주세요.</p>
-          </div>
-          <div class="field">
-            <label for="f-address">공간 주소<span class="req" aria-hidden="true">*</span></label>
-            <input type="text" id="f-address" name="address" required placeholder="시·구까지만 적으셔도 됩니다">
-            <p class="err">공간의 위치를 알려주세요. 시·구까지만 적으셔도 됩니다.</p>
-          </div>
-          <div class="field">
-            <label for="f-floor">층수 · 전용면적<span class="opt">선택</span></label>
-            <input type="text" id="f-floor" name="floor_area" placeholder="예: 4층 · 32평 · 엘리베이터 없음">
-          </div>
-          <div class="field">
-            <label for="f-status">현재 용도 · 상태<span class="opt">선택</span></label>
-            <input type="text" id="f-status" name="status" placeholder="예: 근린생활시설 · 8개월 공실">
-          </div>
-          <div class="field full">
-            <label for="f-cond">임대조건 · 공실기간 · 예산<span class="opt">선택</span></label>
-            <input type="text" id="f-cond" name="conditions" placeholder="예: 보증금 3천 / 월 150 기대 · 공사 예산 5천만 원">
-            <p class="hint">민감한 내용은 비워 두셔도 됩니다. 1차 검토 후 필요한 범위만 여쭙겠습니다.</p>
-          </div>
-          <div class="field full">
-            <label for="f-msg">문의 내용<span class="req" aria-hidden="true">*</span></label>
-            <textarea id="f-msg" name="message" required placeholder="공간의 상황과 궁금한 점을 적어주세요. 사전진단 결과를 복사해 붙여넣으셔도 좋습니다."></textarea>
-            <p class="err">문의 내용을 입력해 주세요.</p>
-            <p class="hint">도면·사진·건축물대장은 접수 후 회신 메일에 답장으로 보내주시면 됩니다.</p>
-          </div>
-          <div class="field full consent">
-            <label><input type="checkbox" id="f-agree" name="agree" required value="yes"><span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
-            <p class="detail">수집 항목: 이름·소속, 연락처, 이메일, 공간 주소, 문의 내용 / 이용 목적: 상담 접수, 공간 사전검토, 회신 및 상담 이력 관리 / 보유 기간: 상담 종료 후 1년 또는 동의 철회 시까지 / 동의를 거부할 수 있으나 상담 접수가 제한됩니다. <a href="/privacy">개인정보처리방침</a></p>
-            <label><input type="checkbox" id="f-mkt" name="marketing" value="yes"><span>[선택] 공실개발 사례와 인사이트 소식을 이메일로 받겠습니다.</span></label>
-          </div>
+          <div class="cw-nav"><button type="button" class="btn btn-outline" data-prev>이전</button><button type="button" class="btn btn-ink" data-next>입력 내용 확인</button></div>
+        </fieldset>
+
+        <div class="cw-panel cw-review" data-step="4" hidden>
+          <h2 class="cw-h">보내기 전에 확인해 주세요</h2>
+          <dl id="cw-summary"></dl>
+          <p class="tiny">등기·계약 원본이나 도면은 지금 보내지 않으셔도 됩니다. 필요할 때 담당자가 제출 방법을 따로 안내합니다.</p>
           <div class="hp" aria-hidden="true"><label>회사 웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <input type="hidden" name="source" id="f-source" value="">
-        </div>
-        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
-        <div style="margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <button type="submit" class="btn btn-primary btn-lg" id="f-submit">공간 검토 요청하기</button>
-          <span class="tiny">영업일 기준 2~3일 내 회신</span>
+          <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+          <div class="cw-nav"><button type="button" class="btn btn-outline" data-prev>고치기</button><button type="submit" class="btn btn-primary btn-lg" id="f-submit">검토 요청 보내기</button></div>
         </div>
       </form>
-      <div class="form-done" id="form-done" hidden>
-        <h2>접수되었습니다.</h2>
-        <p>보내주신 내용을 확인한 뒤 영업일 기준 2~3일 안에 1차 검토 방향을 이메일 또는 전화로 회신드립니다. 도면이나 사진이 있다면 회신 메일에 답장으로 보내주세요.</p>
-        <p class="tiny" style="margin-top:10px">회원으로 가입하시면 다음 문의부터 정보가 자동으로 채워지고, 문의 진행 상태를 마이페이지에서 볼 수 있습니다. <a class="link-more" href="/signup">회원가입</a></p>
-        <div class="acts"><a class="btn btn-outline" href="/cases">사례 더 보기</a><a class="btn btn-outline" href="/insights/">인사이트 읽기</a></div>
+
+      <div class="form-done receipt" id="form-done" hidden>
+        <p class="rc-k">접수 완료</p>
+        <h2>검토 요청을 받았습니다.</h2>
+        <div class="rc-box"><span>접수번호</span><b id="rc-no">-</b></div>
+        <p id="rc-reply">영업일 기준 2~3일 안에 먼저 검토할 방향을 회신드립니다.</p>
+        <ol class="rc-next">
+          <li><b>담당자 배정</b><span>접수 내용을 확인하고 담당 PM을 정합니다.</span></li>
+          <li><b>1차 검토 의견</b><span>먼저 확인할 조건과 검토 방향을 무료로 알려드립니다.</span></li>
+          <li><b>필요하면 현장진단</b><span>범위와 비용을 먼저 안내하고, 동의하신 경우에만 진행합니다.</span></li>
+        </ol>
+        <p class="tiny">접수번호는 문의하실 때 알려주시면 빠르게 찾을 수 있습니다. 접수번호만으로 진행 내용을 열람할 수는 없고, 프로젝트가 시작되면 임대인센터로 초대해 드립니다.</p>
+        <div class="acts"><a class="btn btn-outline" href="/process">진행 방식 보기</a><a class="btn btn-outline" href="/cases">사례 보기</a></div>
       </div>
     </div>
     <aside class="contact-aside">
       <div class="box">
-        <b>1차 검토에 필요한 것</b>
+        <b>처음에는 이것만 있으면 됩니다</b>
         <ul>
-          <li>주소 (시·구까지도 가능)</li>
-          <li>층수, 엘리베이터 유무</li>
-          <li>전용면적</li>
-          <li>현재 용도와 상태</li>
-          <li>목표 (임대료 · 운영수익 · 매각)</li>
+          <li>지역 (시·군·구)</li>
+          <li>층과 대략의 면적</li>
+          <li>지금 상태와 고민</li>
         </ul>
       </div>
       <div class="box">
-        <b>검토 후에는</b>
-        <p>개발 가능성, 우선 검토할 모델, 현장진단 필요 여부를 알려드립니다. 조건이 맞지 않으면 그 이유와 다른 선택지를 함께 안내합니다.</p>
+        <b>회신에 담기는 것</b>
+        <p>먼저 확인할 조건, 임대·운영·매각 중 우선 검토할 방향, 현장진단이 필요한지 여부를 알려드립니다. 조건이 맞지 않으면 그 이유와 다른 선택지를 함께 안내합니다.</p>
+      </div>
+      <div class="box">
+        <b>비용과 중개</b>
+        <p>1차 의견은 무료입니다. 현장진단과 상세 기획은 범위와 비용을 안내하고 동의를 받은 뒤 시작합니다. 임대·매매 중개가 필요하면 건물주가 고른 등록 중개사가 직접 의뢰를 받습니다.</p>
+        <a class="link-more" href="/process">진행 방식 자세히</a>
       </div>
       <div class="box ct">
         <b>직접 연락</b>

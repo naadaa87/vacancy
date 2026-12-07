@@ -42,6 +42,7 @@
     </a>
     <nav class="adm-nav" aria-label="관리 메뉴">
       <a href="#/" data-nav="dashboard">대시보드</a>
+      <a href="#/ops" data-nav="ops">운영 보드</a>
       <a href="#/kpi" data-nav="kpi">KPI 리포트</a>
       <a href="#/notifs" data-nav="notifs">알림 <span class="badge" id="nav-bell" hidden>0</span></a>
       <span class="adm-nav-h">홈페이지</span>
@@ -54,8 +55,12 @@
       <a href="#/calendar" data-nav="calendar">전체 일정</a>
       <a href="#/landlords" data-nav="landlords">임대인</a>
       <a href="#/partners" data-nav="partners">파트너</a>
+      <a href="#/requests" data-nav="requests">파트너 수요</a>
       <a href="#/finance" data-nav="finance">정산 현황</a>
       <a href="/center/guide" target="_blank" rel="noopener">이용가이드 <span aria-hidden="true">↗</span></a>
+      <span class="adm-nav-h">실무 기준</span>
+      <a href="#/process" data-nav="process">진행 기준</a>
+      <a href="#/kb" data-nav="kb">실무 자료실</a>
       <span class="adm-nav-h">설정</span>
       <a href="#/settings" data-nav="settings">설정 점검</a>
     </nav>
@@ -71,6 +76,7 @@
 
 <script>window.GB_PAGE_NAMES = {{ page_names|safe }};</script>
 <script src="/assets/js/workspace.js?v={{ build_id }}" defer></script>
+<script src="/assets/js/flow.js?v={{ build_id }}" defer></script>
 <script src="/assets/js/project.js?v={{ build_id }}" defer></script>
 <script src="/assets/js/kpi.js?v={{ build_id }}" defer></script>
 <script src="/assets/js/admin.js?v={{ build_id }}" defer></script>

@@ -1,0 +1,48 @@
+{# 접수 양식 공통 조각 — 회신 수단, 개인정보 동의, 접수 완료 화면 #}
+{% macro reply_fields(name_label="담당자 성함", name_ph="홍길동") %}
+<div class="field">
+  <label for="f-name">{{ name_label }}<span class="req" aria-hidden="true">*</span></label>
+  <input type="text" id="f-name" name="name" required autocomplete="name" placeholder="{{ name_ph }}">
+  <p class="err">성함을 입력해 주세요.</p>
+</div>
+<div class="field">
+  <span class="label">회신 받을 방법<span class="req" aria-hidden="true">*</span></span>
+  <div class="chips" role="radiogroup" aria-label="회신 받을 방법">
+    <label><input type="radio" name="reply_via" value="email" checked><span>이메일</span></label>
+    <label><input type="radio" name="reply_via" value="phone"><span>전화</span></label>
+  </div>
+</div>
+<div class="field" data-reply="email">
+  <label for="f-email">이메일<span class="req" aria-hidden="true">*</span></label>
+  <input type="email" id="f-email" name="email" autocomplete="email" placeholder="name@example.com">
+  <p class="err">회신받을 이메일을 확인해 주세요.</p>
+</div>
+<div class="field" data-reply="phone">
+  <label for="f-phone">연락처<span class="opt">선택</span></label>
+  <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000">
+  <p class="err">연락처 숫자를 확인해 주세요.</p>
+</div>
+{% endmacro %}
+
+{% macro consent(items, purpose) %}
+<div class="field full consent">
+  <label><input type="checkbox" id="f-agree" name="agree" required value="yes"><span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
+  <p class="detail">수집 항목: {{ items }} / 이용 목적: {{ purpose }} / 보유 기간: 상담 종료 후 1년 또는 동의 철회 시까지 / 동의를 거부할 수 있으나 접수가 제한됩니다. <a href="/privacy">개인정보처리방침</a></p>
+  <p class="err">개인정보 수집·이용에 동의해 주세요.</p>
+  <label><input type="checkbox" id="f-mkt" name="marketing" value="yes"><span>[선택] 공백의 협업 소식과 사례를 이메일로 받겠습니다.</span></label>
+</div>
+<div class="hp" aria-hidden="true"><label>회사 웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="source" id="f-source" value="">
+{% endmacro %}
+
+{% macro done(kicker, title, lead, steps, links) %}
+<div class="form-done receipt" id="form-done" hidden>
+  <p class="rc-k">{{ kicker }}</p>
+  <h2>{{ title }}</h2>
+  <div class="rc-box"><span>접수번호</span><b id="rc-no">-</b></div>
+  <p id="rc-reply">{{ lead }}</p>
+  <ol class="rc-next">{% for s in steps %}<li><b>{{ s[0] }}</b><span>{{ s[1] }}</span></li>{% endfor %}</ol>
+  <p class="tiny">접수번호는 문의하실 때 알려주시면 빠르게 찾을 수 있습니다. 접수번호만으로 진행 내용을 열람할 수는 없습니다.</p>
+  <div class="acts">{% for l in links %}<a class="btn btn-outline" href="{{ l[1] }}">{{ l[0] }}</a>{% endfor %}</div>
+</div>
+{% endmacro %}

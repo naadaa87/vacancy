@@ -10,7 +10,8 @@
  * visibility: internal(공백만) | team(참여자) | all(임대인 포함)
  */
 import { handle, readJson, json, HttpError, clip, nowIso } from '../../../lib/server.js';
-import { projectCtx, requireWrite, can, canSeeTask, pick, toInt, toDate, TASK_STATUS, PHASES, logp, touch, templateRows, insertTasks, ownerLabel } from '../../../lib/center.js';
+import { GATE_IDS } from '../../../lib/process.js';
+import { projectCtx, requireWrite, can, canSeeTask, pick, toInt, toDate, TASK_STATUS, PHASES, logp, touch, templateRows, insertTasks, ownerLabel, GATE_PHASE } from '../../../lib/center.js';
 import { emit, ownerTarget } from '../../../lib/workspace.js';
 
 function checkOwner(ctx, owner) {
@@ -43,9 +44,11 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const kind = b.kind === 'doc' ? 'doc' : 'task';
     const vis = cleanVis(ctx, b.visibility, owner);
     const sortRow = await DB.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 s FROM project_tasks WHERE project_id = ?1`).bind(project.id).first();
-    const r = await DB.prepare(`INSERT INTO project_tasks (project_id, kind, phase, title, detail, owner, due_date, status, visibility, sort, created_at, updated_at)
-      VALUES (?1,?2,?3,?4,?5,?6,?7,'todo',?8,?9,?10,?10)`)
-      .bind(project.id, kind, PHASES.includes(b.phase) ? b.phase : null, title, clip(b.detail, 2000) || null, owner, toDate(b.due_date), vis, sortRow.s, now).run();
+    const gate = GATE_IDS.includes(b.gate) ? b.gate : null;
+    const phase = PHASES.includes(b.phase) ? b.phase : (gate ? GATE_PHASE[gate] : null);
+    const r = await DB.prepare(`INSERT INTO project_tasks (project_id, kind, phase, gate, title, detail, owner, due_date, status, visibility, sort, created_at, updated_at)
+      VALUES (?1,?2,?3,?11,?4,?5,?6,?7,'todo',?8,?9,?10,?10)`)
+      .bind(project.id, kind, phase, title, clip(b.detail, 2000) || null, owner, toDate(b.due_date), vis, sortRow.s, now, gate).run();
     await touch(DB, project.id);
     await logp(DB, project.id, actor, 'task', `추진사항 추가: ${title} (담당 ${ownerLabel({ ...ctx, role: 'admin' }, owner)})`);
     let mailed = 0;
@@ -90,6 +93,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
       if (b.title !== undefined) { const t = clip(b.title, 200); if (!t) throw new HttpError('validation', 422); sets.push('title = ?'); args.push(t); }
       if (b.detail !== undefined) { sets.push('detail = ?'); args.push(clip(b.detail, 2000) || null); }
       if (b.phase !== undefined) { sets.push('phase = ?'); args.push(PHASES.includes(b.phase) ? b.phase : null); }
+      if (b.gate !== undefined) { const g = GATE_IDS.includes(b.gate) ? b.gate : null; sets.push('gate = ?'); args.push(g); if (g && b.phase === undefined) { sets.push('phase = ?'); args.push(GATE_PHASE[g]); } }
       if (b.due_date !== undefined) { sets.push('due_date = ?'); args.push(toDate(b.due_date)); }
       let owner = task.owner;
       if (b.owner !== undefined) { owner = checkOwner(ctx, String(b.owner)); sets.push('owner = ?'); args.push(owner); if (owner !== task.owner && owner !== 'gb') newOwner = owner; }

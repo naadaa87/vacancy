@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumb"><a href="/">홈</a><span>/</span><span>진행 방식</span></div>
+    <h1>누가 무엇을 언제 정하는지,<br>먼저 정하고 시작합니다.</h1>
+    <p>한 건물의 공실을 풀려면 임대인, 공백, 그리고 중개·세무·설계·운영 같은 협력 파트너가 함께 움직여야 합니다. 공백은 세 주체가 같은 기록을 보면서 일하도록 단계와 문서, 확인 절차를 정해 두었습니다.</p>
+    <div class="acts"><a class="btn btn-primary" href="/contact">건물주 공간 검토 요청</a><a class="btn btn-outline" href="/center/guide">임대인센터 이용가이드</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>세 주체의 역할</h2>
+      <p>준비하고 추천하는 사람과 결정하는 사람을 나눕니다. 역할이 적히지 않은 일은 아무도 하지 않게 되기 때문입니다.</p>
+    </div>
+    <div class="pp-roles">
+      {% for r in pp.roles %}
+      <div class="pp-role{% if r.me %} me{% endif %}">
+        <b>{{ r.who }}</b>
+        <p>{{ r.lead }}</p>
+        <h3>결정하는 것</h3>
+        <ul>{% for d in r.decide %}<li>{{ d }}</li>{% endfor %}</ul>
+        <h3>보는 것</h3>
+        <p class="see">{{ r.see }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>임대인에게는 일곱 단계로 보입니다</h2>
+      <p>내부에서는 아홉 개의 관문으로 나눠 단계마다 남길 기록과 결정권자를 정해 두었습니다. 임대인센터에는 읽기 쉬운 일곱 단계와 지금 하실 일만 보입니다. 「자료 보완」「답변 대기」는 단계와 따로 표시합니다.</p>
+    </div>
+    <ol class="pp-steps">
+      {% for s in pp.steps %}
+      <li>
+        <div class="pp-step-h"><span class="n num">{{ loop.index }}</span><div><h3>{{ s.label }}</h3><span class="g">{{ s.gates }}</span></div></div>
+        <dl>
+          <dt>공백이 하는 일</dt><dd>{{ s.do }}</dd>
+          <dt>임대인이 하실 일</dt><dd>{{ s.you }}</dd>
+          <dt>받으시는 것</dt><dd><b>{{ s.out }}</b></dd>
+          {% if s.partner %}<dt>함께하는 파트너</dt><dd>{{ s.partner }}</dd>{% endif %}
+        </dl>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="footnote">1차 검토 의견은 비용이 없습니다. 현장진단과 상세 기획은 범위와 비용을 먼저 안내하고 동의를 받은 뒤 시작합니다. 모든 공간이 일곱 단계를 다 거치지는 않습니다. 진단 결과 보류나 다른 선택지가 낫다면 그 이유와 함께 안내합니다.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>함께 일하는 방식</h2>
+      <p>전화와 메신저로 흩어지던 보고·결정·자료를 프로젝트 하나에 모읍니다.</p>
+    </div>
+    <ul class="pp-principles">
+      {% for p in pp.principles %}<li><b>{{ p.t }}</b><p>{{ p.d }}</p></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap grid-2 pp-split">
+    <div>
+      <h2>후보를 고를 때는<br>점수보다 확인이 먼저입니다</h2>
+      <p class="muted" style="margin-top:18px">운영사나 임차 후보가 아무리 좋아 보여도, 아래 다섯 가지 중 하나라도 확인되지 않으면 점수를 매기지 않고 보류합니다. 확인된 충돌이 있으면 그 조건으로는 제안하지 않습니다. 다섯 가지를 모두 통과한 뒤에야 입지·수요, 물리 적합, 비용·계약, 실행·일정, 근거를 비교합니다.</p>
+      <p class="muted">점수가 높아도 자료 공개, 자금 집행, 서명은 각각 따로 승인합니다.</p>
+    </div>
+    <ol class="pp-checks">
+      {% for c in pp.checks %}<li><b>{{ c[0] }}</b><span>{{ c[1] }}</span></li>{% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>말 대신 문서로 남기는 여덟 가지</h2>
+      <p>프로젝트마다 필요한 문서를 임대인센터에서 작성하고 공유합니다. 확인을 요청한 문서는 승인·수정 요청·보류로 응답할 수 있고, 승인된 버전은 고칠 수 없어 새 버전으로 남습니다.</p>
+    </div>
+    <ul class="pp-docs">
+      {% for d in pp.docs %}<li><span class="num">{{ '%02d'|format(loop.index) }}</span><b>{{ d[0] }}</b><em>{{ d[1] }} 작성</em><p>{{ d[2] }}</p></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>자주 묻는 질문</h2>
+    </div>
+    <div class="faq">
+      {% for f in pp.faq %}
+      <details><summary>{{ f.q }}</summary><div class="a">{{ f.a }}</div></details>
+      {% endfor %}
+    </div>
+    <div class="section-foot"><a class="link-more" href="/solution">솔루션과 산출물</a><a class="link-more" href="/partners">협력 파트너 참여 방식</a><a class="link-more" href="/faq">질문 더 보기</a></div>
+  </div>
+</section>
+
+{% include "_cta.html" %}
+{% endblock %}

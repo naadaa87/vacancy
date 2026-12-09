@@ -50,7 +50,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
       VALUES (?1,?2,?3,?11,?4,?5,?6,?7,'todo',?8,?9,?10,?10)`)
       .bind(project.id, kind, phase, title, clip(b.detail, 2000) || null, owner, toDate(b.due_date), vis, sortRow.s, now, gate).run();
     await touch(DB, project.id);
-    await logp(DB, project.id, actor, 'task', `추진사항 추가: ${title} (담당 ${ownerLabel({ ...ctx, role: 'admin' }, owner)})`);
+    await logp(DB, project.id, actor, 'task', `할 일 추가: ${title} (담당 ${ownerLabel({ ...ctx, role: 'admin' }, owner)})`);
     let mailed = 0;
     if (owner !== 'gb') {
       mailed = await emit(ctx, request, [ownerTarget(ctx, owner)], { kind: 'task', tab: owner === 'l' ? 'overview' : 'tasks', text: kind === 'doc' ? `자료를 요청드립니다: ${title}` : `담당 업무가 등록되었습니다: ${title}`,
@@ -67,7 +67,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const rows = templateRows((b.kinds || []).join(','), !!ctx.landlord).filter(r => !have.has(r.title));
     const sortRow = await DB.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 s FROM project_tasks WHERE project_id = ?1`).bind(project.id).first();
     await insertTasks(DB, project.id, rows, sortRow.s);
-    if (rows.length) { await touch(DB, project.id); await logp(DB, project.id, user.name, 'task', `기본 추진사항 ${rows.length}건 추가`); }
+    if (rows.length) { await touch(DB, project.id); await logp(DB, project.id, user.name, 'task', `유형별 세부 할 일 ${rows.length}건 추가`); }
     return json({ ok: true, added: rows.length });
   }
 
@@ -104,7 +104,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     if (b.status !== undefined) {
       const st = pick(b.status, TASK_STATUS, null); if (!st) throw new HttpError('validation', 422);
       sets.push('status = ?'); args.push(st); sets.push('done_at = ?'); args.push(st === 'done' ? (task.done_at || now) : null);
-      if (st !== task.status) { statusChanged = st; await logp(DB, project.id, actor, 'task', `추진사항 ${st === 'done' ? '완료' : '상태 변경'}: ${task.title}`); }
+      if (st !== task.status) { statusChanged = st; await logp(DB, project.id, actor, 'task', `할 일 ${st === 'done' ? '완료' : '상태 변경'}: ${task.title}`); }
     }
     if (!sets.length) return json({ ok: true });
     sets.push('updated_at = ?'); args.push(now);
@@ -124,7 +124,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     if (!manager) throw new HttpError('forbidden', 403);
     await DB.prepare(`DELETE FROM project_tasks WHERE id = ?1`).bind(task.id).run();
     await DB.prepare(`UPDATE project_files SET task_id = NULL WHERE task_id = ?1`).bind(task.id).run();
-    await logp(DB, project.id, actor, 'task', `추진사항 삭제: ${task.title}`);
+    await logp(DB, project.id, actor, 'task', `할 일 삭제: ${task.title}`);
     return json({ ok: true });
   }
 

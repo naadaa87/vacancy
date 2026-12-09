@@ -11,7 +11,7 @@ import { projectCtx, requireProjectAdmin, ROLES, PERMS, splitPerms, toInt, toNum
 import { emit } from '../../../lib/workspace.js';
 
 const permStr = v => [...new Set((Array.isArray(v) ? v : String(v || '').split(',')).filter(p => PERMS.includes(p)))].join(',');
-const PERM_KO = { owner: '임대인 정보', leases: '임대 현황', finance: '가격·재무', files: '자료실', upload: '자료 올리기', tasks: '추진사항 관리', team: '참여자 공개', publish: '임대인 직접 공유' };
+const PERM_KO = { owner: '임대인 정보', leases: '임대 현황', finance: '가격·재무', files: '자료실', upload: '자료 올리기', tasks: '할 일 관리', team: '참여자 공개', publish: '임대인 직접 공유' };
 
 function uniqueAlias(members, base, exceptId) {
   const used = new Set(members.filter(m => m.id !== exceptId && m.status === 'active').map(m => aliasOf(m)));

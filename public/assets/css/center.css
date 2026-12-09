@@ -671,7 +671,7 @@ tr.is-cancel td { color: var(--ink-3); text-decoration: line-through; }
 .pj-turns span.late { background: #fbf1dd; color: var(--warn); }
 
 /* 진행 관리 탭 */
-.fl-grid > div > .card + .card, .fl-grid > div > form.card, .fl-grid > div > details.card { margin-top: 0; }
+.fl-grid > div > .card + .card, .fl-grid > div > .card + form.card, .fl-grid > div > .card + details.card { margin-top: 14px; }
 .fl-def { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: var(--fs-sm); margin: 4px 0 12px; }
 .fl-def dt { color: var(--ink-3); }
 .fl-def dd { margin: 0; color: var(--ink-2); }
@@ -848,3 +848,79 @@ button.pj-chip { border: 0; cursor: pointer; font-family: inherit; }
 .pj-later .pj-tasklist { margin-top: 6px; opacity: .85; }
 .ct-card .ct-note { margin-top: 10px; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ct-card .ct-due { margin-top: 4px; font-size: var(--fs-xs); color: var(--point-dark); font-weight: 600; }
+
+/* ==========================================================================
+   기본 화면과 세부·심화 나누기 (2026-12-09)
+   기본 탭 몇 개만 늘 보이고, 나머지는 '세부·심화'(관리자) · '더 보기'(임대인·파트너)에 모읍니다
+   ========================================================================== */
+.pj-tabs .pj-more-btn { margin-left: auto; gap: 6px; color: var(--ink-2); }
+.pj-tabs .pj-more-btn i { font-style: normal; font-size: 10px; transition: transform .15s; }
+.pj-tabs .pj-more-btn[aria-expanded="true"] { color: var(--ink); }
+.pj-tabs .pj-more-btn[aria-expanded="true"] i { transform: rotate(180deg); }
+.pj-moremenu { background: #fff; border: 1px solid var(--line-2); border-radius: var(--radius-lg); padding: 16px 18px; margin: -8px 0 18px; box-shadow: 0 10px 28px rgba(11, 33, 56, .07); }
+.pm-group + .pm-group { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.pm-group h3 { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 700; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.pm-group h3 span { font-weight: 500; color: var(--ink-3); }
+.pm-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.pm-items button { text-align: left; background: var(--paper-2); border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; font: inherit; color: var(--ink); cursor: pointer; display: grid; gap: 2px; }
+.pm-items button:hover { border-color: var(--line-2); background: #fff; }
+.pm-items button[aria-current="true"] { border-color: var(--ink); background: #fff; }
+.pm-items b { font-size: var(--fs-sm); display: flex; gap: 6px; align-items: center; }
+.pm-items button > span { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+.pm-items .n { font-size: 11px; background: #fff; border: 1px solid var(--line-2); color: var(--ink-2); border-radius: 999px; padding: 0 7px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pm-items .n.hot { background: var(--point); border-color: var(--point); color: #fff; }
+.pj-tabnote { font-size: var(--fs-sm); color: var(--ink-2); background: var(--paper-2); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; line-height: 1.65; }
+
+/* 다섯 단계 띠 — 칸 너비를 같게 */
+.pj-steps5 li { flex: 1 1 0; }
+.pj-steps5 li > * { justify-content: flex-start; }
+.pj-hold-line { margin: -8px 0 16px; }
+
+/* 지금 단계 카드 (관리자·파트너) */
+.pj-now-aim { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; margin: 0 0 12px; }
+.pj-now-days { font-size: var(--fs-xs); color: var(--ink-3); }
+.pj-now-days.late { color: var(--warn); font-weight: 600; }
+.an-status { margin: 2px 0 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.an-status label { display: block; font-size: var(--fs-xs); color: var(--ink-2); font-weight: 600; margin-bottom: 6px; }
+.an-row { display: grid; grid-template-columns: 1fr 150px auto; gap: 8px; }
+.an-row input { padding: 9px 11px; border: 1px solid var(--line-2); border-radius: var(--radius); font: inherit; font-size: var(--fs-sm); min-height: 40px; min-width: 0; background: #fff; color: var(--ink); }
+.an-row input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--point-tint); }
+.an-late { color: var(--warn); font-size: var(--fs-xs); margin-top: 6px; }
+.fl-acts .an-detail { margin-left: auto; }
+.fl-step-foot { margin-top: 12px; }
+.fl-step .fl-add { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+
+/* 할 일 — 한 줄을 낮게: 단계·담당·기한·공개 범위를 가로로 */
+.pj-tasks > li { padding: 10px 14px; }
+.tk-side { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 10px; max-width: 440px; }
+.tk-acts { margin-top: 2px; }
+/* 할 일 — 단계 묶음 접기 */
+details.pj-phase > summary { list-style: none; cursor: pointer; }
+details.pj-phase > summary::-webkit-details-marker { display: none; }
+details.pj-phase > summary h3 { margin-bottom: 0; padding: 6px 0; align-items: center; }
+details.pj-phase[open] > summary h3 { margin-bottom: 6px; }
+details.pj-phase > summary h3::before { content: "▸"; color: var(--ink-3); font-size: 11px; width: 10px; }
+details.pj-phase[open] > summary h3::before { content: "▾"; }
+.pj-phase h3 em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--point-tint); color: var(--point-dark); padding: 1px 8px; border-radius: 999px; }
+.tk-g { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.pj-detail-line { font-size: var(--fs-xs); color: var(--ink-3); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); line-height: 1.7; }
+.pj-detail-line a, .pj-detail-line .pj-link { font-size: inherit; font-weight: 600; }
+
+/* 세부 체크리스트에서 골라 넣기 · 자료 탭의 문서 묶음 */
+.fl-miss ul { list-style: none; margin: 8px 0 12px; display: grid; gap: 6px; }
+.fl-miss li label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.5; }
+.fl-miss li input { margin-top: 3px; flex: none; }
+.fd-brief { margin-bottom: 16px; }
+@media (max-width: 760px) {
+  .an-row { grid-template-columns: 1fr auto; }
+  .an-row input[type=text] { grid-column: 1 / -1; }
+  .pj-steps5 li { flex: 1 0 auto; }
+  .pm-items { grid-template-columns: 1fr 1fr; }
+  .fl-acts .an-detail { margin-left: 0; flex-basis: 100%; }
+}
+@media print { .pj-moremenu, .an-status { display: none !important; } }
+
+/* 진행 화면: 지금 단계 카드 바로 아래에 알림 묶음(공지·확인 요청·일정) */
+.grid2 > div > .card + .pj-top { margin: 14px 0 0; }
+.grid2 > div > .pj-top + .card { margin-top: 14px; }
+.grid2 > div > .pj-top > .pj-strip { margin-top: 14px; }

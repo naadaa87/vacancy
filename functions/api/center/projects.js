@@ -149,9 +149,10 @@ export const onRequestPost = handle(async ({ request, env }) => {
       toDate(b.start_date) || today, toDate(b.due_date), b.landlord_access === false ? 0 : 1, user.name, now, gate, clip(b.pm, 60) || user.name, PURPOSES[b.purpose] ? b.purpose : null).run();
   const id = r.meta.last_row_id;
   if (b.template !== false) {
-    const base = gateRows(gate, !!landlordId);
+    // 기본은 시작 단계의 핵심 할 일만. 유형별 세부 항목·요청 자료는 고른 경우에만 함께 넣습니다(나중에 '할 일'에서도 넣을 수 있음)
+    const base = gateRows(gate, !!landlordId, 'core');
     const seen = new Set(base.map(x => x.title));
-    await insertTasks(DB, id, [...base, ...templateRows(kinds, !!landlordId).filter(x => !seen.has(x.title))]);
+    await insertTasks(DB, id, b.template_detail ? [...base, ...templateRows(kinds, !!landlordId).filter(x => !seen.has(x.title))] : base);
   }
   await logp(DB, id, user.name, 'create', `프로젝트 생성 (${code})${kinds ? ' · ' + kinds.split(',').map(k => KINDS[k]).join(', ') : ''}`);
   if (toInt(b.inquiry_id)) { try { await addNote(env, toInt(b.inquiry_id), 'note', `임대인센터 프로젝트 ${code} 생성 — ${title}`, user.name); } catch (_) {} }

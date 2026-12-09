@@ -319,7 +319,7 @@ def build_llms():
                 "\n\n### 협업 방식\n\n" + "\n".join("- %s: %s 적합: %s." % (c["name"], c["who"], c["fit"]) for c in D.COLLAB) +
                 "\n\n### 개발모델\n\n" + "\n".join("- %s (%s): %s" % (m["name"], m["examples"], m["point"]) for m in D.MODELS) + "\n\n" + D.MODEL_NOTICE)
     full.append("## 진행 방식 — 임대인·공백·협력 파트너\n\n%s\n\n" % (DOMAIN + "/process") + "\n".join("- %s: %s 결정: %s." % (r["who"], r["lead"], ", ".join(r["decide"])) for r in CP.ROLES) +
-                "\n\n### 임대인에게 보이는 일곱 단계\n\n" + "\n".join("%d. %s — %s 임대인: %s 받는 것: %s" % (i + 1, st["label"], st["do"], st["you"], st["out"]) for i, st in enumerate(CP.STEPS)) +
+                "\n\n### 임대인·파트너·공백이 함께 보는 다섯 단계\n\n" + "\n".join("%d. %s — %s 임대인: %s 받는 것: %s" % (i + 1, st["label"], st["do"], st["you"], st["out"]) for i, st in enumerate(CP.STEPS)) +
                 "\n\n### 일하는 원칙\n\n" + "\n".join("- %s: %s" % (p["t"], p["d"]) for p in CP.PRINCIPLES) +
                 "\n\n### 후보 매칭 전 필수조건 다섯 가지\n\n" + "\n".join("- %s: %s" % c for c in CP.MATCH_CHECKS) +
                 "\n\n### 자주 묻는 질문\n\n" + "\n\n".join("**%s**\n%s" % (f["q"], f["a"]) for f in CP.FAQ))

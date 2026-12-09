@@ -14,7 +14,7 @@ import { projectCtx, projectPayload, markSeen, requireProjectAdmin, PSTAGE_IDS, 
 import { workspacePayload, emit } from '../../../lib/workspace.js';
 import { flowPayload } from '../../../lib/flow.js';
 import { GATES, GATE_IDS, gateOf, gateStage, STAGE_GATE, ROUTES, HOLD_REASONS, AXES, AXIS_GRADES, EVIDENCE, HARD_GATES, HARD_STATES, SOLUTIONS, VERDICTS,
-  PRIORITY_CRITERIA, priorityGrade, PURPOSES } from '../../../lib/process.js';
+  PRIORITY_CRITERIA, priorityGrade, PURPOSES, stepOf } from '../../../lib/process.js';
 import { gateRows, insertTasks } from '../../../lib/center.js';
 
 export const onRequestGet = handle(async ({ request, env }) => {
@@ -85,11 +85,11 @@ export const onRequestPost = handle(async ({ request, env }) => {
     await logp(DB, project.id, user.name, 'gate', `${prev.id} ${prev.name} → ${g.id} ${g.name}${note ? ' — ' + note : ''}`);
     if (prev.stage !== stage) await logp(DB, project.id, user.name, 'stage', `${pstageLabel(project.stage === 'hold' ? prev.stage : project.stage)} → ${pstageLabel(stage)}`);
     let seeded = 0;
-    if (b.seed) seeded = await seedGate(DB, project, g.id, !!ctx.landlord);
+    if (b.seed) seeded = await seedGate(DB, project, g.id, !!ctx.landlord, 'core');
     const targets = ['landlord', ...ctx.members.filter(m => m.status === 'active')];
     const custChanged = prev.stage !== stage || project.stage === 'hold';
     const mailed = (custChanged || b.notify) ? await emit({ ...ctx, project: { ...project, stage, gate: g.id } }, request, targets, { kind: 'stage', tab: 'overview',
-      text: r => r.role === 'landlord' ? `진행 상태가 '${g.cust}'(으)로 바뀌었습니다. ${g.l_todo}` : `진행 단계가 '${g.id} ${g.name}'(으)로 바뀌었습니다.`,
+      text: r => r.role === 'landlord' ? `진행 단계가 '${stepOf(g.id).label} · ${g.sub}'(으)로 바뀌었습니다. ${g.l_todo}` : `진행 단계가 '${stepOf(g.id).label} · ${g.name}'(으)로 바뀌었습니다.`,
       mail: !!b.notify, subject: '진행 단계 안내', lead: r => r.role === 'landlord' ? `${g.l_now} ${g.l_todo}` : `${g.aim}` }) : 0;
     return json({ ok: true, seeded, mailed });
   }
@@ -97,8 +97,11 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (b.action === 'seed') {
     const g = gateOf(b.gate || project.gate);
     if (!g) throw new HttpError('validation', 422);
-    const n = await seedGate(DB, project, g.id, !!ctx.landlord);
-    if (n) await logp(DB, project.id, user.name, 'task', `${g.id} ${g.name} 기본 업무 ${n}건 추가`);
+    // scope: core(핵심만) · extra(세부만) · all / titles: 세부 체크리스트에서 고른 항목만
+    const scope = ['core', 'extra', 'all'].includes(b.scope) ? b.scope : 'all';
+    const titles = Array.isArray(b.titles) ? new Set(b.titles.map(String)) : null;
+    const n = await seedGate(DB, project, g.id, !!ctx.landlord, scope, titles);
+    if (n) await logp(DB, project.id, user.name, 'task', `${g.name} ${scope === 'core' ? '핵심' : '세부'} 할 일 ${n}건 추가`);
     return json({ ok: true, added: n });
   }
 
@@ -202,10 +205,10 @@ export const onRequestPost = handle(async ({ request, env }) => {
 });
 
 // 단계 기본 업무를 추진사항에 넣습니다 (같은 단계에 같은 이름이 있으면 건너뜀)
-async function seedGate(DB, project, gate, hasLandlord) {
+async function seedGate(DB, project, gate, hasLandlord, scope = 'all', titles = null) {
   const { results: ex = [] } = await DB.prepare(`SELECT title FROM project_tasks WHERE project_id = ?1 AND gate = ?2`).bind(project.id, gate).all();
   const have = new Set(ex.map(r => r.title));
-  const rows = gateRows(gate, hasLandlord).filter(r => !have.has(r.title));
+  const rows = gateRows(gate, hasLandlord, scope).filter(r => !have.has(r.title) && (!titles || titles.has(r.title) || titles.has(r.title.replace(/ · (파트너|임대인)$/, ''))));
   const mx = await DB.prepare(`SELECT COALESCE(MAX(sort), 0) s FROM project_tasks WHERE project_id = ?1`).bind(project.id).first();
   await insertTasks(DB, project.id, rows, (mx ? mx.s : 0) + 1);
   return rows.length;

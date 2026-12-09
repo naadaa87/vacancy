@@ -1086,7 +1086,7 @@ form .cw-h:first-child { margin-top: 0; }
 
 /* 홈: 세 주체 흐름 */
 .flow-block { margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
-.flow-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.flow-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .flow-strip li { padding: 14px 12px; border-radius: var(--radius); background: var(--paper-2); display: flex; flex-direction: column; gap: 4px; }
 .flow-strip .num { font-size: var(--fs-xs); color: var(--point); font-weight: 700; }
 .flow-strip b { font-size: var(--fs-sm); }
@@ -1146,7 +1146,7 @@ form .cw-h:first-child { margin-top: 0; }
 
 @media (max-width: 960px) {
   .purpose, .pp-roles, .flow-points { grid-template-columns: 1fr; }
-  .flow-strip { grid-template-columns: repeat(4, 1fr); }
+  .flow-strip { grid-template-columns: repeat(3, 1fr); }
   .pp-steps > li { grid-template-columns: 1fr; gap: 12px; }
   .pp-principles { grid-template-columns: 1fr 1fr; }
   .pp-docs { grid-template-columns: 1fr 1fr; }

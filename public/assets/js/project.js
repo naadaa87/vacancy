@@ -6,8 +6,14 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------- 기준 값 (서버 lib/center.js 와 같음) ---------- */
-  var PSTAGES = [['intake', '접수', '문의 접수'], ['diagnosis', '의뢰 확인·진단', '자료 확인 중'], ['proposal', '전략·제안', '검토 방향 제안'], ['contract', '후보·계약', '협의·실행 준비'], ['execution', '인도·오픈', '실행 진행'],
-    ['closing', '운영·정산', '운영·정산'], ['done', '종료', '종료'], ['hold', '보류', '잠시 멈춤'], ['dropped', '중단', '종료']];
+  // [값, 관리자용 세부 이름, 모두가 같이 보는 다섯 단계 이름]
+  var PSTAGES = [['intake', '접수', '접수'], ['diagnosis', '의뢰 확인·진단', '진단'], ['proposal', '전략·제안', '제안'], ['contract', '후보·계약', '실행'], ['execution', '인도·오픈', '실행'],
+    ['closing', '운영·정산', '운영·마무리'], ['done', '종료', '종료'], ['hold', '보류', '잠시 멈춤'], ['dropped', '중단', '종료']];
+  var STEP5 = [['접수', ['G0']], ['진단', ['G1', 'G2']], ['제안', ['G3']], ['실행', ['G4', 'G5', 'G6']], ['운영·마무리', ['G7', 'G8']]];
+  function stepName(g) { for (var i = 0; i < STEP5.length; i++) if (STEP5[i][1].indexOf(g) > -1) return STEP5[i][0]; return ''; }
+  // 세부·심화 메뉴 설명
+  var TAB_NOTE = { building: '건물 정보와 층별 임대 현황', schedule: '미팅·현장 방문·계약 일정', approvals: '임대인·파트너에게 보낸 확인 요청', money: '수수료·비용 정산', terms: '내 정산 조건과 지급 요청', history: '단계·결정·활동 기록',
+    bills: '청구·납부 내역', flow: '세부 단계 9개의 기준과 체크리스트, 담당·경로', docs: '공개 범위서·조건 정리표 등 양식 8종', diag: '8축 원인 진단, 필수 확인 10가지, 판정', match: '파트너 수요와 필수조건 5가지 비교' };
   var GATE_NAMES = { G0: '접수·배정', G1: '의뢰 확인', G2: '서류·현장 진단', G3: '전략·방향 결정', G4: '시장 준비·후보 비교', G5: '계약·착수', G6: '인도·오픈', G7: '운영 안정화·정산', G8: '종료·사후관리' };
   var STAGE = {}, STAGE_EXT = {}; PSTAGES.forEach(function (s) { STAGE[s[0]] = s[1]; STAGE_EXT[s[0]] = s[2]; });
   var STAGE_NOTE = { intake: '보내주신 내용을 확인하고 담당자를 정합니다.', diagnosis: '기본 자료와 권한을 확인하고, 서류와 현장을 맞춰 봅니다.', proposal: '갈 수 있는 길을 비교해 제안드리고, 방향을 결정합니다.',
@@ -16,7 +22,7 @@
   var KINDS = { vacancy: '공실해결', leasing: '임차유치', md: '상가MD', buy: '건물매입', sell: '건물매각', evict: '명도전략', exit: '매각전략', invest: '투자전략', valueup: '밸류업·리모델링', develop: '공간개발·운영', etc: '기타' };
   var ROLES = { broker: '중개', leasing: '임차유치', retail: '리테일·MD', asset: '자산운용', evict: '명도', invest: '투자유치·금융', legal: '법무·세무', design: '설계·시공', appraisal: '감정평가', operator: '운영', etc: '협력' };
   var PERMS = [['owner', '임대인 정보', '임대인 이름·연락처'], ['leases', '임대 현황', '층별 임차·보증금·임대료'], ['finance', '가격·재무', '매각 희망가·대출 등'], ['files', '자료실', '공유 자료 열람'],
-    ['upload', '자료 올리기', '자료실에 파일 올리기'], ['tasks', '추진사항 관리', '추진사항 등록·수정'], ['team', '참여자 공개', '다른 파트너 실명·소속'], ['publish', '임대인 직접 공유', '승인 없이 임대인에게 공유']];
+    ['upload', '자료 올리기', '자료실에 파일 올리기'], ['tasks', '할 일 관리', '할 일 등록·수정'], ['team', '참여자 공개', '다른 파트너 실명·소속'], ['publish', '임대인 직접 공유', '승인 없이 임대인에게 공유']];
   var PERM_LABEL = {}; PERMS.forEach(function (p) { PERM_LABEL[p[0]] = p[1]; });
   var PRESETS = [['view', '열람 위주', ['files']], ['work', '실무 담당', ['leases', 'files', 'upload']], ['core', '핵심 파트너', ['owner', 'leases', 'finance', 'files', 'upload', 'tasks', 'team']]];
   var TASK_ST = { todo: '예정', doing: '진행 중', done: '완료', blocked: '이슈' };
@@ -86,31 +92,34 @@
     var docCount = function () { var f = (D.flow || {}).forms || [], g = {}; f.forEach(function (x) { g[x.group_id] = 1; }); return Object.keys(g).length; };
     var docWait = function () { return ((D.flow || {}).forms || []).filter(function (x) { return (isLandlord() && x.assignee === 'l' && x.status === 'shared') || (isPartner() && x.edit === 'x' && x.status === 'shared'); }).length; };
 
+    // [id, 이름, 숫자, 강조, 묶음] — 묶음이 없으면 기본 탭, more=세부(필요할 때 여는 기록), adv=심화 도구(관리자), hide=탭 없이 화면만
     function tabs() {
       var t = D.tasks.filter(function (x) { return x.status !== 'done'; }).length;
       var pend = isAdmin() ? (D.stats.pending_posts || 0) : 0, pendF = isAdmin() ? (D.stats.pending_files || 0) : 0;
-      var td = today();
+      var td = today(), P = D.project;
       var ev = (D.events || []).filter(function (e) { return e.status === 'plan' && (e.end_date || e.date) >= td; }).length;
       var myAp = isAdmin() ? 0 : (D.approvals || []).filter(function (a) { return a.mine && a.status === 'pending'; }).length;
       if (isLandlord()) {
         var due = (D.bills || []).filter(function (b) { return b.status === 'due'; }).length;
-        var ll = [['overview', '진행 현황', myAp, myAp ? 'hot' : ''], ['feed', '소통'], ['schedule', '일정', ev], ['files', '자료']];
-        if (FL && docCount()) ll.push(['docs', '문서', docWait() || docCount(), docWait() ? 'hot' : '']);
-        if ((D.bills || []).length) ll.push(['bills', '비용·정산', due, due ? 'hot' : '']);
-        ll.push(['building', '건물 현황'], ['history', '기록']);
+        var ll = [['overview', '진행 현황', myAp, myAp ? 'hot' : ''], ['feed', '소통'], ['files', '자료', docWait(), docWait() ? 'hot' : '']];
+        if ((D.events || []).length) ll.push(['schedule', '일정', ev, '', 'more']);
+        ll.push(['building', '건물 현황', 0, '', 'more']);
+        if ((D.bills || []).length) ll.push(['bills', '비용·정산', due, due ? 'hot' : '', 'more']);
+        ll.push(['history', '기록', 0, '', 'more']);
+        if (FL && docCount()) ll.push(['docs', '문서', 0, '', 'hide']);
         return ll;
       }
       var wait = isAdmin() ? (D.stats.waiting || 0) : 0, apw = isAdmin() ? (D.stats.approvals_wait || 0) : 0, claims = isAdmin() ? (D.stats.claims || 0) : 0;
-      var list = [['overview', '개요', myAp, myAp ? 'hot' : '']];
-      if (FL) list.push(['flow', '진행 관리']);
-      list.push(['building', '건물·임대'], ['tasks', '추진사항', t], ['feed', '소통', pend + wait, pend + wait ? 'hot' : ''], ['schedule', '일정', ev]);
-      if (FL && (isAdmin() || docCount())) list.push(['docs', '문서', docWait() || docCount(), docWait() ? 'hot' : '']);
-      if (FL && isAdmin()) list.push(['match', '후보 매칭', ((D.flow || {}).matches || []).filter(function (m) { return m.status === 'hold'; }).length]);
-      if (isAdmin()) list.push(['approvals', '확인 요청', apw]);
-      list.push(['files', '자료실', pendF, pendF ? 'hot' : '']);
-      if (isAdmin()) list.push(['people', '참여자·권한'], ['money', '정산', claims, claims ? 'hot' : '']);
-      if (isPartner()) list.push(['terms', '정산·조건']);
-      list.push(['history', '기록']);
+      var list = [['overview', '진행', myAp, myAp ? 'hot' : ''], ['tasks', '할 일', t], ['feed', '소통', pend + wait, pend + wait ? 'hot' : ''], ['files', '자료', pendF + (isAdmin() ? 0 : docWait()), pendF || (!isAdmin() && docWait()) ? 'hot' : '']];
+      if (isAdmin()) list.push(['people', '참여자']);
+      list.push(['building', '건물·임대', 0, '', 'more'], ['schedule', '일정', ev, '', 'more']);
+      if (isAdmin()) list.push(['approvals', '확인 요청', apw, '', 'more'], ['money', '정산', claims, claims ? 'hot' : '', 'more']);
+      if (isPartner()) list.push(['terms', '정산·조건', 0, '', 'more']);
+      list.push(['history', '기록', 0, '', 'more']);
+      if (FL && isAdmin()) {
+        list.push(['flow', '단계 세부 관리', 0, '', 'adv'], ['docs', '문서 양식', docCount(), '', 'adv'], ['diag', '진단 기록', P.diagnosis ? 1 : 0, '', 'adv'],
+          ['match', '후보 매칭', ((D.flow || {}).matches || []).length, '', 'adv']);
+      } else if (FL && docCount()) list.push(['docs', '문서', 0, '', 'hide']);
       return list;
     }
 
@@ -142,10 +151,21 @@
         if (isAdmin() && !ro()) html += '<div class="pj-stage-side"><button type="button" class="pj-link" data-stage="hold">보류</button><button type="button" class="pj-link" data-stage="dropped">중단</button><label class="pj-mini"><input type="checkbox" id="pj-stage-mail"> 단계 바꿀 때 임대인·참여자에게 메일</label></div>';
         html += '</div>';
       }
-      html += '<nav class="pj-tabs" role="tablist">' + tabs().map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + esc(t[1]) + (t[2] ? '<span class="n' + (t[3] ? ' ' + t[3] : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</nav>';
+      // 기본 탭 몇 개만 늘 보이고, 나머지는 '세부'에 모읍니다
+      var T = tabs(), curT = T.filter(function (t) { return t[0] === tab; })[0] || T[0];
+      var core = T.filter(function (t) { return !t[4]; }), more = T.filter(function (t) { return t[4] === 'more'; }), adv = T.filter(function (t) { return t[4] === 'adv'; });
+      var inMore = curT[4] === 'more' || curT[4] === 'adv', selTab = curT[4] === 'hide' ? 'files' : tab;
+      var moreHot = more.concat(adv).filter(function (t) { return t[2] && t[3]; }).length;
+      var menuItem = function (t) { return '<button type="button" data-tab="' + t[0] + '" aria-current="' + (t[0] === tab) + '"><b>' + esc(t[1]) + (t[2] ? '<span class="n' + (t[3] ? ' ' + t[3] : '') + '">' + t[2] + '</span>' : '') + '</b><span>' + esc(TAB_NOTE[t[0]] || '') + '</span></button>'; };
+      html += '<nav class="pj-tabs" role="tablist">' + core.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === selTab) + '">' + esc(t[1]) + (t[2] ? '<span class="n' + (t[3] ? ' ' + t[3] : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('') +
+        (more.length || adv.length ? '<button type="button" class="pj-more-btn" id="pj-more-btn" aria-expanded="false" aria-controls="pj-more" aria-selected="' + inMore + '">' + (inMore ? esc(curT[1]) : (isAdmin() ? '세부·심화' : '더 보기')) + (moreHot ? '<span class="n hot">' + moreHot + '</span>' : '') + '<i aria-hidden="true">▾</i></button>' : '') + '</nav>';
+      if (more.length || adv.length) html += '<div class="pj-moremenu" id="pj-more" hidden>' +
+        '<div class="pm-group">' + (adv.length ? '<h3>세부 기록 <span>필요할 때 열어 봅니다</span></h3>' : '') + '<div class="pm-items">' + more.map(menuItem).join('') + '</div></div>' +
+        (adv.length ? '<div class="pm-group"><h3>심화 도구 <span>필요한 프로젝트에서만 씁니다 · 임대인과 파트너에게는 공유한 것만 보입니다</span></h3><div class="pm-items">' + adv.map(menuItem).join('') + '</div></div>' : '') + '</div>';
       html += '<div class="pj-body" id="pj-body"></div>';
       root.innerHTML = html;
-      $$('.pj-tabs button', root).forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; setHash(); render(); }; });
+      $$('.pj-tabs button[data-tab], .pj-moremenu button[data-tab]', root).forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; setHash(); render(); }; });
+      var mb = $('#pj-more-btn', root); if (mb) mb.onclick = function () { var m = $('#pj-more', root); m.hidden = !m.hidden; mb.setAttribute('aria-expanded', String(!m.hidden)); };
       $$('[data-stage]', root).forEach(function (b) {
         b.onclick = function () {
           var s = b.dataset.stage; if (s === P.stage) return;
@@ -186,8 +206,9 @@
         var later = gated ? D.tasks.filter(function (t) { return t.owner !== 'l' && t.gate && t.gate !== curG; }) : [];
         var shownForms = (D.flow || {}).forms || [];
         var GS = window.GB_SITE || {};
-        el.innerHTML = top + '<div class="grid2"><div>' +
-          (FL && D.flow ? FL.landlordStatus(X) : '<div class="card pj-stage-card"><h2>지금 단계 <small>' + esc(STAGE_EXT[P.stage]) + '</small></h2><p>' + esc(STAGE_NOTE[P.stage] || '') + '</p>' +
+        // 맨 위에는 지금 단계와 누구 차례인지, 그 아래에 확인 요청·일정 같은 알림
+        el.innerHTML = '<div class="grid2"><div>' +
+          (FL && D.flow ? FL.landlordStatus(X) + top : top + '<div class="card pj-stage-card"><h2>지금 단계 <small>' + esc(STAGE_EXT[P.stage]) + '</small></h2><p>' + esc(STAGE_NOTE[P.stage] || '') + '</p>' +
             '<div class="pj-progress"><i style="width:' + pct + '%"></i></div><p class="muted-s">진행 항목 ' + S.tasks_done + ' / ' + S.tasks_total + ' 완료</p>' +
             '<details class="pj-stage-guide"><summary>전체 진행 순서 보기</summary><ol>' + PSTAGES.slice(0, 7).map(function (s) { return '<li class="' + (s[0] === P.stage ? 'on' : '') + '"><b>' + esc(s[2]) + '</b><span>' + esc(STAGE_NOTE[s[0]]) + '</span></li>'; }).join('') + '</ol></details></div>') +
           (mine.length ? '<div class="card pj-ask" id="pj-ask"><h2>요청드린 자료 <small>' + mine.length + '건</small></h2><ul class="pj-asklist">' + mine.map(function (t) {
@@ -209,13 +230,13 @@
             (GS.phone || GS.email ? '<p class="pj-contact">급한 일은 공백으로 바로 연락 주세요. ' + (GS.phone ? '<a href="tel:' + esc(String(GS.phone).replace(/[^0-9+]/g, '')) + '">' + esc(GS.phone) + '</a>' : '') + (GS.phone && GS.email ? ' · ' : '') + (GS.email ? '<a href="mailto:' + esc(GS.email) + '">' + esc(GS.email) + '</a>' : '') + '</p>' : '') + '</div>' +
         '</div></div>';
       } else {
-        el.innerHTML = top + '<div class="grid2"><div>' + (FL && D.flow ? FL.teamStatus(X) : '') +
+        el.innerHTML = '<div class="grid2"><div>' + (FL && D.flow ? FL.nowCard(X) + FL.stepTasks(X) : '') + top +
           (isAdmin() && (S.pending_posts || S.pending_files || S.overdue) ? '<div class="card pj-alert"><h2>확인할 일</h2><ul class="todo">' +
             (S.pending_posts ? '<li><span class="dot red"></span><div><a href="#" data-go="feed" data-filter="pending">임대인 공개 승인 대기 글 ' + S.pending_posts + '건</a><p>파트너가 임대인에게 공유를 요청한 글입니다. 회사명·연락처가 들어 있지 않은지 확인하고 승인해 주세요.</p></div></li>' : '') +
             (S.pending_files ? '<li><span class="dot red"></span><div><a href="#" data-go="files">확인이 필요한 자료 ' + S.pending_files + '건</a><p>임대인이 올린 자료이거나 임대인 공개를 요청한 자료입니다. 공유 범위를 정해 주세요.</p></div></li>' : '') +
-            (S.overdue ? '<li><span class="dot amber"></span><div><a href="#" data-go="tasks" data-tfilter="late">기한이 지난 추진사항 ' + S.overdue + '건</a><p>담당자에게 확인하거나 기한을 조정해 주세요.</p></div></li>' : '') + '</ul></div>' : '') +
-          '<div class="card"><h2>진행률 <small>' + S.tasks_done + ' / ' + S.tasks_total + ' 완료' + (S.overdue ? ' · 지연 ' + S.overdue : '') + '</small></h2><div class="pj-progress"><i style="width:' + pct + '%"></i></div>' +
-            '<h3 class="pj-h3">다음 할 일</h3>' + (open.length ? '<ul class="pj-tasklist">' + open.slice(0, 6).map(taskLine).join('') + '</ul>' : '<p class="muted-s">남은 추진사항이 없습니다.</p>') + '<p style="margin-top:10px"><a class="pj-more" href="#" data-go="tasks">추진사항 전체 보기</a></p></div>' +
+            (S.overdue ? '<li><span class="dot amber"></span><div><a href="#" data-go="tasks" data-tfilter="late">기한이 지난 할 일 ' + S.overdue + '건</a><p>담당자에게 확인하거나 기한을 조정해 주세요.</p></div></li>' : '') + '</ul></div>' : '') +
+          (FL && D.flow ? '' : '<div class="card"><h2>진행률 <small>' + S.tasks_done + ' / ' + S.tasks_total + ' 완료' + (S.overdue ? ' · 지연 ' + S.overdue : '') + '</small></h2><div class="pj-progress"><i style="width:' + pct + '%"></i></div>' +
+            '<h3 class="pj-h3">다음 할 일</h3>' + (open.length ? '<ul class="pj-tasklist">' + open.slice(0, 6).map(taskLine).join('') + '</ul>' : '<p class="muted-s">남은 할 일이 없습니다.</p>') + '<p style="margin-top:10px"><a class="pj-more" href="#" data-go="tasks">할 일 전체 보기</a></p></div>') +
           '<div class="card"><h2>최근 소통 <small><a href="#" data-go="feed">전체 보기</a></small></h2>' + (tops.length ? '<ul class="pj-postlist">' + tops.map(postLine).join('') + '</ul>' : '<p class="muted-s">아직 글이 없습니다.</p>') + '</div>' +
         '</div><div>' +
           '<div class="card"><h2>의뢰 요약</h2><dl class="dl"><dt>요청 사항</dt><dd>' + (P.request ? nl(P.request) : '-') + '</dd><dt>목표</dt><dd>' + (P.goal ? nl(P.goal) : '-') + '</dd><dt>시작·목표일</dt><dd>' + esc(P.start_date || '-') + ' ~ ' + esc(P.due_date || '-') + '</dd></dl>' +
@@ -228,6 +249,7 @@
               (isAdmin() ? '<em>' + (m.perms.length ? m.perms.map(function (p) { return PERM_LABEL[p]; }).join(' · ') : '기본 정보만') + '</em>' : '') + '</li>';
           }).join('') + '</ul>' + (isAdmin() && !ro() ? '<p style="margin-top:10px"><a class="pj-more" href="#" data-go="people">참여자·권한 관리</a></p>' : '') + '</div>' +
         '</div></div>';
+        if (FL && D.flow) { FL.wireNow(el, X); FL.wireStepTasks(el, X); }
         var nx = $('#pj-next', el); if (nx) nx.onsubmit = function (e) { e.preventDefault(); api('/api/center/project', { id: P.id, action: 'update', next_action: nx.v.value }).then(function (j) { if (j.ok) toast('저장했습니다.'); }); };
       }
       $$('[data-go]', el).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); if (a.dataset.filter) feedFilter = a.dataset.filter; if (a.dataset.tfilter) taskFilter = a.dataset.tfilter; go(a.dataset.go); }; });
@@ -304,7 +326,7 @@
       }
     }
 
-    /* ---------- 추진사항 ---------- */
+    /* ---------- 할 일 ---------- */
     function ownerOptions(cur) {
       var o = [['gb', '공백']];
       D.members.filter(function (m) { return m.status === undefined || m.status === 'active'; }).forEach(function (m) { o.push(['m:' + m.id, isAdmin() ? m.alias + ' · ' + m.name : m.label]); });
@@ -323,24 +345,27 @@
       var list = T.filter(function (t) { return taskFilter === 'all' ? true : taskFilter === 'open' ? t.status !== 'done' : taskFilter === 'mine' ? t.mine : taskFilter === 'late' ? (t.status !== 'done' && t.due_date && t.due_date < td) : t.status === 'done'; });
       var html = '';
       if (canTasks()) {
-        html += '<form class="card pj-task-form" id="t-form"><h2>추진사항 추가' + (isAdmin() ? ' <small><button type="button" class="pj-link" id="t-tpl">유형별 기본 항목 넣기</button></small>' : '') + '</h2><div class="pj-tgrid">' +
+        html += '<form class="card pj-task-form" id="t-form"><h2>할 일 추가</h2><div class="pj-tgrid">' +
           '<input name="title" placeholder="할 일 (예: 매수 후보 3곳 투어)" required maxlength="200" class="wide">' +
-          '<select name="gate" title="진행 단계"><option value="">단계</option>' + Object.keys(GATE_NAMES).map(function (g) { return '<option value="' + g + '"' + (g === D.project.gate ? ' selected' : '') + '>' + g + ' ' + GATE_NAMES[g] + '</option>'; }).join('') + '</select>' +
+          '<select name="gate" title="진행 단계"><option value="">단계</option>' + Object.keys(GATE_NAMES).map(function (g) { return '<option value="' + g + '"' + (g === D.project.gate ? ' selected' : '') + '>' + stepName(g) + ' · ' + GATE_NAMES[g] + '</option>'; }).join('') + '</select>' +
           '<select name="owner" title="담당">' + ownerOptions('gb') + '</select><input type="date" name="due_date" title="기한">' +
           '<select name="kind"><option value="task">일반</option><option value="doc">자료 요청</option></select><select name="visibility">' + visOptions('team') + '</select>' +
           '<input name="detail" placeholder="설명 (선택)" class="wide"></div>' +
           '<div class="pj-form-foot"><label class="pj-mini"><input type="checkbox" name="notify" checked> 담당자(파트너·임대인)에게 메일로 알리기</label><button class="btn btn-ink btn-sm">추가</button></div>' +
-          '<p class="muted-s">담당을 임대인으로 정하면 임대인 화면에 “요청드린 자료”로 보이고, 임대인이 파일을 올리면 자동으로 완료됩니다.</p></form>';
+          '<p class="muted-s">담당을 임대인으로 정하면 임대인 화면에 “요청드린 자료”로 보이고, 임대인이 파일을 올리면 자동으로 완료됩니다.</p>' +
+          (isAdmin() ? '<p class="pj-detail-line">단계마다 핵심 할 일만 기본으로 들어갑니다. 더 필요하면 <a href="#" data-go="flow">단계 세부 관리</a>에서 세부 체크리스트를 골라 넣거나, <button type="button" class="pj-link" id="t-tpl">의뢰 유형별 세부 항목</button>을 한 번에 넣을 수 있습니다.</p>' : '') + '</form>';
       }
       html += '<div class="pills" id="t-pills">' + Object.keys(F).map(function (k) { return '<button type="button" data-f="' + k + '" aria-pressed="' + (k === taskFilter) + '">' + F[k] + '<span class="c">' + counts[k] + '</span></button>'; }).join('') + '</div>';
-      // 진행 단계(G)별로 묶고, 예전 항목(단계 없이 phase 만 있는 것)은 뒤에 둡니다
-      var groups = Object.keys(GATE_NAMES).map(function (g) { return { k: g, label: g + ' ' + GATE_NAMES[g], f: function (t) { return t.gate === g; } }; })
-        .concat(PHASES.map(function (p) { return { k: p, label: p, f: function (t) { return !t.gate && t.phase === p; } }; }))
+      // 다섯 단계로 묶고(지금 단계만 펼침), 예전 항목(단계 없이 phase 만 있는 것)은 뒤에 둡니다
+      var curStep = stepName(D.project.gate), fold = taskFilter === 'open' || taskFilter === 'all';
+      var groups = STEP5.map(function (x) { return { k: x[0], label: x[0], step: 1, f: function (t) { return !!t.gate && x[1].indexOf(t.gate) > -1; } }; })
+        .concat(PHASES.map(function (p) { return { k: 'p' + p, label: p + ' (이전 분류)', f: function (t) { return !t.gate && t.phase === p; } }; }))
         .concat([{ k: '', label: '기타', f: function (t) { return !t.gate && !t.phase; } }]);
       html += groups.map(function (gr) {
         var g = gr.label;
         var rows = list.filter(gr.f); if (!rows.length) return '';
-        return '<div class="pj-phase' + (gr.k === D.project.gate ? ' cur' : '') + '"><h3>' + esc(g) + '<span>' + rows.filter(function (t) { return t.status === 'done'; }).length + '/' + rows.length + '</span></h3><ul class="pj-tasks">' + rows.map(function (t) {
+        var isCur = !!gr.step && gr.k === curStep, openIt = !fold || !gr.step || isCur || !curStep;
+        return '<details class="pj-phase' + (isCur ? ' cur' : '') + '"' + (openIt ? ' open' : '') + '><summary><h3>' + esc(g) + (isCur ? '<em>지금 단계</em>' : '') + '<span>' + rows.filter(function (t) { return t.status === 'done'; }).length + '/' + rows.length + '</span></h3></summary><ul class="pj-tasks">' + rows.map(function (t) {
           var late = t.status !== 'done' && t.due_date && t.due_date < td;
           var editable = !ro() && (canTasks() || t.mine);
           var att = D.files.filter(function (f) { return f.task_id === t.id; });
@@ -348,21 +373,22 @@
             '<div class="tk-main">' + (editable ? '<select class="tk-sel st-' + t.status + '" data-tst="' + t.id + '">' + opts(TASK_ST, t.status) + '</select>' : '<span class="tk-st st-' + t.status + '">' + TASK_ST[t.status] + '</span>') +
             '<div class="tk-body"><b>' + (t.kind === 'doc' ? chip('자료 요청', 'doc') : '') + esc(t.title) + '</b>' + (t.detail ? '<p>' + esc(t.detail) + '</p>' : '') + (t.note ? '<p class="tk-note"><span>메모</span> ' + nl(t.note) + '</p>' : '') +
             (att.length ? '<p class="tk-files">' + att.map(function (f) { return '<a href="/api/center/files?id=' + f.id + '">' + esc(f.name) + '</a>'; }).join(' · ') + '</p>' : '') + '</div>' +
-            '<div class="tk-side"><span class="tk-o">' + esc(t.owner_label) + '</span><span class="tk-d' + (late ? ' late' : '') + '">' + esc(t.due_date || '기한 없음') + '</span>' +
+            '<div class="tk-side">' + (!isLandlord() && t.gate && GATE_NAMES[t.gate] ? '<span class="tk-g">' + esc(GATE_NAMES[t.gate]) + '</span>' : '') + '<span class="tk-o">' + esc(t.owner_label) + '</span><span class="tk-d' + (late ? ' late' : '') + '">' + esc(t.due_date || '기한 없음') + '</span>' +
             (!isLandlord() && t.visibility ? chip({ internal: '공백 내부', team: '참여자', all: '임대인 공개' }[t.visibility], 'aud-' + t.visibility) : '') + '</div></div>' +
             (editable ? '<div class="tk-acts">' + (t.mine && t.kind === 'doc' && t.status !== 'done' ? '<label class="pj-link">파일 올리기<input type="file" data-task="' + t.id + '" hidden></label>' : '') +
               '<button type="button" class="pj-link" data-tnote="' + t.id + '">' + (t.note ? '메모 고치기' : '진행 메모') + '</button>' +
               (isAdmin() && t.owner !== 'gb' && t.status !== 'done' ? '<button type="button" class="pj-link" data-tnudge="' + t.id + '">확인 부탁 알림</button>' : '') +
               (canTasks() ? '<button type="button" class="pj-link" data-tedit="' + t.id + '">수정</button><button type="button" class="pj-link danger" data-tdel="' + t.id + '">삭제</button>' : '') + '</div>' : '') +
             '</li>';
-        }).join('') + '</ul></div>';
-      }).join('') || '<div class="pj-empty">해당하는 추진사항이 없습니다.</div>';
+        }).join('') + '</ul></details>';
+      }).join('') || '<div class="pj-empty">해당하는 할 일이 없습니다.</div>';
       el.innerHTML = html;
 
       $$('#t-pills button', el).forEach(function (b) { b.onclick = function () { taskFilter = b.dataset.f; tasksTab(el); }; });
+      $$('[data-go]', el).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); go(a.dataset.go); }; });
       $$('[data-tst]', el).forEach(function (s) { s.onchange = function () { api('/api/center/tasks', { project_id: id, action: 'update', id: +s.dataset.tst, status: s.value }).then(function (j) { if (j.ok) load(true); }); }; });
       $$('input[type=file][data-task]', el).forEach(function (inp) { inp.onchange = function () { if (inp.files[0]) uploadFile(inp.files[0], { task_id: inp.dataset.task }); }; });
-      $$('[data-tdel]', el).forEach(function (b) { b.onclick = function () { if (confirm('이 추진사항을 삭제할까요?')) api('/api/center/tasks', { project_id: id, action: 'delete', id: +b.dataset.tdel }).then(function (j) { if (j.ok) load(true); }); }; });
+      $$('[data-tdel]', el).forEach(function (b) { b.onclick = function () { if (confirm('이 할 일을 삭제할까요?')) api('/api/center/tasks', { project_id: id, action: 'delete', id: +b.dataset.tdel }).then(function (j) { if (j.ok) load(true); }); }; });
       $$('[data-tnudge]', el).forEach(function (b) { b.onclick = function () { if (confirm('담당자에게 확인을 부탁하는 알림(메일 포함)을 보낼까요?')) api('/api/center/tasks', { project_id: id, action: 'nudge', id: +b.dataset.tnudge }).then(function (j) { if (j.ok) toast('담당자에게 알렸습니다.'); }); }; });
       $$('[data-tnote]', el).forEach(function (b) { b.onclick = function () {
         var t = D.tasks.filter(function (x) { return x.id === +b.dataset.tnote; })[0], li = b.closest('li');
@@ -377,7 +403,7 @@
         var t = D.tasks.filter(function (x) { return x.id === +b.dataset.tedit; })[0], li = b.closest('li');
         if ($('.tk-edit', li)) return;
         var f = document.createElement('form'); f.className = 'tk-edit pj-tgrid';
-        f.innerHTML = '<input name="title" value="' + esc(t.title) + '" class="wide" required><select name="gate"><option value="">단계</option>' + Object.keys(GATE_NAMES).map(function (g) { return '<option value="' + g + '"' + (g === t.gate ? ' selected' : '') + '>' + g + ' ' + GATE_NAMES[g] + '</option>'; }).join('') + '</select>' +
+        f.innerHTML = '<input name="title" value="' + esc(t.title) + '" class="wide" required><select name="gate"><option value="">단계</option>' + Object.keys(GATE_NAMES).map(function (g) { return '<option value="' + g + '"' + (g === t.gate ? ' selected' : '') + '>' + stepName(g) + ' · ' + GATE_NAMES[g] + '</option>'; }).join('') + '</select>' +
           '<select name="owner">' + ownerOptions(t.owner) + '</select><input type="date" name="due_date" value="' + esc(t.due_date || '') + '"><select name="kind"><option value="task">일반</option><option value="doc"' + (t.kind === 'doc' ? ' selected' : '') + '>자료 요청</option></select>' +
           '<select name="visibility">' + visOptions(t.visibility || 'team') + '</select><input name="detail" value="' + esc(t.detail || '') + '" placeholder="설명" class="wide"><div class="wide"><button class="btn btn-ink btn-sm">저장</button> <button type="button" class="btn btn-outline btn-sm" data-x>취소</button></div>';
         li.appendChild(f);
@@ -395,7 +421,7 @@
         var tpl = $('#t-tpl', el); if (tpl) tpl.onclick = function () {
           var ks = String(D.project.kinds || '').split(',').filter(Boolean);
           if (!ks.length) { toast('건물·임대 탭에서 의뢰 유형을 먼저 정해 주세요.', true); return; }
-          api('/api/center/tasks', { project_id: id, action: 'template', kinds: ks }).then(function (j) { if (j.ok) { toast(j.added ? '기본 항목 ' + j.added + '건을 넣었습니다.' : '더 넣을 기본 항목이 없습니다.'); load(true); } });
+          api('/api/center/tasks', { project_id: id, action: 'template', kinds: ks }).then(function (j) { if (j.ok) { toast(j.added ? '세부 항목 ' + j.added + '건을 넣었습니다.' : '더 넣을 항목이 없습니다.'); load(true); } });
         };
       }
     }
@@ -551,7 +577,7 @@
     }
     function files(el) {
       var FL = D.files, canUp = !ro() && (isAdmin() || isLandlord() || (isPartner() && has('upload')));
-      var html = '';
+      var GF = window.GBFlow, html = GF && D.flow ? GF.docsBrief(X) : '';
       if (canUp) {
         html += '<form class="card pj-up" id="f-form"><h2>' + (isLandlord() ? '자료 보내기' : '자료 올리기') + '</h2><div class="pj-tgrid"><input type="file" name="file" required class="wide"><select name="category">' + opts(FILE_CAT, 'etc') + '</select>' +
           (!isLandlord() ? '<select name="audience">' + (isAdmin() ? opts({ team: '참여자 공유', all: '임대인까지 공유', internal: '공백 내부' }, 'team') : opts({ team: '참여자 공유', all: has('publish') ? '임대인까지 공유' : '임대인 공유 요청', internal: '공백에게만' }, 'team')) + '</select>' : '') +
@@ -581,6 +607,7 @@
             '<td class="nw">' + esc(f.by) + '</td><td class="num">' + size(f.size) + '</td><td class="nw">' + day(f.created_at) + '</td><td class="nw">' + (!ro() && (isAdmin() || f.own) ? '<button type="button" class="pj-link danger" data-fdel="' + f.id + '">삭제</button>' : '') + '</td></tr>';
         }).join('') : '<tr class="empty-row"><td colspan="7">' + (isLandlord() ? '공유된 자료가 없습니다.' : '아직 자료가 없습니다.') + '</td></tr>') + '</tbody></table></div>';
       el.innerHTML = html;
+      if (GF && D.flow) GF.wireDocsBrief(el, X);
       var ff = $('#f-form', el);
       if (ff) ff.onsubmit = function (e) { e.preventDefault(); var x = { category: ff.category.value, note: ff.note.value }; if (ff.audience) x.audience = ff.audience.value; uploadFile(ff.file.files[0], x); };
       $$('[data-fset]', el).forEach(function (b) { b.onclick = function () { var s = $('[data-faud="' + b.dataset.fset + '"]', el); api('/api/center/files', { project_id: id, action: 'update', id: +b.dataset.fset, audience: s.value }).then(function (j) { if (j.ok) { toast('공유 범위를 정했습니다.'); load(true); } }); }; });

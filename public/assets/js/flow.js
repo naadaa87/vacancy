@@ -1,4 +1,4 @@
-/* 프로젝트 진행 관리 — 진행 단계(G0~G8)·문서(양식 8종)·후보 매칭 (관리자·파트너·임대인 공용)
+/* 프로젝트 진행 — 다섯 단계와 지금 단계 카드·핵심 할 일(기본 화면), 단계 세부 관리·문서 양식·진단 기록·후보 매칭(세부·심화)
  * project.js 가 화면 문맥(X)을 넘겨주고, 서버는 보는 사람 권한에 맞춰 거른 데이터(D.flow)를 내려줍니다. */
 (function () {
   'use strict';
@@ -25,30 +25,36 @@
   var X_esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ======================================================================
-     머리의 단계 띠
+     다섯 단계 — 임대인·파트너·관리자가 같이 보는 기본 표시
+     (G0~G8은 이 아래의 세부 단계. 관리자 '단계 세부 관리'에서만 다룹니다)
      ====================================================================== */
+  function steps(X) { return F(X).defs.steps || []; }
+  function stepIdx(X, g) { var i = -1; steps(X).forEach(function (s, k) { if (s.gates.indexOf(g.id) > -1) i = k; }); return i; }
+  function stepLabel(X, g) { var s = steps(X)[stepIdx(X, g)]; return s ? s.label : (g.cust || ''); }
+  function subPos(X, g) { var s = steps(X)[stepIdx(X, g)]; return s && s.gates.length > 1 ? (s.gates.indexOf(g.id) + 1) + '/' + s.gates.length : ''; }
+  function gn(X, id) { var g = gateById(X, id); return g ? stepLabel(X, g) : ''; }
+  function gateLabel(X, g) { return stepLabel(X, g) + ' · ' + g.name; }
+
   function rail(X) {
-    var D = X.D(), P = D.project, f = F(X), esc = X.esc, o = off(P);
-    if (X.isLandlord()) {
-      var g = curGate(X), stage = o ? g.stage : P.stage;
-      var cust = f.defs.cust || [], idx = -1;
-      cust.forEach(function (c, i) { if (c.stage === stage) idx = i; });
-      return '<div class="pj-steps-wrap"><ol class="pj-steps' + (o ? ' off' : '') + '">' + cust.map(function (c, i) {
-        return '<li class="' + (i < idx ? 'done' : i === idx ? 'on' : '') + '"><span>' + esc(c.label) + '</span></li>';
-      }).join('') + '</ol>' + (o ? X.chip(P.stage === 'hold' ? '잠시 멈춤' : '종료', 'warn') : '') + '</div>';
-    }
-    var cur = gi(P.gate);
-    var html = '<div class="pj-gates-wrap"><ol class="pj-gates' + (o ? ' off' : '') + '" aria-label="진행 단계">' + gates(X).map(function (g) {
-      var pr = f.gate_progress[g.id] || {}, i = gi(g.id);
-      var cls = i < cur ? 'done' + (pr.total && pr.done < pr.total ? ' left' : '') : g.id === P.gate ? 'on' : '';
-      return '<li class="' + cls + '"><button type="button" data-gsel="' + g.id + '" title="' + esc(g.aim || '') + '"><b>' + g.id + '</b><span>' + esc(g.name) + '</span>' +
-        (pr.total ? '<i>' + pr.done + '/' + pr.total + '</i>' : '') + '</button></li>';
+    var D = X.D(), P = D.project, esc = X.esc, o = off(P), g = curGate(X), ss = steps(X), idx = stepIdx(X, g), fin = P.stage === 'done';
+    var canMove = X.isAdmin() && !X.ro(), L = X.isLandlord();
+    var html = '<div class="pj-steps-wrap"><ol class="pj-steps pj-steps5' + (o ? ' off' : '') + '" aria-label="진행 단계">' + ss.map(function (s, i) {
+      var cls = fin || i < idx ? 'done' : i === idx ? 'on' : '';
+      return '<li class="' + cls + '">' + (canMove ? '<button type="button" data-step="' + s.id + '" title="' + esc(s.note) + '">' + esc(s.label) + '</button>' : '<span title="' + esc(s.note) + '">' + esc(s.label) + '</span>') + '</li>';
     }).join('') + '</ol>';
-    if (o) html += '<p class="pj-hold-line">' + X.chip(P.stage === 'hold' ? '보류' : '중단', 'warn') + ' ' + esc(P.hold_reason || '') + (P.hold_owner ? ' · 담당 ' + esc(P.hold_owner) : '') + (P.hold_until ? ' · 다음 확인 ' + esc(P.hold_until) : '') + '</p>';
-    return html + '</div>';
+    if (o) html += X.chip(P.stage === 'hold' ? (L ? '잠시 멈춤' : '보류') : (L ? '종료' : '중단'), 'warn');
+    else if (fin) html += X.chip('종료', 'aud-all');
+    html += '</div>';
+    if (!L && o) html += '<p class="pj-hold-line">' + esc(P.hold_reason || '') + (P.hold_owner ? ' · 담당 ' + esc(P.hold_owner) : '') + (P.hold_until ? ' · 다음 확인 ' + esc(P.hold_until) : '') + '</p>';
+    return html;
   }
   function wireRail(root, X) {
-    $$('[data-gsel]', root).forEach(function (b) { b.onclick = function () { st(X).gateSel = b.dataset.gsel; X.go('flow'); }; });
+    $$('[data-step]', root).forEach(function (b) { b.onclick = function () {
+      var s = steps(X).filter(function (x) { return x.id === b.dataset.step; })[0], g = curGate(X), gs = gates(X);
+      // 지금 단계를 누르면 다음 세부 단계, 다른 단계를 누르면 그 단계의 첫 세부 단계를 옮길 곳으로 제안합니다
+      st(X).moveGate = s.gates.indexOf(g.id) > -1 ? gs[Math.min(gs.length - 1, gi(g.id) + 1)].id : s.gates[0];
+      X.go('overview');
+    }; });
   }
 
   /* ======================================================================
@@ -56,9 +62,7 @@
      ====================================================================== */
   function landlordStatus(X) {
     var D = X.D(), P = D.project, f = F(X), esc = X.esc, g = curGate(X), o = off(P), B = f.ball || { landlord: {}, flags: [] };
-    var stage = o ? g.stage : P.stage, cust = (f.defs.cust || []).filter(function (c) { return c.stage === stage; })[0] || { label: '' };
-    var L = B.landlord || {}, td = X.today();
-    var pr = f.gate_progress[g.id] || { total: 0, done: 0 };
+    var L = B.landlord || {}, td = X.today(), idx = stepIdx(X, g);
     var turn;
     if (o && P.stage === 'hold') turn = '<div class="pj-turn turn-hold"><b>잠시 멈춘 상태입니다</b><p>' + esc(P.hold_reason || '') + (P.hold_resume ? ' 다시 진행하려면 ' + esc(P.hold_resume) : '') + '</p>' + (P.hold_until ? '<p class="muted-s">담당자가 ' + md(P.hold_until) + '에 다시 안내드립니다.</p>' : '') + '</div>';
     else if (P.stage === 'dropped') turn = '<div class="pj-turn"><b>진행을 마쳤습니다</b><p>추가로 맡기실 일은 새 문의로 남겨 주세요.</p></div>';
@@ -66,181 +70,220 @@
       var bits = [];
       if (L.docs) bits.push('<a href="#pj-ask" data-scroll="pj-ask">보내주실 자료 ' + L.docs + '건</a>');
       if (L.approvals) bits.push('<a href="#" data-scroll="ws-approvals">확인 요청 ' + L.approvals + '건</a>');
-      if (L.forms) bits.push('<a href="#" data-go="docs">작성할 문서 ' + L.forms + '건</a>');
+      if (L.forms) bits.push('<a href="#" data-go="files">작성할 문서 ' + L.forms + '건</a>');
       if (L.tasks) bits.push('<a href="#" data-scroll="pj-mytasks">맡아 주실 일 ' + L.tasks + '건</a>');
       turn = '<div class="pj-turn turn-l"><b>임대인님이 확인해 주실 차례입니다</b><p>' + bits.join(' · ') + '</p></div>';
     } else if (B.turn === 'partner') turn = '<div class="pj-turn turn-p"><b>협력 파트너가 맡은 일을 진행하고 있습니다</b><p>따로 준비하실 것은 없습니다. 결과는 공백이 정리해 알려드립니다.</p></div>';
-    else turn = '<div class="pj-turn turn-g"><b>지금은 공백이 검토하고 있습니다</b><p>따로 준비하실 것은 없습니다. 궁금한 점은 소통 탭에 남겨 주세요.</p></div>';
+    else turn = '<div class="pj-turn turn-g"><b>지금은 공백이 진행하고 있습니다</b><p>따로 준비하실 것은 없습니다. 궁금한 점은 소통 탭에 남겨 주세요.</p></div>';
     return '<div class="card pj-now"><div class="pj-now-head"><span class="pj-now-k">지금 진행 상황</span>' + (B.flags || []).map(function (x) { return X.chip(x, 'hot'); }).join(' ') + '</div>' +
-      '<h2 class="pj-now-t">' + esc(o && P.stage === 'hold' ? '잠시 멈춤' : cust.label) + (g.sub && !o ? ' <small>' + esc(g.sub) + '</small>' : '') + '</h2>' +
+      '<h2 class="pj-now-t">' + esc(o && P.stage === 'hold' ? '잠시 멈춤' : stepLabel(X, g)) + (g.sub && !o ? ' <small>' + esc(g.sub) + '</small>' : '') + '</h2>' +
       '<p class="pj-now-note">' + esc(P.status_note || g.l_now || '') + '</p>' + turn +
       '<dl class="pj-now-meta"><dt>다음 안내</dt><dd>' + (P.next_due ? '<b' + (P.next_due < td ? ' class="late"' : '') + '>' + md(P.next_due) + '</b>까지 담당자가 안내드립니다' : '정해지면 이곳과 알림으로 알려드립니다') + '</dd>' +
         (g.l_todo && !o ? '<dt>이 단계에서 하실 일</dt><dd>' + esc(g.l_todo) + '</dd>' : '') + '</dl>' +
-      (pr.total ? '<div class="pj-progress"><i style="width:' + Math.round(pr.done / pr.total * 100) + '%"></i></div><p class="muted-s">이번 단계 진행 ' + pr.done + ' / ' + pr.total + '</p>' : '') +
-      '<details class="pj-stage-guide"><summary>전체 진행 순서 보기</summary><ol>' + (f.defs.cust || []).map(function (c) {
-        return '<li class="' + (c.stage === stage ? 'on' : '') + '"><b>' + esc(c.label) + '</b><span>' + esc(c.note) + '</span></li>';
+      '<details class="pj-stage-guide"><summary>전체 진행 순서 보기</summary><ol>' + steps(X).map(function (s, i) {
+        return '<li class="' + (i === idx ? 'on' : '') + '"><b>' + esc(s.label) + '</b><span>' + esc(s.note) + '</span></li>';
       }).join('') + '</ol><p class="muted-s" style="margin-top:8px">공백은 공간과 사업 조건을 검토합니다. 임대·매매 중개가 필요하면 임대인님이 고른 등록 중개사가 직접 의뢰를 받습니다.</p></details></div>';
   }
 
-  /* 관리자·파트너 개요 — 진행 상태 요약 */
-  function teamStatus(X) {
-    var D = X.D(), P = D.project, f = F(X), esc = X.esc, g = curGate(X), B = f.ball || { landlord: {} }, L = B.landlord || {}, td = X.today();
-    var days = daysSince(P.gate_at, td);
-    var lN = (L.docs || 0) + (L.tasks || 0) + (L.approvals || 0) + (L.forms || 0);
-    var d = f.defs, route = P.route && d.routes && d.routes[P.route] ? d.routes[P.route].label : '';
-    return '<div class="card pj-now pj-now-team"><div class="pj-now-head"><span class="pj-now-k">진행 상태</span>' + (off(P) ? X.chip(P.stage === 'hold' ? '보류' : '중단', 'warn') : '') + '</div>' +
-      '<h2 class="pj-now-t">' + g.id + ' ' + esc(g.name) + ' <small>임대인 화면: ' + esc(g.cust) + ' · ' + esc(g.sub) + '</small></h2>' +
-      (P.status_note ? '<p class="pj-now-note"><span class="muted-s">임대인 안내</span> ' + esc(P.status_note) + '</p>' : (X.isAdmin() ? '<p class="pj-now-note muted-s">임대인 안내 문구가 없어 단계 설명이 대신 보입니다: “' + esc(g.l_now) + '”</p>' : '')) +
-      '<div class="pj-turns"><span class="' + (lN ? 'on' : '') + '">임대인 차례 <b>' + lN + '</b></span><span class="' + (B.partner ? 'on' : '') + '">파트너 <b>' + (B.partner || 0) + '</b></span><span>공백 <b>' + (B.gongbaek || 0) + '</b></span>' + (B.late ? '<span class="late">지연 <b>' + B.late + '</b></span>' : '') + '</div>' +
-      '<dl class="pj-now-meta">' + (P.pm ? '<dt>담당 PM</dt><dd>' + esc(P.pm) + '</dd>' : '') + (days != null ? '<dt>이 단계</dt><dd>' + days + '일째' + (days >= 21 && !off(P) ? ' <span class="late">오래 머무는 중</span>' : '') + '</dd>' : '') +
-        '<dt>다음 안내일</dt><dd>' + (P.next_due ? '<span class="' + (P.next_due < td ? 'late' : '') + '">' + esc(P.next_due) + '</span>' : '<span class="muted-s">없음</span>') + '</dd>' +
-        (route ? '<dt>진행 경로</dt><dd>' + esc(route) + '</dd>' : '') + (P.verdict && d.verdicts ? '<dt>판정</dt><dd>' + esc(d.verdicts[P.verdict]) + (P.prio ? ' · 우선순위 ' + esc(P.prio) : '') + '</dd>' : '') + '</dl>' +
-      '<p style="margin-top:10px"><a class="pj-more" href="#" data-go="flow">진행 관리 열기</a></p></div>';
+  /* ======================================================================
+     관리자·파트너 '진행' 화면 — 지금 단계 카드와 이번 단계 할 일
+     ====================================================================== */
+  function nowCard(X) {
+    var D = X.D(), P = D.project, f = F(X), d = f.defs, esc = X.esc, g = curGate(X), B = f.ball || { landlord: {} }, L = B.landlord || {}, td = X.today(), s = st(X);
+    var admin = X.isAdmin() && !X.ro(), o = off(P), gs = gates(X), next = gs[Math.min(gs.length - 1, gi(g.id) + 1)], pos = subPos(X, g);
+    var days = daysSince(P.gate_at, td), lN = (L.docs || 0) + (L.tasks || 0) + (L.approvals || 0) + (L.forms || 0);
+    var left = D.tasks.filter(function (t) { return t.gate === g.id && t.status !== 'done'; }).length;
+    var html = '<div class="card pj-now pj-now-team"><div class="pj-now-head"><span class="pj-now-k">지금 단계</span>' + (o ? X.chip(P.stage === 'hold' ? '보류' : '중단', 'warn') : '') +
+      (days != null && !o && P.stage !== 'done' ? '<span class="pj-now-days' + (days >= 21 ? ' late' : '') + '">' + days + '일째' + (days >= 21 ? ' · 오래 머무는 중' : '') + '</span>' : '') + '</div>' +
+      '<h2 class="pj-now-t">' + esc(stepLabel(X, g)) + ' <small>' + esc(g.name) + (pos ? ' · ' + pos : '') + '</small></h2>' +
+      (g.aim ? '<p class="pj-now-aim">' + esc(g.aim) + '</p>' : '') +
+      '<div class="pj-turns"><span class="' + (lN ? 'on' : '') + '">임대인 차례 <b>' + lN + '</b></span><span class="' + (B.partner ? 'on' : '') + '">파트너 <b>' + (B.partner || 0) + '</b></span><span>공백 <b>' + (B.gongbaek || 0) + '</b></span>' + (B.late ? '<span class="late">지연 <b>' + B.late + '</b></span>' : '') + '</div>';
+    if (P.stage === 'hold') html += '<div class="fl-hold"><b>보류 중</b> — ' + esc(P.hold_reason || '') + (P.hold_owner ? '<br>풀어야 할 사람: ' + esc(P.hold_owner) : '') + (P.hold_until ? '<br>다음 확인: ' + esc(P.hold_until) : '') + (P.hold_resume ? '<br>재개 조건: ' + esc(P.hold_resume) : '') + '</div>';
+    if (!admin) {
+      return html + '<dl class="pj-now-meta">' + (P.status_note ? '<dt>임대인 안내</dt><dd>' + esc(P.status_note) + '</dd>' : '') + (P.pm ? '<dt>담당 PM</dt><dd>' + esc(P.pm) + '</dd>' : '') +
+        '<dt>다음 안내일</dt><dd>' + (P.next_due ? '<span class="' + (P.next_due < td ? 'late' : '') + '">' + esc(P.next_due) + '</span>' : '<span class="muted-s">없음</span>') + '</dd></dl></div>';
+    }
+    html += '<form class="an-status" id="an-status"><label for="an-note">임대인에게 보이는 안내 <span class="muted-s">비워 두면 기본 문구가 보입니다</span></label>' +
+      '<div class="an-row"><input type="text" id="an-note" name="status_note" maxlength="300" value="' + esc(P.status_note || '') + '" placeholder="' + esc(g.l_now || '') + '">' +
+      '<input type="date" name="next_due" title="다음 안내 예정일" aria-label="다음 안내 예정일" value="' + esc(P.next_due || '') + '"><button class="btn btn-outline btn-sm">저장</button></div>' +
+      (P.next_due && P.next_due < td ? '<p class="an-late">다음 안내 예정일이 지났습니다. 안내를 보내고 날짜를 새로 정해 주세요.</p>' : '') + '</form>';
+    var openMove = !!s.moveGate, target = s.moveGate || (o ? g.id : next.id); s.moveGate = null;
+    html += '<div class="fl-acts">' + (o ? '<button type="button" class="btn btn-primary btn-sm" id="fl-resume">다시 진행</button>' : '') +
+      (g.id !== 'G8' || o ? '<button type="button" class="btn btn-ink btn-sm" id="fl-move-open">' + (o ? '단계 옮기며 재개' : '다음으로 넘기기 → ' + esc(next.name)) + '</button>' : '') +
+      (P.stage !== 'hold' ? '<button type="button" class="btn btn-outline btn-sm" id="fl-hold-open">보류</button>' : '') +
+      (P.stage !== 'dropped' ? '<button type="button" class="pj-link danger" id="fl-drop">중단</button>' : '') +
+      '<a class="pj-more an-detail" href="#" data-go="flow">단계 세부 관리</a></div>';
+    html += '<form class="fl-box" id="fl-move"' + (openMove ? '' : ' hidden') + '><h3>단계 옮기기</h3>' +
+      (left ? '<p class="fl-warn">지금 단계에 끝나지 않은 일이 ' + left + '건 있습니다. 넘어가도 남은 일과 기록은 그대로 남습니다.</p>' : '') +
+      '<div class="pj-fgrid"><div class="field"><label>옮길 단계</label><select name="gate">' + gs.map(function (x) { return '<option value="' + x.id + '"' + (x.id === target ? ' selected' : '') + '>' + esc(gateLabel(X, x)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>다음 안내 예정일</label><input type="date" name="next_due" value="' + esc(P.next_due || '') + '"></div></div>' +
+      '<div class="field"><label>임대인 안내 문구 <span class="muted-s">비우면 새 단계의 기본 문구가 보입니다</span></label><input type="text" name="status_note" maxlength="300" placeholder="예: 도면과 전기 용량을 확인하고 있습니다. 결과는 12월 14일에 안내드립니다."></div>' +
+      '<label class="pj-mini"><input type="checkbox" name="seed" checked> 새 단계의 핵심 할 일 넣기</label> <label class="pj-mini"><input type="checkbox" name="notify"> 임대인·참여자에게 메일로 알리기</label>' +
+      '<div class="fl-foot"><button class="btn btn-ink btn-sm">단계 옮기기</button> <button type="button" class="btn btn-outline btn-sm" data-close="fl-move">취소</button></div></form>';
+    html += '<form class="fl-box" id="fl-hold" hidden><h3>보류</h3><p class="muted-s">멈추는 이유와 다시 진행할 조건은 임대인 화면에도 보입니다.</p>' +
+      '<div class="field"><label>멈추는 이유 <span class="muted-s">(필수)</span></label><input type="text" name="hold_reason" maxlength="300" required placeholder="예: 피난 동선 확인이 끝나야 운영 방식을 정할 수 있습니다."></div>' +
+      '<div class="pj-fgrid"><div class="field"><label>풀어야 할 사람</label><input type="text" name="hold_owner" maxlength="100" placeholder="예: 임대인 · 소방 전문가"></div><div class="field"><label>다음 확인일</label><input type="date" name="hold_until"></div></div>' +
+      '<div class="field"><label>다시 진행할 조건</label><input type="text" name="hold_resume" maxlength="300" placeholder="예: 소방 검토 의견서를 받으면 다시 진행합니다."></div>' +
+      '<input type="hidden" name="hold_kind" value="' + (d.hold_reasons && d.hold_reasons.reply ? 'reply' : 'etc') + '">' +
+      '<label class="pj-mini"><input type="checkbox" name="notify" checked> 임대인·참여자에게 메일로 알리기</label>' +
+      '<div class="fl-foot"><button class="btn btn-ink btn-sm">보류로 바꾸기</button> <button type="button" class="btn btn-outline btn-sm" data-close="fl-hold">취소</button></div></form>';
+    return html + '</div>';
+  }
+  function wireNow(el, X) {
+    var P = X.D().project;
+    $$('[data-close]', el).forEach(function (b) { b.onclick = function () { $('#' + b.dataset.close, el).hidden = true; }; });
+    var sf = $('#an-status', el); if (sf) sf.onsubmit = function (e) {
+      e.preventDefault();
+      X.api('/api/center/project', { id: P.id, action: 'status', status_note: sf.status_note.value, next_due: sf.next_due.value }).then(function (j) { if (j.ok) { X.toast('안내 문구와 다음 안내일을 저장했습니다.'); X.load(true); } });
+    };
+    var mo = $('#fl-move-open', el); if (mo) mo.onclick = function () { $('#fl-move', el).hidden = false; $('#fl-hold', el).hidden = true; $('#fl-move', el).scrollIntoView({ block: 'nearest' }); };
+    var ho = $('#fl-hold-open', el); if (ho) ho.onclick = function () { $('#fl-hold', el).hidden = false; $('#fl-move', el).hidden = true; $('#fl-hold', el).scrollIntoView({ block: 'nearest' }); };
+    var mv = $('#fl-move', el); if (mv) mv.onsubmit = function (e) {
+      e.preventDefault(); var E = mv.elements;
+      X.api('/api/center/project', { id: P.id, action: 'gate', gate: E.gate.value, next_due: E.next_due.value, status_note: E.status_note.value, seed: E.seed.checked, notify: E.notify.checked }).then(function (j) {
+        if (j.ok) { X.toast('단계를 옮겼습니다.' + (j.seeded ? ' 핵심 할 일 ' + j.seeded + '건을 넣었습니다.' : '') + (j.mailed ? ' 메일 ' + j.mailed + '통 발송' : '')); st(X).gateSel = E.gate.value; X.load(true); }
+      });
+    };
+    var hf = $('#fl-hold', el); if (hf) hf.onsubmit = function (e) {
+      e.preventDefault(); var E = hf.elements;
+      X.api('/api/center/project', { id: P.id, action: 'hold', hold_kind: E.hold_kind.value, hold_reason: E.hold_reason.value, hold_owner: E.hold_owner.value, hold_until: E.hold_until.value, hold_resume: E.hold_resume.value, notify: E.notify.checked })
+        .then(function (j) { if (j.ok) { X.toast('보류로 바꿨습니다.'); X.load(true); } });
+    };
+    var rs = $('#fl-resume', el); if (rs) rs.onclick = function () { X.api('/api/center/project', { id: P.id, action: 'resume' }).then(function (j) { if (j.ok) { X.toast('다시 진행합니다.'); X.load(true); } }); };
+    var dr = $('#fl-drop', el); if (dr) dr.onclick = function () { if (confirm('프로젝트를 중단할까요? 기록은 그대로 남고, 나중에 다시 진행할 수 있습니다.')) X.api('/api/center/project', { id: P.id, action: 'stage', stage: 'dropped' }).then(function (j) { if (j.ok) X.load(true); }); };
   }
 
+  // 할 일 한 줄 (체크로 완료 처리)
+  function taskLi(X, t, td) {
+    var esc = X.esc, d = F(X).defs, can = !X.ro() && (X.isAdmin() || t.mine);
+    var late = t.status !== 'done' && t.due_date && t.due_date < td;
+    return '<li class="' + (t.status === 'done' ? 'is-done' : '') + '"><label class="fl-tick">' + (can ? '<input type="checkbox" data-tdone="' + t.id + '"' + (t.status === 'done' ? ' checked' : '') + ' aria-label="완료">' : '<span class="tk-st st-' + t.status + '">' + X.C.TASK_ST[t.status] + '</span>') + '</label>' +
+      '<div class="fl-tb"><b>' + (t.kind === 'doc' ? X.chip('자료 요청', 'doc') : '') + esc(t.title) + '</b>' + (t.detail ? '<p>' + esc(t.detail) + '</p>' : '') +
+      (t.form && d.forms[t.form] && X.isAdmin() ? '<button type="button" class="pj-link" data-fopen="' + t.form + '">양식 ' + d.forms[t.form].no + ' 열기</button>' : '') + '</div>' +
+      '<span class="tk-o">' + esc(t.owner_label) + '</span><span class="tk-d' + (late ? ' late' : '') + '">' + esc(t.due_date || '') + '</span></li>';
+  }
+  function addForm(X, gateName) {
+    return '<form class="fl-add" id="fl-add"><input type="text" name="title" maxlength="200" placeholder="' + X.esc(gateName) + ' 단계에 할 일 추가" required><select name="owner" title="담당">' + optList(owners(X), 'gb') + '</select><input type="date" name="due_date" title="기한">' +
+      '<select name="kind" title="종류"><option value="task">일반</option><option value="doc">자료 요청</option></select><button class="btn btn-ink btn-sm">추가</button></form>';
+  }
+  function wireTasks(el, X, gateId, after) {
+    var pid = X.D().project.id, done = after || function () { X.load(true); };
+    $$('[data-tdone]', el).forEach(function (c) { c.onchange = function () { X.api('/api/center/tasks', { project_id: pid, action: 'update', id: +c.dataset.tdone, status: c.checked ? 'done' : 'todo' }).then(function (j) { if (j.ok) done(); }); }; });
+    $$('[data-fopen]', el).forEach(function (b) { b.onclick = function () { openFormOfType(X, b.dataset.fopen); }; });
+    var ad = $('#fl-add', el); if (ad) {
+      ad.owner.onchange = function () { if (ad.owner.value === 'l') ad.kind.value = 'doc'; };
+      ad.onsubmit = function (e) {
+        e.preventDefault(); var E = ad.elements;
+        X.api('/api/center/tasks', { project_id: pid, action: 'create', gate: gateId, title: E.title.value, owner: E.owner.value, due_date: E.due_date.value, kind: E.kind.value, visibility: E.owner.value === 'l' ? 'all' : 'team', notify: true })
+          .then(function (j) { if (j.ok) { X.toast('추가했습니다.'); done(); } });
+      };
+    }
+    var sc = $('#fl-seed-core', el); if (sc) sc.onclick = function () { X.api('/api/center/project', { id: pid, action: 'seed', gate: gateId, scope: 'core' }).then(function (j) { if (j.ok) { X.toast(j.added ? '핵심 할 일 ' + j.added + '건을 넣었습니다.' : '넣을 항목이 없습니다.'); done(); } }); };
+  }
+  function stepTasks(X) {
+    var D = X.D(), g = curGate(X), td = X.today(), admin = X.isAdmin() && !X.ro(), mine = !X.isAdmin();
+    var list = mine ? D.tasks.filter(function (t) { return t.mine && t.status !== 'done'; }) : D.tasks.filter(function (t) { return t.gate === g.id; });
+    var done = list.filter(function (t) { return t.status === 'done'; }).length;
+    var rest = D.tasks.filter(function (t) { return t.status !== 'done' && list.indexOf(t) < 0; }).length;
+    var html = '<div class="card fl-check fl-step"><h2>' + (mine ? '내가 맡은 일' : '이번 단계 할 일') + ' <small>' + (mine ? list.length + '건' : done + ' / ' + list.length + ' 완료') + '</small></h2>';
+    if (list.length) html += '<ul class="fl-tasks">' + list.map(function (t) { return taskLi(X, t, td); }).join('') + '</ul>';
+    else html += '<p class="muted-s">' + (mine ? '지금 맡은 일이 없습니다. 새 요청이 생기면 알림으로 알려드립니다.' : '이 단계에 등록된 할 일이 없습니다.') + '</p>' + (admin ? '<p style="margin-top:10px"><button type="button" class="btn btn-outline btn-sm" id="fl-seed-core">핵심 할 일 넣기</button></p>' : '');
+    if (admin) html += addForm(X, g.name);
+    return html + '<p class="fl-step-foot"><a class="pj-more" href="#" data-go="tasks">할 일 전체 보기' + (rest ? ' · 다른 일 ' + rest + '건 남음' : '') + '</a></p></div>';
+  }
+  function wireStepTasks(el, X) { wireTasks(el, X, curGate(X).id); }
+
   /* ======================================================================
-     진행 관리 탭
+     단계 세부 관리 (관리자) — 세부 단계 9개의 기준·체크리스트, 담당·경로
      ====================================================================== */
   function flowTab(el, X) {
     var D = X.D(), P = D.project, f = F(X), d = f.defs, esc = X.esc, s = st(X), g = curGate(X), admin = X.isAdmin() && !X.ro(), td = X.today();
     var sel = gateById(X, s.gateSel) || g; s.gateSel = sel.id;
     var tasks = D.tasks.filter(function (t) { return t.gate === sel.id; });
-    var curTasks = D.tasks.filter(function (t) { return t.gate === g.id; }), left = curTasks.filter(function (t) { return t.status !== 'done'; }).length;
-    var next = gates(X)[Math.min(gates(X).length - 1, gi(g.id) + 1)];
-    var html = '<div class="grid2 fl-grid"><div>';
+    var html = '<p class="pj-tabnote">기본 화면에는 다섯 단계와 핵심 할 일만 보입니다. 여기서는 그 아래 세부 단계 9개의 기준을 보고, 필요한 항목만 골라 넣습니다. 단계 옮기기와 보류는 <a href="#" data-go="overview">진행</a> 탭에서 합니다.</p><div class="grid2 fl-grid"><div>';
 
-    // 현재 단계
-    html += '<div class="card fl-cur"><div class="pj-now-head"><span class="pj-now-k">현재 단계</span>' + (off(P) ? X.chip(P.stage === 'hold' ? '보류' : '중단', 'warn') : '') + '</div>' +
-      '<h2 class="pj-now-t">' + g.id + ' ' + esc(g.name) + ' <small>임대인 화면: ' + esc(g.cust) + ' · ' + esc(g.sub) + '</small></h2>' +
-      '<dl class="fl-def"><dt>목표</dt><dd>' + esc(g.aim) + '</dd><dt>남길 기록</dt><dd>' + esc(g.record) + '</dd><dt>결정</dt><dd>' + esc(g.decide) + '</dd><dt>회신 문서</dt><dd>' + esc(g.out) + '</dd></dl>';
-    if (P.stage === 'hold') html += '<div class="fl-hold"><b>보류 중</b> — ' + esc(P.hold_reason || '') + (P.hold_owner ? '<br>담당: ' + esc(P.hold_owner) : '') + (P.hold_until ? '<br>다음 확인: ' + esc(P.hold_until) : '') + (P.hold_resume ? '<br>재개 조건: ' + esc(P.hold_resume) : '') + '</div>';
-    if (admin) {
-      html += '<div class="fl-acts">' + (P.stage === 'hold' || P.stage === 'dropped' ? '<button type="button" class="btn btn-primary btn-sm" id="fl-resume">다시 진행</button>' : '') +
-        (g.id !== 'G8' || off(P) ? '<button type="button" class="btn btn-ink btn-sm" id="fl-move-open">' + (off(P) ? '단계 옮기며 재개' : '다음 단계로 → ' + next.id) + '</button>' : '') +
-        (P.stage !== 'hold' ? '<button type="button" class="btn btn-outline btn-sm" id="fl-hold-open">보류</button>' : '') +
-        (P.stage !== 'dropped' ? '<button type="button" class="pj-link danger" id="fl-drop">중단</button>' : '') + '</div>';
-      html += '<form class="fl-box" id="fl-move" hidden><h3>단계 옮기기</h3>' +
-        (left ? '<p class="fl-warn">' + g.id + '에 끝나지 않은 일이 ' + left + '건 있습니다. 넘어가도 남은 일과 기록은 그대로 남습니다.</p>' : '') +
-        '<div class="pj-fgrid"><div class="field"><label>옮길 단계</label><select name="gate">' + gates(X).map(function (x) { return '<option value="' + x.id + '"' + (x.id === (off(P) ? g.id : next.id) ? ' selected' : '') + '>' + x.id + ' ' + esc(x.name) + ' — 임대인: ' + esc(x.cust) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>다음 안내 예정일</label><input type="date" name="next_due" value="' + esc(P.next_due || '') + '"></div></div>' +
-        '<div class="field"><label>임대인 안내 문구 <span class="muted-s">비우면 단계 설명이 보입니다</span></label><input type="text" name="status_note" maxlength="300" placeholder="예: 도면과 전기 용량을 확인하고 있습니다. 결과는 12월 14일에 안내드립니다."></div>' +
-        '<div class="field"><label>기록 메모 <span class="muted-s">내부 기록에만 남습니다</span></label><input type="text" name="note" maxlength="500"></div>' +
-        '<label class="pj-mini"><input type="checkbox" name="seed" checked> 새 단계의 기본 업무를 추진사항에 넣기</label> <label class="pj-mini"><input type="checkbox" name="notify"> 임대인·참여자에게 메일로 알리기</label>' +
-        '<div class="fl-foot"><button class="btn btn-ink btn-sm">단계 옮기기</button> <button type="button" class="btn btn-outline btn-sm" data-close="fl-move">취소</button></div></form>';
-      html += '<form class="fl-box" id="fl-hold" hidden><h3>보류</h3><p class="muted-s">보류에는 질문, 책임자, 다음 확인일, 재개 조건이 필요합니다. 사유와 재개 조건은 임대인 화면에도 보입니다.</p>' +
-        '<div class="pj-fgrid"><div class="field"><label>분류</label><select name="hold_kind">' + X.opts(d.hold_reasons || {}, 'reply') + '</select></div><div class="field"><label>다음 확인일</label><input type="date" name="hold_until"></div></div>' +
-        '<div class="field"><label>멈추는 이유 <span class="muted-s">(필수)</span></label><input type="text" name="hold_reason" maxlength="300" required placeholder="예: 피난 동선 확인이 끝나야 운영 방식을 정할 수 있습니다."></div>' +
-        '<div class="field"><label>풀어야 할 사람·역할</label><input type="text" name="hold_owner" maxlength="100" placeholder="예: 임대인 · 소방 전문가"></div>' +
-        '<div class="field"><label>재개 조건</label><input type="text" name="hold_resume" maxlength="300" placeholder="예: 소방 검토 의견서를 받으면 다시 진행합니다."></div>' +
-        '<label class="pj-mini"><input type="checkbox" name="notify" checked> 임대인·참여자에게 메일로 알리기</label>' +
-        '<div class="fl-foot"><button class="btn btn-ink btn-sm">보류로 바꾸기</button> <button type="button" class="btn btn-outline btn-sm" data-close="fl-hold">취소</button></div></form>';
-    }
-    html += '</div>';
-
-    // 안내 문구·다음 안내일·담당·경로
-    if (admin) {
-      html += '<form class="card fl-status" id="fl-status"><h2>임대인 안내와 다음 약속</h2>' +
-        '<div class="field"><label>임대인에게 보일 지금 상황 <span class="muted-s">원인·담당·다음 일정을 한 문장으로</span></label><input type="text" name="status_note" maxlength="300" value="' + esc(P.status_note || '') + '" placeholder="' + esc(g.l_now) + '"></div>' +
-        '<div class="pj-fgrid"><div class="field"><label>다음 안내 예정일</label><input type="date" name="next_due" value="' + esc(P.next_due || '') + '"></div>' +
-        '<div class="field"><label>담당 PM</label><input type="text" name="pm" maxlength="60" value="' + esc(P.pm || '') + '"></div></div>' +
-        '<div class="field"><label>다음 조치 <span class="muted-s">관리자만 · 목록과 운영 보드에 보입니다</span></label><input type="text" name="next_action" maxlength="300" value="' + esc(P.next_action || '') + '"></div>' +
-        '<div class="pj-fgrid"><div class="field"><label>진행 경로 <span class="muted-s">G3에서 정합니다</span></label><select name="route"><option value="">미정</option>' + Object.keys(d.routes || {}).map(function (k) { return '<option value="' + k + '"' + (P.route === k ? ' selected' : '') + '>' + esc(d.routes[k].label) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>의뢰 목적</label><select name="purpose"><option value="">선택</option>' + Object.keys(d.purposes || {}).map(function (k) { return '<option value="' + k + '"' + (P.purpose === k ? ' selected' : '') + '>' + k + ' ' + esc(d.purposes[k]) + '</option>'; }).join('') + '</select></div></div>' +
-        '<p class="muted-s fl-route-note" id="fl-route-note">' + (P.route && d.routes[P.route] ? esc(d.routes[P.route].note) : '') + '</p>' +
-        '<div class="field" id="fl-broker"' + (P.route === 'lease' || P.route === 'sell' ? '' : ' hidden') + '><label>중개 인계 기록 <span class="muted-s">임대인이 고른 등록 중개사·인계일·공유 범위</span></label><input type="text" name="broker_note" maxlength="1000" value="' + esc(P.broker_note || '') + '"></div>' +
-        '<div class="fl-foot"><label class="pj-mini"><input type="checkbox" name="notify"> 바뀐 안내 문구를 임대인에게 메일로도 보내기</label><button class="btn btn-ink btn-sm">저장</button></div></form>';
-    }
-
-    // 단계별 체크리스트
-    html += '<div class="card fl-check"><h2>단계별 할 일 <small>추진사항과 같은 목록입니다</small></h2><div class="fl-gpills">' + gates(X).map(function (x) {
+    // 세부 단계별 기준과 체크리스트
+    html += '<div class="card fl-check"><h2>세부 단계</h2><div class="fl-gpills">' + gates(X).map(function (x) {
       var pr = f.gate_progress[x.id] || {};
-      return '<button type="button" data-gp="' + x.id + '" aria-pressed="' + (x.id === sel.id) + '" class="' + (x.id === g.id ? 'cur' : '') + '">' + x.id + (pr.total ? '<span>' + pr.done + '/' + pr.total + '</span>' : '') + '</button>';
+      return '<button type="button" data-gp="' + x.id + '" aria-pressed="' + (x.id === sel.id) + '" class="' + (x.id === g.id ? 'cur' : '') + '" title="' + esc(gateLabel(X, x)) + '">' + esc(x.name) + (pr.total ? '<span>' + pr.done + '/' + pr.total + '</span>' : '') + '</button>';
     }).join('') + '</div>' +
-      '<h3 class="fl-gname">' + sel.id + ' ' + esc(sel.name) + (sel.id === g.id ? ' <em>현재</em>' : '') + '</h3>';
-    if (tasks.length) {
-      html += '<ul class="fl-tasks">' + tasks.map(function (t) {
-        var can = !X.ro() && (admin || t.mine);
-        var late = t.status !== 'done' && t.due_date && t.due_date < td;
-        return '<li class="' + (t.status === 'done' ? 'is-done' : '') + '"><label class="fl-tick">' + (can ? '<input type="checkbox" data-tdone="' + t.id + '"' + (t.status === 'done' ? ' checked' : '') + '>' : '<span class="tk-st st-' + t.status + '">' + X.C.TASK_ST[t.status] + '</span>') + '</label>' +
-          '<div class="fl-tb"><b>' + (t.kind === 'doc' ? X.chip('자료 요청', 'doc') : '') + esc(t.title) + '</b>' + (t.detail ? '<p>' + esc(t.detail) + '</p>' : '') +
-          (t.form && d.forms[t.form] ? '<button type="button" class="pj-link" data-fopen="' + t.form + '">양식 ' + d.forms[t.form].no + ' 열기</button>' : '') + '</div>' +
-          '<span class="tk-o">' + esc(t.owner_label) + '</span><span class="tk-d' + (late ? ' late' : '') + '">' + esc(t.due_date || '') + '</span></li>';
-      }).join('') + '</ul>';
-    } else html += '<p class="muted-s">' + sel.id + '에 등록된 할 일이 없습니다.</p>';
-    // 기준 항목 중 아직 없는 것
+      '<h3 class="fl-gname">' + esc(gateLabel(X, sel)) + (sel.id === g.id ? ' <em>현재</em>' : '') + '</h3>' +
+      '<dl class="fl-def"><dt>목표</dt><dd>' + esc(sel.aim) + '</dd><dt>남길 기록</dt><dd>' + esc(sel.record) + '</dd><dt>결정</dt><dd>' + esc(sel.decide) + '</dd><dt>회신 문서</dt><dd>' + esc(sel.out) + '</dd></dl>';
+    if (tasks.length) html += '<ul class="fl-tasks">' + tasks.map(function (t) { return taskLi(X, t, td); }).join('') + '</ul>';
+    else html += '<p class="muted-s">이 단계에 등록된 할 일이 없습니다.</p>';
+    // 기준 항목 중 아직 넣지 않은 것 — 필요한 것만 골라 넣습니다
     var have = {}; D.tasks.forEach(function (t) { if (t.gate === sel.id) have[String(t.title).replace(/ · (파트너|임대인)$/, '')] = 1; });
     var miss = (sel.items || []).filter(function (i) { return !have[i.t]; });
     if (miss.length && admin) {
-      html += '<div class="fl-miss"><p><b>단계 기준 항목 중 아직 없는 것 ' + miss.length + '건</b></p><ul>' + miss.map(function (i) { return '<li>' + esc(i.t) + ' <span class="muted-s">' + ({ gb: '공백', l: '임대인', p: '파트너' }[i.who]) + (i.vis === 'internal' ? ' · 내부' : '') + '</span></li>'; }).join('') + '</ul>' +
-        '<button type="button" class="btn btn-outline btn-sm" id="fl-seed">' + sel.id + ' 기본 업무 넣기</button></div>';
+      html += '<form class="fl-miss" id="fl-pick"><p><b>세부 체크리스트</b> <span class="muted-s">이 프로젝트에 필요한 것만 골라 넣습니다</span></p><ul>' + miss.map(function (i) {
+        return '<li><label><input type="checkbox" name="t" value="' + esc(i.t) + '"' + (i.core ? ' checked' : '') + '> <span>' + esc(i.t) + (i.core ? ' ' + X.chip('핵심', 'kind') : '') + ' <span class="muted-s">' + ({ gb: '공백', l: '임대인', p: '파트너' }[i.who]) + (i.vis === 'internal' ? ' · 내부' : '') + (i.form && d.forms[i.form] ? ' · 양식 ' + d.forms[i.form].no : '') + '</span></span></label></li>';
+      }).join('') + '</ul><button class="btn btn-outline btn-sm">고른 항목 넣기</button> <button type="button" class="pj-link" id="fl-pick-all">모두 선택</button></form>';
     }
-    if (admin) {
-      html += '<form class="fl-add" id="fl-add"><input type="text" name="title" maxlength="200" placeholder="' + sel.id + '에 할 일 추가" required><select name="owner">' + optList(owners(X), 'gb') + '</select><input type="date" name="due_date">' +
-        '<select name="kind"><option value="task">일반</option><option value="doc">자료 요청</option></select><button class="btn btn-ink btn-sm">추가</button></form>';
-    }
-    html += '</div></div><div>';
+    if (admin) html += addForm(X, sel.name);
+    html += '</div>';
 
-    // 진단 기록 (관리자)
-    if (X.isAdmin()) html += diagnosisCard(X);
+    // 담당·경로·목적
+    if (admin) {
+      html += '<form class="card fl-status" id="fl-status"><h2>담당과 진행 경로</h2>' +
+        '<div class="pj-fgrid"><div class="field"><label>담당 PM</label><input type="text" name="pm" maxlength="60" value="' + esc(P.pm || '') + '"></div>' +
+        '<div class="field"><label>의뢰 목적</label><select name="purpose"><option value="">선택</option>' + Object.keys(d.purposes || {}).map(function (k) { return '<option value="' + k + '"' + (P.purpose === k ? ' selected' : '') + '>' + esc(d.purposes[k]) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="field"><label>다음 조치 <span class="muted-s">관리자만 · 프로젝트 목록과 운영 보드에 보입니다</span></label><input type="text" name="next_action" maxlength="300" value="' + esc(P.next_action || '') + '"></div>' +
+        '<div class="field"><label>진행 경로 <span class="muted-s">제안 단계에서 정합니다</span></label><select name="route"><option value="">미정</option>' + Object.keys(d.routes || {}).map(function (k) { return '<option value="' + k + '"' + (P.route === k ? ' selected' : '') + '>' + esc(d.routes[k].label) + '</option>'; }).join('') + '</select></div>' +
+        '<p class="muted-s fl-route-note" id="fl-route-note">' + (P.route && d.routes[P.route] ? esc(d.routes[P.route].note) : '') + '</p>' +
+        '<div class="field" id="fl-broker"' + (P.route === 'lease' || P.route === 'sell' ? '' : ' hidden') + '><label>중개 인계 기록 <span class="muted-s">임대인이 고른 등록 중개사·인계일·공유 범위</span></label><input type="text" name="broker_note" maxlength="1000" value="' + esc(P.broker_note || '') + '"></div>' +
+        '<div class="fl-foot"><button class="btn btn-ink btn-sm">저장</button></div></form>';
+    }
+    html += '</div><div>';
     // 참고 자료
     if (X.isAdmin()) {
       var kb = f.kb || [];
-      html += '<div class="card fl-kb"><h2>' + g.id + ' 참고 자료 <small><a href="/admin#/kb?gate=' + g.id + '">자료실에서 더 보기</a></small></h2>' +
+      html += '<div class="card fl-kb"><h2>' + esc(g.name) + ' 참고 자료 <small><a href="/admin#/kb?gate=' + g.id + '">자료실에서 더 보기</a></small></h2>' +
         (kb.length ? '<ul class="fl-kblist">' + kb.map(function (k) { return '<li><a href="/admin#/kb/' + k.id + '"><span class="kb-src s-' + k.src + '">' + ({ note: '메모', guide: '자료집', handbook: '핸드북', workbook: '워크북' }[k.src] || k.src) + '</span>' + esc(k.title) + '</a>' + (k.summary ? '<p>' + esc(String(k.summary).slice(0, 110)) + (String(k.summary).length > 110 ? '…' : '') + '</p>' : '') + '</li>'; }).join('') + '</ul>'
           : '<p class="muted-s">실무 자료실에 자료를 불러오면 단계에 맞는 사례·기준·체크리스트가 여기에 보입니다. <a href="/admin#/kb">실무 자료실</a></p>') + '</div>';
     }
     // 단계 기준 전체
-    html += '<div class="card fl-guide"><h2>진행 기준 한눈에</h2><ol class="fl-glist">' + gates(X).map(function (x) {
-      return '<li class="' + (x.id === g.id ? 'on' : gi(x.id) < gi(g.id) ? 'done' : '') + '"><b>' + x.id + ' ' + esc(x.name) + '</b><span>' + esc(x.aim || '') + '</span><em>임대인: ' + esc(x.cust) + '</em></li>';
+    html += '<div class="card fl-guide"><h2>다섯 단계와 세부 단계</h2><ol class="fl-glist">' + gates(X).map(function (x) {
+      return '<li class="' + (x.id === g.id ? 'on' : gi(x.id) < gi(g.id) ? 'done' : '') + '"><b>' + esc(gateLabel(X, x)) + '</b><span>' + esc(x.aim || '') + '</span></li>';
     }).join('') + '</ol>' + (X.isAdmin() ? '<p style="margin-top:10px"><a class="pj-more" href="/admin#/process">결정 권한·공개 수준·운영 주기까지 보기</a></p>' : '') + '</div>';
     html += '</div></div>';
     el.innerHTML = html;
 
     // ---- 동작 ----
-    var P_ = P;
+    var again = function () { X.load(true); };
     $$('[data-gp]', el).forEach(function (b) { b.onclick = function () { s.gateSel = b.dataset.gp; flowTab(el, X); }; });
-    $$('[data-close]', el).forEach(function (b) { b.onclick = function () { $('#' + b.dataset.close, el).hidden = true; }; });
-    $$('[data-tdone]', el).forEach(function (c) { c.onchange = function () { X.api('/api/center/tasks', { project_id: P_.id, action: 'update', id: +c.dataset.tdone, status: c.checked ? 'done' : 'todo' }).then(function (j) { if (j.ok) X.load(true); }); }; });
-    $$('[data-fopen]', el).forEach(function (b) { b.onclick = function () { openFormOfType(X, b.dataset.fopen); }; });
-    var mo = $('#fl-move-open', el); if (mo) mo.onclick = function () { $('#fl-move', el).hidden = false; $('#fl-hold', el).hidden = true; $('#fl-move', el).scrollIntoView({ block: 'nearest' }); };
-    var ho = $('#fl-hold-open', el); if (ho) ho.onclick = function () { $('#fl-hold', el).hidden = false; $('#fl-move', el).hidden = true; $('#fl-hold', el).scrollIntoView({ block: 'nearest' }); };
-    var mv = $('#fl-move', el); if (mv) mv.onsubmit = function (e) {
-      e.preventDefault(); var E = mv.elements;
-      X.api('/api/center/project', { id: P_.id, action: 'gate', gate: E.gate.value, next_due: E.next_due.value, status_note: E.status_note.value, note: E.note.value, seed: E.seed.checked, notify: E.notify.checked }).then(function (j) {
-        if (j.ok) { X.toast('단계를 옮겼습니다.' + (j.seeded ? ' 기본 업무 ' + j.seeded + '건을 넣었습니다.' : '') + (j.mailed ? ' 메일 ' + j.mailed + '통 발송' : '')); s.gateSel = E.gate.value; X.load(true); }
-      });
-    };
-    var hf = $('#fl-hold', el); if (hf) hf.onsubmit = function (e) {
-      e.preventDefault(); var E = hf.elements;
-      X.api('/api/center/project', { id: P_.id, action: 'hold', hold_kind: E.hold_kind.value, hold_reason: E.hold_reason.value, hold_owner: E.hold_owner.value, hold_until: E.hold_until.value, hold_resume: E.hold_resume.value, notify: E.notify.checked })
-        .then(function (j) { if (j.ok) { X.toast('보류로 바꿨습니다.'); X.load(true); } });
-    };
-    var rs = $('#fl-resume', el); if (rs) rs.onclick = function () { X.api('/api/center/project', { id: P_.id, action: 'resume' }).then(function (j) { if (j.ok) { X.toast('다시 진행합니다.'); X.load(true); } }); };
-    var dr = $('#fl-drop', el); if (dr) dr.onclick = function () { if (confirm('프로젝트를 중단할까요? 기록은 그대로 남고, 나중에 다시 진행할 수 있습니다.')) X.api('/api/center/project', { id: P_.id, action: 'stage', stage: 'dropped' }).then(function (j) { if (j.ok) X.load(true); }); };
+    $$('[data-go]', el).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); X.go(a.dataset.go); }; });
+    wireTasks(el, X, sel.id, again);
+    var pk = $('#fl-pick', el); if (pk) {
+      $('#fl-pick-all', el).onclick = function () { $$('input[name=t]', pk).forEach(function (c) { c.checked = true; }); };
+      pk.onsubmit = function (e) {
+        e.preventDefault(); var titles = $$('input[name=t]:checked', pk).map(function (c) { return c.value; });
+        if (!titles.length) { X.toast('넣을 항목을 골라 주세요.', true); return; }
+        X.api('/api/center/project', { id: P.id, action: 'seed', gate: sel.id, scope: 'all', titles: titles }).then(function (j) { if (j.ok) { X.toast(j.added ? j.added + '건을 넣었습니다.' : '넣을 항목이 없습니다.'); again(); } });
+      };
+    }
     var sf = $('#fl-status', el); if (sf) {
       sf.route.onchange = function () { var r = (d.routes || {})[sf.route.value]; $('#fl-route-note', el).textContent = r ? r.note : ''; $('#fl-broker', el).hidden = !(sf.route.value === 'lease' || sf.route.value === 'sell'); };
       sf.onsubmit = function (e) {
         e.preventDefault(); var E = sf.elements;
-        X.api('/api/center/project', { id: P_.id, action: 'status', status_note: E.status_note.value, next_due: E.next_due.value, pm: E.pm.value, next_action: E.next_action.value, route: E.route.value, purpose: E.purpose.value, broker_note: E.broker_note.value, notify: E.notify.checked })
-          .then(function (j) { if (j.ok) { X.toast('저장했습니다.'); X.load(true); } });
+        X.api('/api/center/project', { id: P.id, action: 'status', pm: E.pm.value, next_action: E.next_action.value, route: E.route.value, purpose: E.purpose.value, broker_note: E.broker_note.value })
+          .then(function (j) { if (j.ok) { X.toast('저장했습니다.'); again(); } });
       };
     }
-    var sd = $('#fl-seed', el); if (sd) sd.onclick = function () { X.api('/api/center/project', { id: P_.id, action: 'seed', gate: sel.id }).then(function (j) { if (j.ok) { X.toast(j.added ? j.added + '건을 넣었습니다.' : '넣을 항목이 없습니다.'); X.load(true); } }); };
-    var ad = $('#fl-add', el); if (ad) ad.onsubmit = function (e) {
-      e.preventDefault(); var E = ad.elements;
-      X.api('/api/center/tasks', { project_id: P_.id, action: 'create', gate: sel.id, title: E.title.value, owner: E.owner.value, due_date: E.due_date.value, kind: E.kind.value, visibility: E.owner.value === 'l' ? 'all' : 'team', notify: true })
-        .then(function (j) { if (j.ok) { X.toast('추가했습니다.'); X.load(true); } });
-    };
+  }
+
+  /* ---------- 진단 기록 탭 (관리자) ---------- */
+  function diagTab(el, X) {
+    el.innerHTML = '<p class="pj-tabnote">공실 원인을 깊이 볼 때 쓰는 기록입니다. 모든 프로젝트에 필요한 것은 아니고, 임대인·파트너 화면에는 보이지 않습니다. 임대인에게는 정리한 결론만 소통이나 제안서로 전합니다.</p>' + diagnosisCard(X, true);
     wireDiagnosis(el, X);
   }
 
   /* ---------- 진단 기록 (8축·하드게이트·해법·판정·우선순위) ---------- */
-  function diagnosisCard(X) {
+  function diagnosisCard(X, open) {
     var P = X.D().project, d = F(X).defs, esc = X.esc, G = P.diagnosis || {}, ro = X.ro();
     var A = G.axes || {}, H = G.hard || {}, PR = G.prio || {}, sol = G.solutions || [];
     var dis = ro ? ' disabled' : '';
     var sum = P.verdict ? '판정 ' + (d.verdicts || {})[P.verdict] + (P.prio ? ' · 우선순위 ' + P.prio : '') : '아직 기록 없음';
-    return '<details class="card fl-diag"' + (P.diagnosis ? '' : ' open') + '><summary><h2>진단 기록 <small>' + esc(sum) + (G.updated_at ? ' · ' + X.day(G.updated_at) + ' ' + esc(G.by || '') : '') + '</small></h2></summary>' +
+    return '<details class="card fl-diag"' + (open || !P.diagnosis ? ' open' : '') + '><summary><h2>진단 기록 <small>' + esc(sum) + (G.updated_at ? ' · ' + X.day(G.updated_at) + ' ' + esc(G.by || '') : '') + '</small></h2></summary>' +
       '<form id="fl-diag"><p class="muted-s">원인부터 봅니다. 확인한 것과 추정한 것을 나눠 적고, 사전검토까지는 금액을 넣지 않습니다.</p>' +
       '<div class="field"><label>퍼널 — 노출·문의·방문·협의·계약 중 끊기는 곳</label><input type="text" name="funnel" maxlength="600" value="' + esc(G.funnel || '') + '"' + dis + '></div>' +
       '<h3 class="fl-h3">8축 원인 진단</h3><div class="fl-axes">' + Object.keys(d.axes || {}).map(function (k) {
@@ -300,6 +343,22 @@
     var def = f.defs.forms[type];
     X.api('/api/center/forms', { project_id: X.D().project.id, action: 'create', form: type, title: def.name, gate: X.D().project.gate }).then(function (j) { if (j.ok) { st(X).docId = j.id; X.toast('양식 ' + def.no + ' 문서를 만들었습니다.'); X.load(true).then(function () { X.go('docs'); }); } });
   }
+  function docRow(X, g) {
+    var esc = X.esc, d = F(X).defs;
+    var x = g.top, def = d.forms[x.form] || { no: '', name: '' };
+    var pend = (X.D().approvals || []).filter(function (a) { return a.form_id && g.all.some(function (v) { return v.id === a.form_id; }) && a.status === 'pending'; });
+    return '<li><button type="button" data-doc="' + x.id + '"><span class="fd-no">' + def.no + '</span><span class="fd-main"><b>' + esc(x.title) + (x.version > 1 ? ' <em>v' + x.version + '</em>' : '') + '</b>' +
+      '<span>' + esc(def.name) + ' · ' + esc(gn(X, x.gate)) + (x.assignee_label ? ' · 작성 ' + esc(x.assignee_label) : '') + (pend.length ? ' · 확인 요청 ' + pend.length + '건' : '') + '</span></span>' +
+      statusChip(X, x) + (!X.isLandlord() && x.audience ? X.chip({ internal: '공백 내부', team: '참여자', all: '임대인 공개', direct: '1:1' }[x.audience], 'aud-' + x.audience) : '') + '<span class="fd-t">' + X.ago(x.updated_at || x.created_at) + '</span></button></li>';
+  }
+  // 자료 탭 위쪽에 보이는 '확인·작성 문서' 묶음 — 임대인·파트너는 문서를 따로 찾지 않고 자료에서 함께 봅니다
+  function docsBrief(X) {
+    var groups = latestByGroup(F(X).forms).filter(function (g) { return g.top.status !== 'void'; });
+    if (!groups.length) return '';
+    return '<div class="card fd-brief"><h2>확인·작성 문서 <small>' + groups.length + '건</small></h2><ul class="fd-list">' + groups.map(function (g) { return docRow(X, g); }).join('') + '</ul>' +
+      (X.isAdmin() ? '' : '<p class="muted-s" style="margin-top:10px">확인 요청이 온 문서는 열어서 승인하거나 수정 의견을 남겨 주세요. 문서의 확인은 진행 의사를 남기는 기록이고, 계약은 각 계약서로 따로 체결합니다.</p>') + '</div>';
+  }
+  function wireDocsBrief(el, X) { $$('.fd-brief [data-doc]', el).forEach(function (b) { b.onclick = function () { openDoc(X, +b.dataset.doc); }; }); }
   function docsTab(el, X) {
     var s = st(X), f = F(X);
     var doc = s.docId ? f.forms.filter(function (x) { return x.id === s.docId; })[0] : null;
@@ -308,9 +367,9 @@
     var esc = X.esc, d = f.defs, admin = X.isAdmin() && !X.ro(), groups = latestByGroup(f.forms);
     var html = '';
     if (admin) {
-      html += '<form class="card fl-newdoc" id="fd-new"><h2>새 문서 <small>파트너 워크북의 양식 8종</small></h2><div class="fd-types">' + Object.keys(d.forms).map(function (k) {
+      html += '<form class="card fl-newdoc" id="fd-new"><h2>새 문서 <small>필요한 양식만 골라 씁니다</small></h2><div class="fd-types">' + Object.keys(d.forms).map(function (k) {
         var x = d.forms[k];
-        return '<label class="fd-type"><input type="radio" name="form" value="' + k + '"' + (k === 'F1' ? ' checked' : '') + '><span><b>' + x.no + ' ' + esc(x.name) + '</b><em>' + x.gate + ' · ' + ({ gb: '공백 작성', l: '임대인 작성', p: '파트너 작성' }[x.who] || '') + '</em></span></label>';
+        return '<label class="fd-type"><input type="radio" name="form" value="' + k + '"' + (k === 'F1' ? ' checked' : '') + '><span><b>' + x.no + ' ' + esc(x.name) + '</b><em>' + esc(gn(X, x.gate)) + ' 단계 · ' + ({ gb: '공백 작성', l: '임대인 작성', p: '파트너 작성' }[x.who] || '') + '</em></span></label>';
       }).join('') + '</div><div class="pj-fgrid"><div class="field"><label>문서 이름</label><input type="text" name="title" maxlength="120" placeholder="비우면 양식 이름"></div>' +
         '<div class="field"><label>작성 담당 <span class="muted-s">담당 칸을 채울 사람</span></label><select name="assignee">' + optList(owners(X, true).filter(function (o) { return o[0] !== 'gb'; }), '') + '</select></div></div>' +
         '<button class="btn btn-ink btn-sm">만들기</button> <span class="muted-s">만든 뒤 내용을 채우고 공유·확인 요청을 보냅니다.</span></form>';
@@ -318,13 +377,7 @@
     else html += '<p class="muted-s" style="margin-bottom:14px">공유받은 문서와 작성을 맡은 문서입니다. 담당 칸을 채워 저장하면 공백에 알림이 갑니다.</p>';
     if (!groups.length) html += '<div class="pj-empty">' + (admin ? '아직 문서가 없습니다. 위에서 양식을 골라 만들어 보세요.' : '아직 공유된 문서가 없습니다.') + '</div>';
     else {
-      html += '<ul class="fd-list">' + groups.map(function (g) {
-        var x = g.top, def = d.forms[x.form] || { no: '', name: '' };
-        var pend = (X.D().approvals || []).filter(function (a) { return a.form_id && g.all.some(function (v) { return v.id === a.form_id; }) && a.status === 'pending'; });
-        return '<li><button type="button" data-doc="' + x.id + '"><span class="fd-no">' + def.no + '</span><span class="fd-main"><b>' + esc(x.title) + (x.version > 1 ? ' <em>v' + x.version + '</em>' : '') + '</b>' +
-          '<span>' + esc(def.name) + ' · ' + esc(x.gate || '') + (x.assignee_label ? ' · 작성 ' + esc(x.assignee_label) : '') + (pend.length ? ' · 확인 요청 ' + pend.length + '건' : '') + '</span></span>' +
-          statusChip(X, x) + (!X.isLandlord() && x.audience ? X.chip({ internal: '공백 내부', team: '참여자', all: '임대인 공개', direct: '1:1' }[x.audience], 'aud-' + x.audience) : '') + '<span class="fd-t">' + X.ago(x.updated_at || x.created_at) + '</span></button></li>';
-      }).join('') + '</ul>';
+      html += '<ul class="fd-list">' + groups.map(function (g) { return docRow(X, g); }).join('') + '</ul>';
     }
     el.innerHTML = html;
     $$('[data-doc]', el).forEach(function (b) { b.onclick = function () { s.docId = +b.dataset.doc; docsTab(el, X); window.scrollTo(0, 0); }; });
@@ -339,8 +392,8 @@
     var aps = (D.approvals || []).filter(function (a) { return a.form_id && group.some(function (v) { return v.id === a.form_id; }); });
     var mine = aps.filter(function (a) { return a.mine && a.status === 'pending' && a.form_id === doc.id; })[0];
     var scope = doc.edit; // 'all' | 'x' | null
-    var html = '<a class="back" href="#" id="fd-back">← 문서 목록</a><div class="card fd-doc"><div class="fd-head"><div><span class="fd-no big">양식 ' + def.no + '</span><h2>' + esc(doc.title) + (doc.version > 1 ? ' <em>v' + doc.version + '</em>' : '') + '</h2>' +
-      '<p class="muted-s">' + esc(def.name) + ' · ' + esc(doc.gate || '') + (doc.assignee_label ? ' · 작성 담당 ' + esc(doc.assignee_label) : '') + (doc.agreed_at ? ' · 확정 ' + X.day(doc.agreed_at) : '') + '</p></div><div class="fd-head-r">' + statusChip(X, doc) +
+    var html = '<a class="back" href="#" id="fd-back">← ' + (X.isAdmin() ? '문서 목록' : '자료') + '</a><div class="card fd-doc"><div class="fd-head"><div><span class="fd-no big">양식 ' + def.no + '</span><h2>' + esc(doc.title) + (doc.version > 1 ? ' <em>v' + doc.version + '</em>' : '') + '</h2>' +
+      '<p class="muted-s">' + esc(def.name) + ' · ' + esc(gn(X, doc.gate)) + (doc.assignee_label ? ' · 작성 담당 ' + esc(doc.assignee_label) : '') + (doc.agreed_at ? ' · 확정 ' + X.day(doc.agreed_at) : '') + '</p></div><div class="fd-head-r">' + statusChip(X, doc) +
       '<button type="button" class="btn btn-outline btn-sm" id="fd-print">인쇄</button></div></div>' +
       '<p class="fd-lead">' + esc(def.lead) + '</p>';
     if (mine) {
@@ -382,7 +435,7 @@
     el.innerHTML = html;
 
     var pid = D.project.id;
-    $('#fd-back', el).onclick = function (e) { e.preventDefault(); s.docId = null; docsTab(el, X); };
+    $('#fd-back', el).onclick = function (e) { e.preventDefault(); s.docId = null; if (X.isAdmin()) docsTab(el, X); else X.go('files'); };
     $('#fd-print', el).onclick = function () { printDoc(X, doc, def); };
     $$('[data-ver]', el).forEach(function (b) { b.onclick = function () { s.docId = +b.dataset.ver; docsTab(el, X); }; });
     var ff = $('#fd-form', el); if (ff && scope) ff.onsubmit = function (e) {
@@ -412,7 +465,7 @@
     var w = window.open('', '_blank'); if (!w) { X.toast('팝업이 막혀 인쇄 창을 열지 못했습니다.', true); return; }
     w.document.write('<!doctype html><html lang="ko"><meta charset="utf-8"><title>' + esc(doc.title) + '</title><style>body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141619;margin:32px;font-size:13px;line-height:1.6}h1{font-size:20px;margin:4px 0}' +
       '.k{color:#c33f11;font-weight:700;font-size:12px;letter-spacing:.04em}.m{color:#7a8087;font-size:12px}table{width:100%;border-collapse:collapse;margin:10px 0 16px}th,td{border:1px solid #cfd3d0;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f4f5f3;width:30%;font-weight:600}h2{font-size:14px;margin:18px 0 4px;border-left:3px solid #e5501c;padding-left:8px}.n{background:#f4f5f3;padding:10px;border-radius:6px}</style>' +
-      '<p class="k">공백 · 양식 ' + def.no + '</p><h1>' + esc(doc.title) + (doc.version > 1 ? ' v' + doc.version : '') + '</h1><p class="m">' + esc(P.code || '') + ' ' + esc(P.title) + ' · ' + esc(doc.gate || '') + ' · 출력 ' + X.today() + '</p><p>' + esc(def.lead) + '</p>' +
+      '<p class="k">공백 · 양식 ' + def.no + '</p><h1>' + esc(doc.title) + (doc.version > 1 ? ' v' + doc.version : '') + '</h1><p class="m">' + esc(P.code || '') + ' ' + esc(P.title) + ' · ' + esc(gn(X, doc.gate)) + ' · 출력 ' + X.today() + '</p><p>' + esc(def.lead) + '</p>' +
       def.sections.map(function (s) { return '<h2>' + esc(s.h) + '</h2><table>' + s.f.map(function (f) { return '<tr><th>' + esc(f[1]) + '</th><td>' + X.nl(doc.data[f[0]] || '') + '</td></tr>'; }).join('') + '</table>'; }).join('') +
       '<p class="n"><b>다음 절차</b> ' + esc(def.next) + '</p><p class="m">문서의 확인은 진행 의사를 남기는 기록입니다. 계약의 체결과 효력은 각 계약서에 따릅니다.</p></html>');
     w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 300);
@@ -484,5 +537,6 @@
   }
 
   function openDoc(X, id) { st(X).docId = id; X.go('docs'); }
-  window.GBFlow = { openDoc: openDoc, rail: rail, wireRail: wireRail, landlordStatus: landlordStatus, teamStatus: teamStatus, tabs: { flow: flowTab, docs: docsTab, match: matchTab }, openFormOfType: openFormOfType };
+  window.GBFlow = { openDoc: openDoc, rail: rail, wireRail: wireRail, landlordStatus: landlordStatus, nowCard: nowCard, wireNow: wireNow, stepTasks: stepTasks, wireStepTasks: wireStepTasks,
+    docsBrief: docsBrief, wireDocsBrief: wireDocsBrief, tabs: { flow: flowTab, docs: docsTab, match: matchTab, diag: diagTab }, openFormOfType: openFormOfType };
 })();

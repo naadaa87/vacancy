@@ -172,7 +172,7 @@
       if (C && C.counts.approvals_new) todo.push(['amber', '<a href="#/projects">확인 요청 응답 도착 ' + C.counts.approvals_new + '건</a>', '최근 7일 안에 임대인·파트너가 승인·수정 요청·보류로 응답했습니다.']);
       if (C && C.counts.claims) todo.push(['amber', '<a href="#/finance">파트너 지급 요청 ' + C.counts.claims + '건</a>', '금액을 확인하고 지급 일정을 확정해 주세요.']);
       if (C && C.week_events && C.week_events.length) todo.push(['', '<a href="#/calendar">7일 안의 일정 ' + C.week_events.length + '건</a>', esc(C.week_events.slice(0, 2).map(function (e) { return e.date.slice(5).replace('-', '/') + (e.time ? ' ' + e.time : '') + ' ' + e.title; }).join(' · '))]);
-      if (C && C.counts.overdue) todo.push(['amber', '<a href="#/projects">기한이 지난 추진사항 ' + C.counts.overdue + '건</a>', '담당 파트너에게 확인하거나 기한을 조정해 주세요.']);
+      if (C && C.counts.overdue) todo.push(['amber', '<a href="#/projects">기한이 지난 할 일 ' + C.counts.overdue + '건</a>', '담당 파트너에게 확인하거나 기한을 조정해 주세요.']);
       if (C && C.counts.stale) todo.push(['', '<a href="#/projects">2주 넘게 움직임이 없는 프로젝트 ' + C.counts.stale + '건</a>', '진행 상황을 한 줄이라도 남겨 두면 임대인이 안심합니다.']);
       var LW = j.link_waiting || [];
       if (LW.length) todo.push(['amber', '<a href="#/' + LW[0].kind + '/' + LW[0].id + '">임대인센터 연결 대기 ' + LW.length + '명</a>', esc(LW.slice(0, 3).map(function (x) { return x.name + '(' + x.email + ')'; }).join(', ')) + ' — 명단과 같은 이메일로 가입했습니다. 본인이 맞는지 확인한 뒤 상세 화면의 ‘회원 계정 연결’에서 연결해 주세요.']);
@@ -682,7 +682,7 @@
   var W = window.GBWork;
   var PROLE = G.ROLES, PKIND = G.KINDS;
   var ACTIVE = ['intake', 'diagnosis', 'proposal', 'contract', 'execution', 'closing'];
-  function pstage(s) { return '<span class="st ps-' + s + '">' + esc(G.STAGE[s] || s) + '</span>'; }
+  function pstage(s) { return '<span class="st ps-' + s + '">' + esc((s === 'hold' || s === 'dropped' ? G.STAGE[s] : G.STAGE_EXT[s]) || s) + '</span>'; }
   function kindChips(k) { return String(k || '').split(',').filter(Boolean).map(function (x) { return '<span class="pj-chip kind">' + esc(PKIND[x] || x) + '</span>'; }).join(' '); }
   function bar(done, total) { var p = total ? Math.round(done / total * 100) : 0; return '<div class="pbar"><i style="width:' + p + '%"></i></div><span class="age">' + done + '/' + total + '</span>'; }
   var VIEW_MODE = 'list';
@@ -709,7 +709,7 @@
         '<div class="acts"><a class="btn btn-outline btn-sm" href="#/calendar">전체 일정</a><a class="btn btn-outline btn-sm" href="#/finance">정산 현황</a><a class="btn btn-primary btn-sm" href="#/project/new">새 프로젝트</a></div></div>' +
         '<div class="kpis"><a class="kpi" href="#/projects?g=active"><div class="l">진행 중 프로젝트</div><div class="v">' + (cnt.active || 0) + '</div><div class="s">전체 ' + (cnt.total || 0) + '건</div></a>' +
           '<div class="kpi' + ((cnt.pending || 0) + (cnt.waiting || 0) ? ' hot' : '') + '"><div class="l">확인·답변 대기</div><div class="v">' + ((cnt.pending || 0) + (cnt.waiting || 0)) + '</div><div class="s">답변 대기 문의 ' + (cnt.waiting || 0) + ' · 공개 승인 ' + (cnt.pending || 0) + '</div></div>' +
-          '<div class="kpi' + (cnt.overdue ? ' hot' : '') + '"><div class="l">기한 지난 추진사항</div><div class="v">' + (cnt.overdue || 0) + '</div><div class="s">7일 안에 기한 ' + (cnt.due_soon || 0) + '건</div></div>' +
+          '<div class="kpi' + (cnt.overdue ? ' hot' : '') + '"><div class="l">기한 지난 할 일</div><div class="v">' + (cnt.overdue || 0) + '</div><div class="s">7일 안에 기한 ' + (cnt.due_soon || 0) + '건</div></div>' +
           '<a class="kpi" href="#/finance"><div class="l">받을 돈 (예정·청구)</div><div class="v sm">' + (C.ok ? G.won(C.money.in_plan) : '-') + '</div><div class="s">줄 돈 ' + (C.ok ? G.won(C.money.out_plan) : '-') + '</div></a></div>' +
         (todo.length ? '<div class="card" style="margin-bottom:14px"><h2>확인할 일 <small>' + todo.length + '건</small></h2><ul class="todo">' + todo.map(function (t) { return '<li><span class="dot ' + t[0] + '"></span><div>' + t[1] + '<p>' + t[2] + '</p></div></li>'; }).join('') + '</ul></div>' : '') +
         '<div class="pills" id="pj-g"></div><div class="fbar"><select id="pj-k"><option value="">의뢰 유형 전체</option>' + Object.keys(PKIND).map(function (k) { return '<option value="' + k + '">' + PKIND[k] + '</option>'; }).join('') + '</select>' +
@@ -747,7 +747,7 @@
         box.innerHTML = '<div class="tbl-wrap"><table class="tbl pj-ptbl"><thead><tr><th>코드</th><th>프로젝트</th><th>임대인</th><th>단계</th><th>참여 파트너</th><th>진행</th><th>확인</th><th>최근 활동</th></tr></thead><tbody>' +
           (rows.length ? rows.map(function (x) {
             return '<tr data-id="' + x.id + '"><td class="nw"><span class="pj-code">' + esc(x.code || '') + '</span>' + (x.priority === 'high' ? '<br><span class="st st-new">중요</span>' : '') + '</td><td class="pj-ptitle"><b>' + esc(x.title) + '</b><div class="age">' + esc(x.address || '') + '</div><div class="pj-pk">' + kindChips(x.kinds) + '</div>' + (x.next_action ? '<div class="age">다음: ' + esc(x.next_action) + '</div>' : '') + '</td>' +
-              '<td class="nw">' + esc(x.landlord_name || '-') + (x.landlord_name ? '<div class="age">' + (x.landlord_access ? (x.landlord_user ? '센터 연결' : '가입 전') : '열람 꺼짐') + '</div>' : '') + '</td><td class="nw">' + pstage(x.stage) + (x.gate ? '<div class="age">' + esc(x.gate + ' ' + (G.GATE_NAMES[x.gate] || '')) + (x.gate_total ? ' ' + x.gate_done + '/' + x.gate_total : '') + '</div>' : '') + (x.next_due ? '<div class="age">안내일 ' + esc(x.next_due) + '</div>' : '') + (x.ball_l ? '<div class="age" style="color:var(--point-dark)">임대인 차례 ' + x.ball_l + '</div>' : '') + '</td>' +
+              '<td class="nw">' + esc(x.landlord_name || '-') + (x.landlord_name ? '<div class="age">' + (x.landlord_access ? (x.landlord_user ? '센터 연결' : '가입 전') : '열람 꺼짐') + '</div>' : '') + '</td><td class="nw">' + pstage(x.stage) + (x.gate ? '<div class="age">' + esc(G.GATE_NAMES[x.gate] || '') + (x.gate_total ? ' ' + x.gate_done + '/' + x.gate_total : '') + '</div>' : '') + (x.next_due ? '<div class="age">안내일 ' + esc(x.next_due) + '</div>' : '') + (x.ball_l ? '<div class="age" style="color:var(--point-dark)">임대인 차례 ' + x.ball_l + '</div>' : '') + '</td>' +
               '<td class="ellipsis" title="' + esc(x.member_names || '') + '">' + esc(x.member_names || '-') + '</td><td class="nw pcell">' + bar(x.tasks_done, x.tasks_total) + '</td><td class="nw">' + flags(x) + '</td><td class="nw"><span class="age">' + ago(x.updated_at || x.created_at) + '</span></td></tr>';
           }).join('') : '<tr class="empty-row"><td colspan="8">조건에 맞는 프로젝트가 없습니다.</td></tr>') + '</tbody></table></div>';
         $$('#pj-list tr[data-id]').forEach(function (tr) { tr.onclick = function () { location.hash = '#/project/' + tr.dataset.id; }; });
@@ -785,12 +785,13 @@
             '<label><input type="radio" name="lmode" value="pick"' + (lls.length ? '' : ' disabled') + '><div><b>등록된 임대인 선택</b><span>' + (lls.length ? lls.length + '명 등록됨' : '등록된 임대인이 없습니다') + '</span><select name="landlord_id"><option value="">선택</option>' + lls.map(function (l) { return '<option value="' + l.id + '">' + esc(l.name + (l.company ? ' · ' + l.company : '') + (l.email ? ' (' + l.email + ')' : '')) + '</option>'; }).join('') + '</select></div></label>' +
             '<label><input type="radio" name="lmode" value="none"><div><b>나중에 연결</b><span>매입 의뢰처럼 아직 건물주가 정해지지 않은 경우</span></div></label>' +
           '</div></div>' +
-          '<div class="card"><h2>시작 설정</h2><div class="pj-fgrid"><div class="field"><label>시작 단계</label><select name="gate">' + PD.gates.slice(0, 6).map(function (g) { return '<option value="' + g.id + '"' + (g.id === 'G1' ? ' selected' : '') + '>' + g.id + ' ' + esc(g.name) + ' (임대인: ' + esc(g.cust) + ')</option>'; }).join('') + '</select></div>' +
-            '<div class="field"><label>의뢰 목적</label><select name="purpose"><option value="">선택</option>' + Object.keys(PD.purposes || {}).map(function (k) { return '<option value="' + k + '">' + k + ' ' + esc(PD.purposes[k]) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="card"><h2>시작 설정</h2><div class="pj-fgrid"><div class="field"><label>시작 단계</label><select name="gate">' + PD.gates.slice(0, 6).map(function (g) { var sp = (PD.steps || []).filter(function (x) { return x.gates.indexOf(g.id) > -1; })[0]; return '<option value="' + g.id + '"' + (g.id === 'G1' ? ' selected' : '') + '>' + esc((sp ? sp.label + ' · ' : '') + g.name) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="field"><label>의뢰 목적</label><select name="purpose"><option value="">선택</option>' + Object.keys(PD.purposes || {}).map(function (k) { return '<option value="' + k + '">' + esc(PD.purposes[k]) + '</option>'; }).join('') + '</select></div>' +
             '<div class="field"><label>담당 PM</label><input type="text" name="pm" maxlength="60" value="' + esc((ME && ME.name) || '') + '"></div>' +
             '<div class="field"><label>중요도</label><select name="priority"><option value="normal">보통</option><option value="high">중요</option><option value="low">낮음</option></select></div>' +
             '<div class="field"><label>시작일</label><input type="date" name="start_date" value="' + G.today() + '"></div><div class="field"><label>목표일</label><input type="date" name="due_date"></div></div>' +
-            '<label class="pj-switch"><input type="checkbox" name="template" checked><span>시작 단계의 기본 업무와 유형별 추진사항·임대인 요청 자료 넣기</span></label>' +
+            '<label class="pj-switch"><input type="checkbox" name="template" checked><span>시작 단계의 핵심 할 일 넣기 <em class="muted-s">단계마다 두세 개만 들어갑니다</em></span></label>' +
+            '<label class="pj-switch" style="margin-top:0"><input type="checkbox" name="template_detail"><span>의뢰 유형별 세부 항목·요청 자료도 함께 넣기 <em class="muted-s">나중에 ‘할 일’에서도 넣을 수 있습니다</em></span></label>' +
             '<label class="pj-switch" style="margin-top:0"><input type="checkbox" name="landlord_access" checked><span>임대인이 임대인센터에서 볼 수 있게 하기</span></label>' +
             '<div class="field"><label>내부 메모 <span class="muted-s">(관리자만)</span></label><textarea name="internal_memo" rows="2" style="min-height:60px"></textarea></div>' +
             '<button class="btn btn-primary btn-lg btn-block">프로젝트 만들기</button><p class="muted-s" id="np-from" style="margin-top:10px"></p></div>' +
@@ -812,7 +813,7 @@
         e.preventDefault();
         var b = { title: E.title.value, address: E.address.value, building_name: E.building_name.value, scale: E.scale.value, vacancy: E.vacancy.value, request: E.request.value, goal: E.goal.value, finance: E.finance.value,
           kinds: $$('#np-kinds input:checked').map(function (c) { return c.value; }), gate: E.gate.value, purpose: E.purpose.value, pm: E.pm.value, priority: E.priority.value, start_date: E.start_date.value, due_date: E.due_date.value,
-          template: E.template.checked, landlord_access: E.landlord_access.checked, internal_memo: E.internal_memo.value, inquiry_id: p.inquiry || null };
+          template: E.template.checked, template_detail: E.template.checked && E.template_detail.checked, landlord_access: E.landlord_access.checked, internal_memo: E.internal_memo.value, inquiry_id: p.inquiry || null };
         if (E.lmode.value === 'new' && E.l_name.value.trim()) b.landlord = { name: E.l_name.value, kind: E.l_kind.value, phone: E.l_phone.value, email: E.l_email.value };
         if (E.lmode.value === 'pick') { if (!E.landlord_id.value) { toast('임대인을 선택해 주세요.', true); return; } b.landlord_id = +E.landlord_id.value; }
         var btn = $('button.btn-primary', f); btn.disabled = true;
@@ -1007,9 +1008,9 @@
   function calendarAll() {
     setTitle('전체 일정');
     var today = G.today(), data = [], pid = '', types = { event: 1, task: 1, approval: 1, money: 1, lease: 1 }, cal = null, seq = SEQ;
-    var TL = { event: '일정', task: '추진사항 기한', approval: '확인 요청 기한', money: '정산 예정일', lease: '임대차 만기' };
+    var TL = { event: '일정', task: '할 일 기한', approval: '확인 요청 기한', money: '정산 예정일', lease: '임대차 만기' };
     var tabOf = { event: 'schedule', task: 'tasks', approval: 'approvals', money: 'money', lease: 'building' };
-    view.innerHTML = '<div class="v-head"><div><h1>전체 일정</h1><p>모든 프로젝트의 일정, 추진사항 기한, 확인 요청 기한, 정산 예정일, 임대차 만기를 한 달 단위로 봅니다. 일정 등록은 각 프로젝트의 일정 탭에서 합니다.</p></div>' +
+    view.innerHTML = '<div class="v-head"><div><h1>전체 일정</h1><p>모든 프로젝트의 일정, 할 일 기한, 확인 요청 기한, 정산 예정일, 임대차 만기를 한 달 단위로 봅니다. 일정 등록은 각 프로젝트의 일정 탭에서 합니다.</p></div>' +
       '<div class="acts"><a class="btn btn-outline btn-sm" href="/api/center/agenda?ics=1">캘린더 파일(.ics) 받기</a></div></div>' +
       '<div class="fbar"><select id="ca-p"><option value="">프로젝트 전체</option></select><div class="ca-types" id="ca-t">' + Object.keys(TL).map(function (k) { return '<label class="pj-mini"><input type="checkbox" value="' + k + '" checked> ' + TL[k] + '</label>'; }).join('') + '</div></div>' +
       '<div class="card"><div id="ca-box"><p class="muted-s">불러오는 중…</p></div></div>';
@@ -1042,7 +1043,7 @@
      운영 보드 · 파트너 수요(RQ) · 실무 자료실 · 진행 기준 (2026-12)
      ========================================================================== */
   var GN = (window.GBProject || {}).GATE_NAMES || {};
-  function gchip(g) { return g ? '<span class="pj-chip kind">' + esc(g) + (GN[g] ? ' ' + esc(GN[g]) : '') + '</span>' : ''; }
+  function gchip(g) { return g ? '<span class="pj-chip kind">' + esc(GN[g] || g) + '</span>' : ''; }
   function rowsTable(cols, rows, empty) {
     return '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
       (rows.length ? rows.join('') : '<tr class="empty-row"><td colspan="' + cols.length + '">' + (empty || '없습니다.') + '</td></tr>') + '</tbody></table></div>';
@@ -1286,15 +1287,15 @@
       if (!d.ok) { view.innerHTML = '<p class="muted-s">' + errText(d) + '</p>'; return; }
       var WHO = { gb: '공백', l: '임대인', p: '파트너' }, VIS = { all: '임대인에게도 보임', team: '참여자', internal: '공백 내부' };
       var tbl = function (head, rows) { return '<div class="tbl-wrap"><table class="tbl pg-tbl"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; };
-      view.innerHTML = '<div class="v-head"><div><h1>진행 기준</h1><p>한 건의 공실 프로젝트를 접수부터 사후관리까지 같은 순서, 같은 기록으로 움직이는 기준입니다. 건물주 트랙(G0~G8)과 파트너 트랙(K0~K6)이 매칭(MT)에서 만나고, 임대인에게는 일곱 단계의 쉬운 상태로 보입니다.</p></div>' +
+      view.innerHTML = '<div class="v-head"><div><h1>진행 기준</h1><p>한 건의 공실 프로젝트를 접수부터 사후관리까지 같은 순서, 같은 기록으로 움직이는 기준입니다. 프로젝트 화면에는 다섯 단계와 핵심 할 일만 보이고, 여기 있는 세부 단계(G0~G8)·양식·진단·매칭 기준은 필요한 프로젝트에서만 골라 씁니다.</p></div>' +
         '<div class="acts"><button type="button" class="btn btn-outline btn-sm" onclick="window.print()">인쇄</button><a class="btn btn-outline btn-sm" href="#/kb">실무 자료실</a><a class="btn btn-primary btn-sm" href="#/ops">운영 보드</a></div></div>' +
-        '<nav class="pg-toc">' + [['pg-g', '건물주 트랙 G0~G8'], ['pg-c', '임대인에게 보이는 상태'], ['pg-k', '파트너 트랙 K0~K6'], ['pg-m', '매칭 필수조건·점수'], ['pg-d', '진단 기준'], ['pg-r', '결정 권한'], ['pg-o', '공개 수준'], ['pg-a', '운영 주기·지표'], ['pg-f', '양식 8종']].map(function (x) { return '<a href="#" data-to="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
-        '<section class="card" id="pg-g"><h2>건물주 트랙 G0~G8 <small>단계마다 남길 기록과 결정권자가 정해져 있습니다</small></h2>' +
+        '<nav class="pg-toc">' + [['pg-g', '세부 단계 G0~G8'], ['pg-c', '화면에 보이는 다섯 단계'], ['pg-k', '파트너 트랙 K0~K6'], ['pg-m', '매칭 필수조건·점수'], ['pg-d', '진단 기준'], ['pg-r', '결정 권한'], ['pg-o', '공개 수준'], ['pg-a', '운영 주기·지표'], ['pg-f', '양식 8종']].map(function (x) { return '<a href="#" data-to="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>' +
+        '<section class="card" id="pg-g"><h2>세부 단계 G0~G8 <small>단계마다 남길 기록과 결정권자가 정해져 있습니다</small></h2>' +
           d.gates.map(function (g) {
-            return '<details class="pg-gate"><summary><b>' + g.id + ' ' + esc(g.name) + '</b><span>임대인: ' + esc(g.cust) + ' · ' + esc(g.sub) + '</span></summary><dl class="fl-def"><dt>목표</dt><dd>' + esc(g.aim) + '</dd><dt>남길 기록</dt><dd>' + esc(g.record) + '</dd><dt>결정</dt><dd>' + esc(g.decide) + '</dd><dt>회신 문서</dt><dd>' + esc(g.out) + '</dd>' +
-              '<dt>임대인 안내</dt><dd>' + esc(g.l_now) + ' ' + esc(g.l_todo) + '</dd></dl>' + tbl(['기본 업무', '담당', '공개'], g.items.map(function (i) { return [esc(i.t) + (i.form ? ' <span class="pj-chip doc">양식 ' + d.forms[i.form].no + '</span>' : ''), WHO[i.who], VIS[i.vis]]; })) + '</details>';
+            return '<details class="pg-gate"><summary><b>' + g.id + ' ' + esc(g.name) + '</b><span>' + esc(((d.steps || []).filter(function (x) { return x.gates.indexOf(g.id) > -1; })[0] || {}).label || '') + ' 단계 · 임대인 화면: ' + esc(g.sub) + '</span></summary><dl class="fl-def"><dt>목표</dt><dd>' + esc(g.aim) + '</dd><dt>남길 기록</dt><dd>' + esc(g.record) + '</dd><dt>결정</dt><dd>' + esc(g.decide) + '</dd><dt>회신 문서</dt><dd>' + esc(g.out) + '</dd>' +
+              '<dt>임대인 안내</dt><dd>' + esc(g.l_now) + ' ' + esc(g.l_todo) + '</dd></dl>' + tbl(['할 일', '담당', '공개'], g.items.map(function (i) { return [(i.core ? '<span class="pj-chip kind">핵심</span> ' : '') + esc(i.t) + (i.form ? ' <span class="pj-chip doc">양식 ' + d.forms[i.form].no + '</span>' : ''), WHO[i.who], VIS[i.vis]]; })) + '</details>';
           }).join('') + '<p class="muted-s" style="margin-top:10px">보류에는 질문, 책임자, 결정일, 재개 조건이 함께 있어야 합니다. 임대 계약, 문 여는 날, 첫 입금, 과업 완료는 각각 날짜를 따로 남깁니다.</p></section>' +
-        '<section class="card" id="pg-c"><h2>임대인에게 보이는 상태</h2>' + tbl(['상태', '설명', '내부 단계'], d.cust.map(function (c) { return [esc(c.label), esc(c.note), d.gates.filter(function (g) { return g.stage === c.stage; }).map(function (g) { return g.id; }).join(', ')]; })) +
+        '<section class="card" id="pg-c"><h2>화면에 보이는 다섯 단계 <small>임대인·파트너·관리자가 같이 봅니다</small></h2>' + tbl(['단계', '설명', '세부 단계'], (d.steps || []).map(function (c) { return [esc(c.label), esc(c.note), d.gates.filter(function (g) { return c.gates.indexOf(g.id) > -1; }).map(function (g) { return g.id + ' ' + esc(g.name); }).join(' · ')]; })) +
           '<p class="muted-s" style="margin-top:10px">「자료 보완」「답변 대기」는 단계와 따로 표시합니다. 보류는 “잠시 멈춤”으로 보이고 사유·재개 조건·다음 안내일이 함께 나갑니다.</p>' +
           '<h3 class="pj-h3">진행 경로 (G3에서 결정)</h3>' + tbl(['경로', '비교할 것'], Object.keys(d.routes).map(function (k) { return [esc(d.routes[k].label), esc(d.routes[k].note)]; })) + '</section>' +
         '<section class="card" id="pg-k"><h2>파트너 트랙 K0~K6 <small>회사(PT)·요청(RQ)·제안을 따로 둡니다</small></h2>' + tbl(['단계', '남길 기록'], d.kstages.map(function (k) { return ['<b>' + k.id + ' ' + esc(k.name) + '</b>', esc(k.record)]; })) + '</section>' +

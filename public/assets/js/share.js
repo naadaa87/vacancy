@@ -46,10 +46,12 @@
       '<form id="pin-form" autocomplete="off" novalidate><label for="pin" class="sr">휴대폰 번호 뒤 4자리</label>' +
       '<input class="pin" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off">' +
       '<label class="agree"><input type="checkbox" id="agree"><span>이 자료를 외부에 전달하지 않고, 임대인께 직접 연락하지 않겠습니다.</span></label>' +
-      '<button class="btn pri" id="go" type="submit">열람하기</button><p class="g-msg" id="g-msg" role="status" aria-live="polite"></p><div class="g-choices" id="g-choices"></div></form>';
+      '<button class="btn pri" id="go" type="submit">열람하기</button><p class="g-msg" id="g-msg" role="status" aria-live="polite"></p><div class="g-choices" id="g-choices"></div></form>' +
+      '<div class="g-apply"><p>열람 권한이 없으신가요?</p><button type="button" class="btn" id="to-apply">열람 신청하기</button></div>';
     var pin = $('#pin'), msg = $('#g-msg');
     pin.addEventListener('input', function () { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); msg.textContent = ''; $('#g-choices').innerHTML = ''; });
     $('#pin-form').addEventListener('submit', function (e) { e.preventDefault(); unlock(null); });
+    $('#to-apply').onclick = applyScreen;
     setTimeout(function () { pin.focus(); }, 50);
   }
   function unlock(viewerId) {
@@ -70,6 +72,41 @@
       msg.textContent = j.message || (j.error === 'network' ? '연결이 원활하지 않습니다. 다시 시도해 주세요.' : '확인하지 못했습니다. 다시 시도해 주세요.');
       pin.select();
     });
+  }
+
+  /* ---------- 열람 신청 (등록되지 않은 분) ---------- */
+  var ROLES = ['중개사·중개법인', '리테일·입점 담당', '프랜차이즈 점포개발', '운영·위탁 파트너', '투자·자산운용', '시공·인테리어', '기타'];
+  function applyScreen() {
+    gate.hidden = false; app.hidden = true;
+    gbody.innerHTML = (REGION ? '<p class="g-region">' + esc(REGION) + '</p>' : '') + '<h1' + (REGION ? ' class="has-region"' : '') + '>열람 신청</h1>' +
+      '<p class="g-sub">공백 담당자가 확인한 뒤 승인하면, 적어 주신 휴대폰 번호 뒤 4자리로 이 자료를 보실 수 있습니다.</p>' +
+      '<form id="ap-form" class="ap" novalidate>' +
+      '<label for="ap-name">이름</label><input id="ap-name" maxlength="40" autocomplete="name" required>' +
+      '<label for="ap-company">소속 <span>회사·브랜드</span></label><input id="ap-company" maxlength="60" autocomplete="organization" required>' +
+      '<label for="ap-role">역할</label><select id="ap-role" required><option value="">골라 주세요</option>' + ROLES.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select>' +
+      '<label for="ap-phone">휴대폰 번호</label><input id="ap-phone" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required>' +
+      '<label for="ap-msg">문의 사항 <span>선택</span></label><textarea id="ap-msg" rows="3" maxlength="1000" placeholder="예: 8층 학원 입점을 검토하고 있습니다. 누구에게 링크를 받으셨는지도 적어 주시면 빨리 확인됩니다."></textarea>' +
+      '<label class="agree"><input type="checkbox" id="ap-agree"><span>열람 신청 확인과 연락을 위해 이름·소속·역할·휴대폰 번호·문의 내용을 수집하고, 공유가 끝난 뒤 1년간 보관하는 데 동의합니다. 동의하지 않으면 신청할 수 없습니다.</span></label>' +
+      '<button class="btn pri" id="ap-go" type="submit">신청 보내기</button><p class="g-msg" id="ap-msg-st" role="status" aria-live="polite"></p>' +
+      '<button type="button" class="linkbtn g-back" id="ap-back">← 4자리 입력으로 돌아가기</button></form>';
+    $('#ap-back').onclick = pinScreen;
+    $('#ap-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var st = $('#ap-msg-st'), go = $('#ap-go');
+      var b = { code: code, name: $('#ap-name').value.trim(), company: $('#ap-company').value.trim(), role: $('#ap-role').value, phone: $('#ap-phone').value, message: $('#ap-msg').value.trim(), agree: $('#ap-agree').checked };
+      if (!b.name || !b.company || !b.role) { st.textContent = '이름, 소속, 역할을 채워 주세요.'; return; }
+      if (!/^01\d{8,9}$/.test(b.phone.replace(/\D/g, ''))) { st.textContent = '휴대폰 번호를 확인해 주세요.'; $('#ap-phone').focus(); return; }
+      if (!b.agree) { st.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+      go.disabled = true; go.textContent = '보내는 중…';
+      req('POST', '/api/share/apply', b).then(function (j) {
+        go.disabled = false; go.textContent = '신청 보내기';
+        if (!j.ok) { st.textContent = j.message || '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; return; }
+        gbody.innerHTML = (REGION ? '<p class="g-region">' + esc(REGION) + '</p>' : '') + '<div class="g-state' + (REGION ? ' has-region' : '') + '"><h1>열람 신청을 받았습니다</h1><p class="g-sub">' + esc(b.name) + ' 님, 공백 담당자가 확인한 뒤 승인하면 연락드리겠습니다. 승인되면 이 링크에서 휴대폰 번호 뒤 4자리(' + esc(b.phone.replace(/\D/g, '').slice(-4)) + ')를 넣어 보실 수 있습니다.</p>' +
+          '<button type="button" class="btn" id="ap-done">4자리 입력 화면으로</button></div>';
+        $('#ap-done').onclick = pinScreen;
+      });
+    });
+    setTimeout(function () { $('#ap-name').focus(); }, 50);
   }
 
   function start() {

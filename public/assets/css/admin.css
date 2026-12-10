@@ -552,3 +552,14 @@ th[aria-sort="descending"] .th-sort::after { content: " ↓"; color: var(--point
 .shx-file-top select { width: auto; }
 .shx-file-a { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 600px) { .shx-file { grid-template-columns: 1fr; } .shx-file img { width: 100%; height: auto; aspect-ratio: 4/3; } }
+
+.shx-req { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; }
+.shx-req.wait { border-color: #e5501c; }
+.shx-req p { margin-top: 4px; }
+.shx-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.shx-filter input, .shx-filter select { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 8px 10px; }
+.shx-filter input { flex: 1 1 240px; }
+.shx-open > td { background: var(--paper-2); padding: 16px !important; }
+.shx-h3 { font-size: var(--fs-sm); font-weight: 700; margin: 4px 0 8px; }
+.shx-h3 + .mini-list, .mini-list + .shx-h3 { margin-top: 8px; }
+.shx-open input, .shx-open select, .shx-open textarea { width: 100%; font: inherit; font-size: var(--fs-sm); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 8px 10px; background: #fff; }

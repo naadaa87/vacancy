@@ -14,12 +14,13 @@
  *   file_update {file_id, kind?, title?, caption?} · file_order {id, ids[]} · file_delete {file_id}
  *   file_import {id, pfile_id, kind?}      프로젝트 자료실의 사진·도면을 가져오기
  *   import {id, bundle}                    꾸러미(.json: 내용·연락처·사진·열람자) 불러오기
+ *   req_approve {request_id} · req_reject {request_id, reason} · req_delete {request_id}   열람 신청 처리
  *   regen {id}                             링크 주소 새로 만들기 (예전 주소와 열람 기기 모두 끊김)
  *   delete {id}
  */
 import { handle, readJson, json, HttpError, requireAdmin, clip, nowIso, saveFile, deleteFileChunks, MAX_FILE_BYTES } from '../../../lib/server.js';
 import { normPhone, todayKst } from '../../../lib/center.js';
-import { sdb, uniqueCode, cleanContent, cleanContact, contentFromProject, parseJson, LINK_STATUS, FILE_KINDS, DEFAULT_CONTACT, toId, maskPhone } from '../../../lib/share.js';
+import { sdb, uniqueCode, cleanContent, cleanContact, contentFromProject, parseJson, LINK_STATUS, FILE_KINDS, DEFAULT_CONTACT, toId, maskPhone, upsertContact } from '../../../lib/share.js';
 
 const LIST_SQL = `SELECT l.id, l.code, l.title, l.status, l.expires, l.project_id, l.created_at, l.updated_at, p.code pcode, p.title ptitle,
   (SELECT COUNT(*) FROM share_viewers v WHERE v.link_id = l.id AND v.status = 'active') viewers,
@@ -27,7 +28,8 @@ const LIST_SQL = `SELECT l.id, l.code, l.title, l.status, l.expires, l.project_i
   (SELECT COUNT(*) FROM share_views w WHERE w.link_id = l.id) views,
   (SELECT COUNT(*) FROM share_viewers v WHERE v.link_id = l.id AND v.level = '적극 검토') hot,
   (SELECT COUNT(*) FROM share_msgs m WHERE m.link_id = l.id AND m.author = 'viewer' AND m.done_at IS NULL) open_msgs,
-  (SELECT MAX(v.last_at) FROM share_viewers v WHERE v.link_id = l.id) last_at
+  (SELECT MAX(v.last_at) FROM share_viewers v WHERE v.link_id = l.id) last_at,
+  (SELECT COUNT(*) FROM share_requests r WHERE r.link_id = l.id AND r.status = 'pending') pending
   FROM share_links l LEFT JOIN projects p ON p.id = l.project_id`;
 
 const addDays = (n) => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10);
@@ -58,7 +60,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
   if (id) {
     const l = await linkById(DB, id);
     const project = l.project_id ? await DB.prepare(`SELECT id, code, title, address, building_name FROM projects WHERE id = ?1`).bind(l.project_id).first() : null;
-    const [vR, fR, mR, wR, aR, pfR, ptR] = await DB.batch([
+    const [vR, fR, mR, wR, aR, pfR, ptR, rR] = await DB.batch([
       DB.prepare(`SELECT v.*,
           (SELECT COUNT(*) FROM share_msgs m WHERE m.viewer_id = v.id AND m.author = 'viewer') msgs,
           (SELECT COALESCE(SUM((julianday(w.last_at) - julianday(w.started_at)) * 86400), 0) FROM share_views w WHERE w.viewer_id = v.id) secs
@@ -69,6 +71,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
       DB.prepare(`SELECT ok, COUNT(*) n FROM share_attempts WHERE link_id = ?1 AND at > ?2 GROUP BY ok`).bind(l.id, new Date(Date.now() - 7 * 864e5).toISOString()),
       DB.prepare(`SELECT id, name, mime, size, category, created_at FROM project_files WHERE project_id = ?1 AND mime LIKE 'image/%' ORDER BY id DESC LIMIT 100`).bind(l.project_id || 0),
       DB.prepare(`SELECT id, name, company, phone FROM partners WHERE status = 'active' AND phone IS NOT NULL AND phone != '' ORDER BY company, name`),
+      DB.prepare(`SELECT r.*, v.status vstatus FROM share_requests r LEFT JOIN share_viewers v ON v.link_id = r.link_id AND v.phone = r.phone WHERE r.link_id = ?1 ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END, r.id DESC LIMIT 300`).bind(l.id),
     ]);
     const att = { ok: 0, fail: 0 }; for (const r of aR.results || []) att[r.ok ? 'ok' : 'fail'] = r.n;
     return json({
@@ -76,7 +79,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
       link: { ...l, content: { ...DEFAULT_TITLES, ...cleanContent(parseJson(l.content, {})) }, contact: cleanContact(parseJson(l.contact, DEFAULT_CONTACT)) },
       project, viewers: (vR.results || []).map(v => ({ ...v, phone_masked: maskPhone(v.phone), secs: Math.round(v.secs || 0) })),
       files: fR.results || [], msgs: (mR.results || []).map(m => ({ ...m, meta: parseJson(m.meta, null) })), views: wR.results || [], attempts: att,
-      project_files: pfR.results || [], partners: ptR.results || [],
+      project_files: pfR.results || [], partners: ptR.results || [], requests: rR.results || [],
     });
   }
   const pid = toId(q.get('project_id'));
@@ -157,6 +160,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
         .bind(l.id, toId(b.partner_id) || null, name, company, phone, phone.slice(-4), note, now).run();
       id = r.meta.last_row_id;
     }
+    await upsertContact(DB, { phone, name, company, source: 'viewer' });
     const dup = await DB.prepare(`SELECT COUNT(*) n FROM share_viewers WHERE link_id = ?1 AND last4 = ?2 AND status = 'active' AND id != ?3`).bind(l.id, phone.slice(-4), id).first();
     await touch(DB, l.id);
     return json({ ok: true, id, last4: phone.slice(-4), dup: dup.n });
@@ -266,9 +270,37 @@ export const onRequestPost = handle(async ({ request, env }) => {
       if (await DB.prepare(`SELECT id FROM share_viewers WHERE link_id = ?1 AND phone = ?2`).bind(l.id, phone).first()) continue;
       await DB.prepare(`INSERT INTO share_viewers (link_id, name, company, phone, last4, status, note, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,'active',?6,?7,?7)`)
         .bind(l.id, name, clip(v.company, 60) || null, phone, phone.slice(-4), clip(v.note, 300) || null, now).run();
+      await upsertContact(DB, { phone, name, company: v.company, role: v.role, source: 'viewer' });
       viewers++;
     }
     return json({ ok: true, files, viewers });
+  }
+
+  if (a === 'req_approve' || a === 'req_reject' || a === 'req_delete') {
+    const r = await DB.prepare(`SELECT * FROM share_requests WHERE id = ?1`).bind(toId(b.request_id) || 0).first();
+    if (!r) throw new HttpError('not_found', 404);
+    if (a === 'req_delete') { await DB.prepare(`DELETE FROM share_requests WHERE id = ?1`).bind(r.id).run(); return json({ ok: true }); }
+    if (a === 'req_reject') {
+      await DB.prepare(`UPDATE share_requests SET status = 'rejected', reason = ?1, decided_at = ?2, decided_by = ?3 WHERE id = ?4`).bind(clip(b.reason, 300) || null, now, admin.name || 'admin', r.id).run();
+      return json({ ok: true });
+    }
+    // 승인: 열람자로 등록 (이미 있으면 다시 열람 가능으로)
+    const note = ['열람 신청 승인', r.role].filter(Boolean).join(' · ');
+    const ex = await DB.prepare(`SELECT * FROM share_viewers WHERE link_id = ?1 AND phone = ?2`).bind(r.link_id, r.phone).first();
+    let vid;
+    if (ex) {
+      await DB.prepare(`UPDATE share_viewers SET status = 'active', name = ?1, company = ?2, note = COALESCE(note, ?3), updated_at = ?4 WHERE id = ?5`).bind(r.name, r.company, note, now, ex.id).run();
+      vid = ex.id;
+    } else {
+      const ins = await DB.prepare(`INSERT INTO share_viewers (link_id, name, company, phone, last4, status, note, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,'active',?6,?7,?7)`)
+        .bind(r.link_id, r.name, r.company, r.phone, r.phone.slice(-4), note, now).run();
+      vid = ins.meta.last_row_id;
+    }
+    await DB.prepare(`UPDATE share_requests SET status = 'approved', viewer_id = ?1, decided_at = ?2, decided_by = ?3 WHERE id = ?4`).bind(vid, now, admin.name || 'admin', r.id).run();
+    await upsertContact(DB, { phone: r.phone, name: r.name, company: r.company, role: r.role, source: 'request' });
+    const dup = await DB.prepare(`SELECT COUNT(*) n FROM share_viewers WHERE link_id = ?1 AND last4 = ?2 AND status = 'active' AND id != ?3`).bind(r.link_id, r.phone.slice(-4), vid).first();
+    await touch(DB, r.link_id);
+    return json({ ok: true, viewer_id: vid, last4: r.phone.slice(-4), dup: dup.n });
   }
 
   if (a === 'regen') {

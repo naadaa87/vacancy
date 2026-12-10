@@ -35,9 +35,18 @@
     try { navigator.clipboard.writeText(text).then(ok, function () { fallback(); }); } catch (e) { fallback(); }
     function fallback() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) { prompt('복사해 주세요', text); } t.remove(); }
   }
+  // 미리보기와 같은 규칙: 지역 칸이 비면 주소에서 시·구만
+  function regionOf(c) {
+    if (c && c.region) return c.region;
+    var t = String((c && c.address) || '').replace(/\(.*?\)/g, ' ').trim().split(/\s+/).filter(Boolean), out = [], i = 0, sido = false;
+    var SD = { '서울특별시': '서울', '경기도': '경기', '부산광역시': '부산', '인천광역시': '인천', '대구광역시': '대구', '대전광역시': '대전', '광주광역시': '광주', '울산광역시': '울산', '제주특별자치도': '제주' };
+    if (t.length && (SD[t[0]] || /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/.test(t[0]))) { out.push(SD[t[0]] || t[0].replace(/(특별시|광역시|특별자치시|특별자치도|도)$/, '')); i = 1; sido = true; }
+    for (; i < t.length && out.length < 3; i++) { if (/(시|군|구)$/.test(t[i]) && !/\d/.test(t[i])) { out.push(t[i]); if (/구$|군$/.test(t[i])) break; } else break; }
+    return out.length > (sido ? 1 : 0) ? out.join(' ') : '';
+  }
   function kakaoText(l, c, name) {
-    var head = (c && c.headline) || l.title;
-    return '[공백] ' + (name ? name + '님, ' : '') + head + ' 공간 정보를 공유드립니다.\n링크에서 휴대폰 번호 뒤 4자리를 넣으시면 사진·도면·층별 현황을 보실 수 있습니다.\n' + urlOf(l.code) +
+    var head = (c && c.headline) || l.title, rg = regionOf(c);
+    return '[공백] ' + (name ? name + '님, ' : '') + (rg ? rg + ' ' : '') + head + ' 공간 정보를 공유드립니다.\n링크에서 휴대폰 번호 뒤 4자리를 넣으시면 사진·도면·층별 현황을 보실 수 있습니다.\n' + urlOf(l.code) +
       (l.expires ? '\n(' + l.expires.slice(5).replace('-', '월 ') + '일까지 열람 가능 · 외부 전달은 삼가 부탁드립니다)' : '\n(외부 전달은 삼가 부탁드립니다)');
   }
 
@@ -110,6 +119,7 @@
         (l.expires ? l.expires + '까지 열람' : '기간 제한 없음') + ' · 만든 날 ' + day(l.created_at) + '</p></div>' +
         '<div class="acts"><div class="seg" id="shx-st">' + ['active', 'paused', 'closed'].map(function (s) { return '<button type="button" data-s="' + s + '" aria-pressed="' + (l.status === s) + '">' + ST[s] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="card shx-url"><div class="shx-url-row"><code id="shx-url">' + esc(urlOf(l.code)) + '</code><button type="button" class="btn btn-outline btn-sm" id="shx-copy">주소 복사</button><button type="button" class="btn btn-outline btn-sm" id="shx-kakao">카톡 안내문 복사</button><a class="btn btn-outline btn-sm" href="/s/' + esc(l.code) + '" target="_blank" rel="noopener">미리보기 ↗</a></div>' +
+        '<p class="shx-region">카톡 미리보기·입장 화면에 보이는 지역: <b>' + esc(regionOf(c) || '없음') + '</b> <span class="muted-s">(내용 편집 → 첫 화면에서 바꿀 수 있습니다)</span></p>' +
         '<p class="muted-s">주소는 공개돼도 괜찮습니다. 등록한 열람자만 휴대폰 번호 뒤 4자리로 열 수 있고, 관리자는 로그인한 상태에서 4자리 없이 미리 볼 수 있습니다.</p></div>' +
         '<div class="kpis"><div class="kpi"><div class="l">열어 본 사람</div><div class="v">' + opened + '<span style="font-size:1rem"> / ' + V.length + '명</span></div><div class="s">등록한 열람자 기준</div></div>' +
         '<div class="kpi"><div class="l">열람 횟수</div><div class="v">' + views + '</div><div class="s">30분 안에 다시 연 것은 한 번</div></div>' +
@@ -213,7 +223,7 @@
     function toLines(key, arr) { var L = LISTS[key]; return (arr || []).map(function (r) { var cols = L[1] ? L[1](r) : L[0].map(function (k) { return r[k] || ''; }); while (cols.length && !cols[cols.length - 1]) cols.pop(); return cols.join(' | '); }).join('\n'); }
     function fromLines(key, text) { var L = LISTS[key]; return String(text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { var c = s.split('|').map(function (x) { return x.trim(); }); if (L[2]) return L[2](c); var o = {}; L[0].forEach(function (k, i) { o[k] = c[i] || ''; }); return o; }); }
     var FIELDS = [
-      ['첫 화면', [['headline', '건물·공간 이름', 'text'], ['address', '주소', 'text'], ['access', '교통·접근', 'text', '예: 5호선 장한평역 도보 약 5분'], ['tags', '꼬리표', 'list', '한 줄에 하나 · 텍스트 | 주황 또는 연한\n예: 2·7·8층 공실 | 주황'], ['lede', '소개 문단', 'area'],
+      ['첫 화면', [['region', '공유할 때 보이는 지역', 'text', '비우면 주소에서 시·구만 자동으로 씁니다 (예: 서울 동대문구)'], ['headline', '건물·공간 이름', 'text'], ['address', '주소', 'text'], ['access', '교통·접근', 'text', '예: 5호선 장한평역 도보 약 5분'], ['tags', '꼬리표', 'list', '한 줄에 하나 · 텍스트 | 주황 또는 연한\n예: 2·7·8층 공실 | 주황'], ['lede', '소개 문단', 'area'],
         ['facts', '핵심 수치 (최대 6개)', 'list', '라벨 | 값 | 보조 설명\n예: 한 층 면적 | 약 209㎡ | 코어 제외 실사용 약 170㎡ 추정']]],
       ['층별 현황 띠', [['stack_title', '제목', 'text'], ['stack', '층 띠 (위층부터)', 'list', '층 | 설명 | 공실·퇴거 예정·입주 중·기타\n예: 8F | 공실 · 2종 근생(학원) | 공실']]],
       ['층별 카드', [['floors_title', '제목', 'text'], ['floors_lead', '안내', 'area'], ['floors', '카드 (층마다 한 줄)', 'list', '층 | 상태 | 등재 용도 | 잘 맞는 쓰임 | 그다음 후보 | 확인할 점\n층 띠와 층 이름이 같으면 띠를 눌렀을 때 카드로 이동합니다'], ['floors_note', '아래 안내', 'area']]],

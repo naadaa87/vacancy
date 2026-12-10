@@ -25,6 +25,8 @@ img{max-width:100%;display:block}
 .gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
 .gate-box{width:100%;max-width:400px}
 .gate h1{font-size:30px;margin:44px 0 10px}
+.g-region{margin-top:44px;font-size:15px;font-weight:600;color:var(--acc-ink)}
+.gate h1.has-region{margin-top:6px}
 .g-sub{color:var(--sub);margin-bottom:26px}
 .pin{width:100%;height:64px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:30px;letter-spacing:.6em;text-align:center;padding-left:.6em}
 .agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 18px;font-size:14px;color:var(--sub);cursor:pointer}

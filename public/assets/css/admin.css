@@ -525,6 +525,7 @@ th[aria-sort="descending"] .th-sort::after { content: " ↓"; color: var(--point
 
 /* ---------- 공유 링크 (share-admin.js) ---------- */
 .shx-url { margin-bottom: 14px; }
+.shx-region { font-size: var(--fs-sm); margin-bottom: 4px; }
 .shx-url-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .shx-url-row code { flex: 1 1 280px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .shx-thread { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }

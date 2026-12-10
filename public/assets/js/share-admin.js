@@ -59,7 +59,7 @@
         '<td class="nw">' + stChip(x, today) + (x.expires ? '<div class="age">~' + esc(x.expires) + '</div>' : '') + '</td>' +
         '<td class="num">' + x.opened + ' / ' + x.viewers + '명<div class="age">' + x.views + '회 열람</div></td>' +
         '<td class="num">' + (x.hot ? '<b>' + x.hot + '</b>' : '-') + '</td>' +
-        '<td class="num">' + (x.open_msgs ? '<span class="st st-new">' + x.open_msgs + '건</span>' : '-') + '</td>' +
+        '<td class="num">' + (x.open_msgs ? '<span class="st st-new">' + x.open_msgs + '건</span>' : '-') + (x.pending ? '<div class="age">신청 ' + x.pending + '건</div>' : '') + '</td>' +
         '<td class="nw">' + ago(x.last_at) + '</td></tr>';
     }).join('');
   }
@@ -71,7 +71,7 @@
     Promise.all([req('GET', '/api/admin/shares'), req('GET', '/api/center/projects')]).then(function (rs) {
       var j = rs[0], P = rs[1].ok ? rs[1].items : [];
       if (!j.ok) { view.innerHTML = '<p class="muted-s">' + esc(errText(j)) + '</p>'; return; }
-      view.innerHTML = '<div class="v-head"><div><h1>공유 링크</h1><p>임대인센터 프로젝트의 공간 정보를 주요 파트너에게 링크로 보여 줍니다. 주소는 공개돼도 괜찮고, 등록한 분의 휴대폰 번호 뒤 4자리를 넣어야 열립니다.</p></div><div class="acts"><button type="button" class="btn btn-primary btn-sm" id="sh-new">새 공유 링크</button></div></div>' +
+      view.innerHTML = '<div class="v-head"><div><h1>공유 링크</h1><p>임대인센터 프로젝트의 공간 정보를 주요 파트너에게 링크로 보여 줍니다. 주소는 공개돼도 괜찮고, 등록한 분의 휴대폰 번호 뒤 4자리를 넣어야 열립니다.</p></div><div class="acts"><a class="btn btn-outline btn-sm" href="#/share-people?tab=requests">열람 신청' + (j.items.reduce(function (a, x) { return a + (x.pending || 0); }, 0) ? ' ' + j.items.reduce(function (a, x) { return a + (x.pending || 0); }, 0) + '건' : '') + '</a><a class="btn btn-outline btn-sm" href="#/share-people">공유 파트너 DB</a><button type="button" class="btn btn-primary btn-sm" id="sh-new">새 공유 링크</button></div></div>' +
         '<form class="card form-v" id="sh-form" hidden style="margin-bottom:14px"><h2>새 공유 링크</h2><div class="pj-fgrid"><div class="field"><label>프로젝트</label><select name="project_id"><option value="">프로젝트 없이 만들기</option>' +
         P.map(function (p) { return '<option value="' + p.id + '">' + esc((p.code || '') + ' ' + p.title) + '</option>'; }).join('') + '</select></div><div class="field"><label>링크 제목 <span class="muted-s">(관리용, 비우면 건물 이름으로)</span></label><input type="text" name="title" maxlength="80"></div></div>' +
         '<p class="muted-s" style="margin-bottom:12px">프로젝트를 고르면 주소·층별 임대 현황으로 첫 내용을 채웁니다. 임대인 정보·가격·내부 메모는 가져오지 않습니다.</p><button class="btn btn-ink btn-sm">만들기</button></form>' +
@@ -97,8 +97,110 @@
     });
   }
 
+  /* ---------- 열람 신청 카드 (링크 상세·파트너 DB 공용) ---------- */
+  var RQ = { pending: ['승인 대기', 'st-new'], approved: ['승인함', 'st-contract'], rejected: ['거절함', ''] };
+  function fmtPhone(p) { return String(p || '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'); }
+  function approveSms(r, code) { return 'sms:' + r.phone + '?&body=' + encodeURIComponent('[공백] ' + r.name + '님, 공간 정보 열람 신청이 승인되었습니다.\n아래 링크에서 휴대폰 번호 뒤 4자리(' + r.phone.slice(-4) + ')를 넣으시면 보실 수 있습니다.\n' + urlOf(code)); }
+  function reqCard(r, l, actions, showLink) {
+    var st = RQ[r.status] || [r.status, ''];
+    var code = l ? l.code : r.lcode;
+    return '<div class="shx-req' + (r.status === 'pending' ? ' wait' : '') + '" data-rid="' + r.id + '"><div class="shx-th-h"><b>' + esc(r.name) + ' <span class="age">' + esc(r.company || '') + (r.role ? ' · ' + esc(r.role) : '') + '</span></b><span class="st ' + st[1] + '">' + st[0] + '</span></div>' +
+      (showLink ? '<p class="age">링크: <a href="#/share/' + r.link_id + '?tab=requests">' + esc((r.pcode ? r.pcode + ' ' : '') + (r.ltitle || '')) + '</a></p>' : '') +
+      '<p class="shx-meta">' + esc(fmtPhone(r.phone)) + ' · 뒤 4자리 ' + esc(r.phone.slice(-4)) + ' · 신청 ' + dt(r.created_at) + (r.vstatus ? ' · <span class="age">이미 열람자(' + (r.vstatus === 'active' ? '열람 가능' : '중지') + ')</span>' : '') + '</p>' +
+      (r.message ? '<p class="shx-body">' + esc(r.message) + '</p>' : '') +
+      (r.status === 'rejected' && r.reason ? '<p class="age">거절 사유: ' + esc(r.reason) + '</p>' : '') +
+      (r.decided_at ? '<p class="age">' + (r.status === 'approved' ? '승인' : '처리') + ' ' + dt(r.decided_at) + '</p>' : '') +
+      '<div class="shx-reply-a">' +
+      (actions && r.status === 'pending' ? '<button type="button" class="btn btn-ink btn-sm" data-ra="approve">승인하고 열람자로 등록</button><button type="button" class="btn btn-outline btn-sm" data-ra="reject">거절</button>' : '') +
+      (r.status === 'approved' ? '<a class="btn btn-outline btn-sm" href="' + esc(approveSms(r, code)) + '">문자로 승인 알리기</a><button type="button" class="btn btn-outline btn-sm" data-ra="copy">승인 안내문 복사</button>' : '') +
+      (r.status !== 'pending' ? '<button type="button" class="btn-link" data-ra="delete">기록 지우기</button>' : '') + '</div></div>';
+  }
+  function wireReq(el, reload, list) {
+    $$('[data-ra]', el).forEach(function (b) {
+      b.onclick = function () {
+        var box = b.closest('[data-rid]'), id = +box.dataset.rid, act = b.dataset.ra;
+        if (act === 'copy') {
+          var r = (list || (window.__shxReqs || [])).filter(function (x) { return x.id === id; })[0];
+          var code = r && (r.lcode || (window.__shxCode));
+          if (r) copy('[공백] ' + r.name + '님, 공간 정보 열람 신청이 승인되었습니다.\n아래 링크에서 휴대폰 번호 뒤 4자리(' + r.phone.slice(-4) + ')를 넣으시면 보실 수 있습니다.\n' + urlOf(code), '승인 안내문을 복사했습니다.');
+          return;
+        }
+        if (act === 'reject') { var why = prompt('거절 사유를 적어 두세요 (선택, 신청자에게는 보이지 않습니다)', ''); if (why === null) return; post({ action: 'req_reject', request_id: id, reason: why }).then(function (k) { if (k.ok) { toast('거절로 처리했습니다.'); reload(); } }); return; }
+        if (act === 'delete') { if (!confirm('이 신청 기록을 지울까요?')) return; post({ action: 'req_delete', request_id: id }).then(function (k) { if (k.ok) reload(); }); return; }
+        b.disabled = true;
+        post({ action: 'req_approve', request_id: id }).then(function (k) { b.disabled = false; if (k.ok) { toast('승인했습니다. 뒤 4자리 ' + k.last4 + '로 열 수 있습니다.' + (k.dup ? ' 같은 4자리가 ' + k.dup + '명 더 있어 열 때 이름을 고르게 됩니다.' : '') + ' 문자로 알려 주세요.'); reload(); } });
+      };
+    });
+  }
+
+  /* ---------- 공유 파트너 DB (#/share-people) ---------- */
+  var LV = { '적극 검토': 'st-new', '검토 중': 'st-review' };
+  function people(view, helpers, tab0) {
+    H = helpers || H;
+    var tab = tab0 === 'requests' ? 'requests' : 'people', P = null, Rq = null, open = null, q = '', roleF = '';
+    function load() {
+      return Promise.all([req('GET', '/api/admin/share-people'), req('GET', '/api/admin/share-people?requests=1')]).then(function (rs) {
+        if (!rs[0].ok) { view.innerHTML = '<p class="muted-s">' + esc(errText(rs[0])) + '</p>'; return; }
+        P = rs[0]; Rq = rs[1].ok ? rs[1].items : []; window.__shxReqs = Rq; draw();
+      });
+    }
+    function csv() {
+      var rows = [['이름', '소속', '역할', '휴대폰', '받은 링크', '열어 본 링크', '열람 횟수', '최근 관심도', '보낸 의견', '열람 신청', '최근 열람', '처음 등록', '태그', '메모']];
+      P.items.forEach(function (c) { rows.push([c.name, c.company, c.role, fmtPhone(c.phone), c.links, c.opened, c.views, c.level, c.msgs, c.reqs, c.last_view ? dt(c.last_view) : '', dt(c.created_at), c.tags, c.memo]); });
+      var text = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = '공유파트너DB_' + day(new Date().toISOString()) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function draw() {
+      var pend = Rq.filter(function (r) { return r.status === 'pending'; }).length;
+      var items = P.items.filter(function (c) { var t = [c.name, c.company, c.role, c.phone, c.tags, c.memo].join(' ').toLowerCase(); return (!q || t.indexOf(q.toLowerCase()) > -1) && (!roleF || c.role === roleF); });
+      var h = '<a class="back" href="#/shares">← 공유 링크</a><div class="v-head"><div><h1>공유 파트너 DB</h1><p>공유 링크의 열람자와 열람 신청자를 휴대폰 번호 기준으로 한 사람씩 모았습니다. 누가 어떤 공간을 받아 봤고 어떻게 반응했는지 한곳에서 봅니다.</p></div><div class="acts"><button type="button" class="btn btn-outline btn-sm" id="pp-csv">CSV 내려받기</button></div></div>' +
+        '<div class="pills" id="pp-tabs"><button type="button" data-t="requests" aria-pressed="' + (tab === 'requests') + '">열람 신청' + (pend ? '<span class="c">' + pend + '</span>' : '') + '</button><button type="button" data-t="people" aria-pressed="' + (tab === 'people') + '">파트너 목록<span class="c">' + P.items.length + '</span></button></div><div id="pp-body"></div>';
+      view.innerHTML = h;
+      $('#pp-csv').onclick = csv;
+      $('#pp-tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; history.replaceState(null, '', '#/share-people' + (tab === 'requests' ? '?tab=requests' : '')); draw(); };
+      var body = $('#pp-body');
+      if (tab === 'requests') {
+        var pp = Rq.filter(function (r) { return r.status === 'pending'; }), dd = Rq.filter(function (r) { return r.status !== 'pending'; }).slice(0, 100);
+        body.innerHTML = '<div class="card"><h2>승인 대기 <small>' + pp.length + '건 · 모든 링크</small></h2>' + (pp.length ? pp.map(function (r) { return reqCard(r, null, true, true); }).join('') : '<p class="muted-s">대기 중인 신청이 없습니다.</p>') + '</div>' +
+          (dd.length ? '<div class="card"><h2>최근 처리한 신청</h2>' + dd.map(function (r) { return reqCard(r, null, false, true); }).join('') + '</div>' : '');
+        wireReq(body, load, Rq);
+        return;
+      }
+      body.innerHTML = '<div class="card" style="padding:12px 16px"><div class="shx-filter"><input type="search" id="pp-q" placeholder="이름·소속·번호·태그·메모 검색" value="' + esc(q) + '"><select id="pp-role"><option value="">모든 역할</option>' + P.roles.map(function (r) { return '<option' + (r === roleF ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select><span class="muted-s">' + items.length + '명</span></div></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이름·소속</th><th>역할</th><th>휴대폰</th><th class="num">받은 링크</th><th class="num">열람</th><th>최근 관심도</th><th class="num">의견</th><th>최근 열람</th></tr></thead><tbody>' +
+        (items.length ? items.map(function (c) {
+          return '<tr data-cid="' + c.id + '"><td><b>' + esc(c.name || '-') + '</b>' + (c.company ? '<div class="age">' + esc(c.company) + '</div>' : '') + (c.pending ? ' <span class="st st-new">신청 대기</span>' : '') + (c.tags ? '<div class="age">#' + esc(c.tags) + '</div>' : '') + '</td>' +
+            '<td class="nw">' + esc(c.role || '-') + '</td><td class="nw">' + esc(fmtPhone(c.phone)) + '</td><td class="num">' + c.opened + ' / ' + c.links + '</td><td class="num">' + (c.views || 0) + '회</td>' +
+            '<td class="nw">' + (c.level ? '<span class="st ' + (LV[c.level] || '') + '">' + esc(c.level) + '</span>' : '-') + '</td><td class="num">' + (c.msgs || '-') + '</td><td class="nw">' + (c.last_view ? ago(c.last_view) : '<span class="age">-</span>') + '</td></tr>' +
+            (open === c.id ? '<tr class="shx-open"><td colspan="8" id="pp-detail"><p class="muted-s">불러오는 중…</p></td></tr>' : '');
+        }).join('') : '<tr class="empty-row"><td colspan="8">아직 모인 파트너가 없습니다. 링크에 열람자를 등록하거나 열람 신청이 들어오면 여기에 쌓입니다.</td></tr>') + '</tbody></table></div>';
+      var qi = $('#pp-q'); qi.oninput = function () { q = qi.value; var pos = qi.selectionStart; draw(); var n = $('#pp-q'); n.focus(); n.setSelectionRange(pos, pos); };
+      $('#pp-role').onchange = function (e) { roleF = e.target.value; draw(); };
+      $$('tr[data-cid]', body).forEach(function (tr) { tr.onclick = function () { open = open === +tr.dataset.cid ? null : +tr.dataset.cid; draw(); }; });
+      if (open) detailRow(open);
+    }
+    function detailRow(id) {
+      req('GET', '/api/admin/share-people?id=' + id).then(function (j) {
+        var el = $('#pp-detail'); if (!el) return;
+        if (!j.ok) { el.innerHTML = '<p class="muted-s">' + esc(errText(j)) + '</p>'; return; }
+        var c = j.contact;
+        el.innerHTML = '<div class="grid2"><div><h3 class="shx-h3">받은 공유 링크</h3>' + (j.links.length ? '<ul class="mini-list">' + j.links.map(function (v) { return '<li><span><a href="#/share/' + v.link_id + '">' + esc((v.pcode ? v.pcode + ' ' : '') + v.ltitle) + '</a><br><span class="age">' + (v.status === 'active' ? '열람 가능' : '중지') + ' · ' + (v.first_at ? (v.views || 0) + '회 · ' + dur(v.secs) + ' · 최근 ' + ago(v.last_at) : '아직 안 열어 봄') + (v.level ? ' · ' + esc(v.level) : '') + '</span></span></li>'; }).join('') + '</ul>' : '<p class="muted-s">아직 열람자로 등록된 링크가 없습니다.</p>') +
+          (j.msgs.length ? '<h3 class="shx-h3">보낸 의견</h3><ul class="mini-list">' + j.msgs.slice(0, 10).map(function (m) { var t = []; if (m.meta) { if (m.meta.level) t.push(m.meta.level); if (m.meta.floors && m.meta.floors.length) t.push(m.meta.floors.join(', ')); if (m.meta.requests && m.meta.requests.length) t.push(m.meta.requests.join(', ')); } return '<li><span>' + esc(m.ltitle) + ' · ' + dt(m.created_at) + '<br><span class="age">' + esc(t.join(' · ')) + (m.body ? ' ' + esc(m.body) : '') + '</span></span></li>'; }).join('') + '</ul>' : '') +
+          (j.requests.length ? '<h3 class="shx-h3">열람 신청 이력</h3><ul class="mini-list">' + j.requests.map(function (r) { return '<li><span>' + esc(r.ltitle) + ' · ' + dt(r.created_at) + '<br><span class="age">' + (RQ[r.status] || [r.status])[0] + (r.message ? ' · ' + esc(r.message) : '') + '</span></span></li>'; }).join('') + '</ul>' : '') + '</div>' +
+          '<form class="form-v" id="pp-form"><h3 class="shx-h3">정보·메모</h3><div class="pj-fgrid"><div class="field"><label>이름</label><input name="name" value="' + esc(c.name || '') + '"></div><div class="field"><label>소속</label><input name="company" value="' + esc(c.company || '') + '"></div>' +
+          '<div class="field"><label>역할</label><select name="role"><option value="">-</option>' + j.roles.concat(c.role && j.roles.indexOf(c.role) < 0 ? [c.role] : []).map(function (r) { return '<option' + (r === c.role ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div><div class="field"><label>태그 <span class="muted-s">(예: 학원, 강동권)</span></label><input name="tags" value="' + esc(c.tags || '') + '"></div>' +
+          '<div class="field full"><label>메모 <span class="muted-s">(관리자만)</span></label><textarea name="memo" rows="3">' + esc(c.memo || '') + '</textarea></div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ink btn-sm">저장</button><button type="button" class="btn-link" id="pp-del">DB에서 지우기</button></div><p class="muted-s" style="margin-top:8px">처음 등록 ' + dt(c.created_at) + ' · ' + ({ viewer: '관리자 등록', request: '열람 신청' }[c.source] || '') + '</p></form></div>';
+        $('#pp-form').onsubmit = function (e) { e.preventDefault(); var E = e.target.elements; req('POST', '/api/admin/share-people', { action: 'update', id: c.id, name: E.name.value, company: E.company.value, role: E.role.value, tags: E.tags.value, memo: E.memo.value }).then(function (k) { if (k.ok) { toast('저장했습니다.'); load(); } else toast(errText(k), true); }); };
+        $('#pp-del').onclick = function () { if (confirm('이 사람을 파트너 DB에서 지울까요?')) req('POST', '/api/admin/share-people', { action: 'delete', id: c.id }).then(function (k) { if (k.ok) { open = null; toast('지웠습니다.'); load(); } else toast(errText(k), true); }); };
+      });
+    }
+    view.innerHTML = '<p class="muted-s">불러오는 중…</p>';
+    load();
+  }
+
   /* ---------- 상세 ---------- */
-  var TABS = [['inbox', '반응·문의'], ['viewers', '열람자'], ['content', '내용 편집'], ['files', '사진·도면'], ['log', '기록·설정']];
+  var TABS = [['inbox', '반응·문의'], ['requests', '열람 신청'], ['viewers', '열람자'], ['content', '내용 편집'], ['files', '사진·도면'], ['log', '기록·설정']];
   function detail(view, id, helpers, tab0) {
     H = helpers || H;
     var tab = tab0 || 'inbox', J = null;
@@ -125,14 +227,14 @@
         '<div class="kpi"><div class="l">열람 횟수</div><div class="v">' + views + '</div><div class="s">30분 안에 다시 연 것은 한 번</div></div>' +
         '<div class="kpi"><div class="l">적극 검토</div><div class="v">' + hot + '</div><div class="s">마지막으로 고른 관심도 기준</div></div>' +
         '<div class="kpi"><div class="l">답변 대기</div><div class="v">' + waiting + '</div><div class="s">파트너가 보낸 의견·문의</div></div></div>' +
-        '<div class="pills" id="shx-tabs">' + TABS.map(function (t) { var n = t[0] === 'inbox' ? waiting : t[0] === 'viewers' ? V.length : t[0] === 'files' ? J.files.length : 0; return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? '<span class="c">' + n + '</span>' : '') + '</button>'; }).join('') + '</div><div id="shx-body"></div>';
+        '<div class="pills" id="shx-tabs">' + TABS.map(function (t) { var n = t[0] === 'inbox' ? waiting : t[0] === 'requests' ? (J.requests || []).filter(function (r) { return r.status === 'pending'; }).length : t[0] === 'viewers' ? V.length : t[0] === 'files' ? J.files.length : 0; return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? '<span class="c">' + n + '</span>' : '') + '</button>'; }).join('') + '</div><div id="shx-body"></div>';
       view.innerHTML = h;
       $('#shx-copy').onclick = function () { copy(urlOf(l.code), '주소를 복사했습니다.'); };
       $('#shx-kakao').onclick = function () { copy(kakaoText(l, c), '카톡 안내문을 복사했습니다.'); };
       $('#shx-st').onclick = function (e) { var b = e.target.closest('button'); if (!b || b.dataset.s === l.status) return; if (b.dataset.s === 'closed' && !confirm('공유를 종료할까요? 열어 둔 기기에서도 더 이상 볼 수 없습니다.')) return; post({ action: 'update', id: l.id, status: b.dataset.s }).then(function (k) { if (k.ok) { toast(ST[b.dataset.s] + '(으)로 바꿨습니다.'); load(true); } }); };
       $('#shx-tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) setTab(b.dataset.t); };
       var body = $('#shx-body');
-      ({ inbox: inbox, viewers: viewers, content: content, files: files, log: logTab })[tab](body);
+      ({ inbox: inbox, requests: requests, viewers: viewers, content: content, files: files, log: logTab })[tab](body);
     }
 
     /* 반응·문의 */
@@ -175,6 +277,16 @@
       $$('[data-done]', el).forEach(function (b) { b.onclick = function () { post({ action: 'msg_done', msg_id: +b.dataset.done, done: b.dataset.v === '1' }).then(function (k) { if (k.ok) load(true); }); }; });
       $$('[data-del]', el).forEach(function (b) { b.onclick = function () { if (confirm('이 글을 지울까요? 파트너 화면에서도 사라집니다.')) post({ action: 'msg_delete', msg_id: +b.dataset.del }).then(function (k) { if (k.ok) load(true); }); }; });
       $('#shx-notice').onsubmit = function (e) { e.preventDefault(); var t = e.target.elements.body.value.trim(); if (!t) return; post({ action: 'notice', id: l.id, body: t }).then(function (k) { if (k.ok) { toast('공지를 올렸습니다.'); load(true); } }); };
+    }
+
+    /* 열람 신청 */
+    function requests(el) {
+      var l = J.link, R = J.requests || []; window.__shxReqs = R; window.__shxCode = l.code;
+      var pend = R.filter(function (r) { return r.status === 'pending'; }), done = R.filter(function (r) { return r.status !== 'pending'; });
+      el.innerHTML = '<div class="card"><h2>승인 대기 <small>' + pend.length + '건</small></h2><p class="muted-s" style="margin-bottom:12px">링크를 받았지만 열람자로 등록되지 않은 분이 입장 화면에서 신청한 내용입니다. 승인하면 바로 열람자로 등록되어 그 번호 뒤 4자리로 열 수 있습니다. 신청자에게는 따로 알림이 가지 않으니 ‘문자로 승인 알리기’로 알려 주세요.</p>' +
+        (pend.length ? pend.map(function (r) { return reqCard(r, l, true); }).join('') : '<p class="muted-s">대기 중인 신청이 없습니다.</p>') + '</div>' +
+        (done.length ? '<div class="card"><h2>처리한 신청 <small>' + done.length + '건</small></h2>' + done.map(function (r) { return reqCard(r, l, false); }).join('') + '</div>' : '');
+      wireReq(el, function () { load(true); });
     }
 
     /* 열람자 */
@@ -352,5 +464,5 @@
     load();
   }
 
-  window.GBShareAdmin = { list: list, detail: detail, projectTab: projectTab, TABS: TABS.map(function (t) { return t[0]; }) };
+  window.GBShareAdmin = { list: list, detail: detail, projectTab: projectTab, people: people, TABS: TABS.map(function (t) { return t[0]; }) };
 })();

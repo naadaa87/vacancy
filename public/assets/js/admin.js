@@ -86,7 +86,7 @@
     });
     req('GET', '/api/center/notifs?count=1').then(function (j) { if (j.ok) setBell(j.unread); });
     req('GET', '/api/admin/shares').then(function (j) {
-      if (!j.ok) return; var n = (j.items || []).reduce(function (a, x) { return a + (x.open_msgs || 0); }, 0); var b = $('#nav-share'); if (b) { b.textContent = n; b.hidden = !n; }
+      if (!j.ok) return; var n = (j.items || []).reduce(function (a, x) { return a + (x.open_msgs || 0) + (x.pending || 0); }, 0); var b = $('#nav-share'); if (b) { b.textContent = n; b.hidden = !n; }
     });
   }
   function setBell(n) { var b = $('#nav-bell'); if (b) { b.textContent = n; b.hidden = !n; } }
@@ -111,6 +111,7 @@
     [/^#\/partners/, 'partners', partners],
     [/^#\/partner\/(\d+)/, 'partners', partnerDetail],
     [/^#\/shares/, 'shares', shares],
+    [/^#\/share-people/, 'share-people', sharePeople],
     [/^#\/share\/(\d+)/, 'shares', shareDetail],
     [/^#\/finance/, 'finance', finance],
     [/^#\/calendar/, 'calendar', calendarAll],
@@ -977,6 +978,11 @@
     setTitle('공유 링크');
     if (!window.GBShareAdmin) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
     GBShareAdmin.list(view, { toast: toast });
+  }
+  function sharePeople() {
+    setTitle('공유 파트너 DB');
+    if (!window.GBShareAdmin) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
+    GBShareAdmin.people(view, { toast: toast }, qs().tab);
   }
   function shareDetail(id) {
     setTitle('공유 링크');

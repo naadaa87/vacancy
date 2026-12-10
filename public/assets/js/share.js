@@ -7,7 +7,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var code = (location.pathname.match(/^\/s\/([a-z2-9]{6,16})\/?$/) || [])[1] || new URLSearchParams(location.search).get('code') || '';
   var gate = $('#gate'), gbody = $('#gate-body'), app = $('#app');
-  var D = null, viewId = null, pingTimer = null;
+  var D = null, viewId = null, pingTimer = null, REGION = '';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nl(s) { return esc(s).replace(/\n/g, '<br>'); }
@@ -42,7 +42,7 @@
   }
   function pinScreen() {
     gate.hidden = false; app.hidden = true;
-    gbody.innerHTML = '<h1>파트너 전용 공간 정보</h1><p class="g-sub">공유받으신 분의 휴대폰 번호 뒤 4자리를 입력해 주세요.</p>' +
+    gbody.innerHTML = (REGION ? '<p class="g-region">' + esc(REGION) + '</p>' : '') + '<h1' + (REGION ? ' class="has-region"' : '') + '>파트너 전용 공간 정보</h1><p class="g-sub">공유받으신 분의 휴대폰 번호 뒤 4자리를 입력해 주세요.</p>' +
       '<form id="pin-form" autocomplete="off" novalidate><label for="pin" class="sr">휴대폰 번호 뒤 4자리</label>' +
       '<input class="pin" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off">' +
       '<label class="agree"><input type="checkbox" id="agree"><span>이 자료를 외부에 전달하지 않고, 임대인께 직접 연락하지 않겠습니다.</span></label>' +
@@ -76,6 +76,7 @@
     if (!code) { stateScreen('not_found'); return; }
     req('GET', '/api/share/state?code=' + encodeURIComponent(code)).then(function (j) {
       if (!j.ok) { stateScreen(j.error === 'not_found' ? 'not_found' : j.error === 'network' ? 'network' : 'x'); return; }
+      REGION = j.region || '';
       if (j.unlocked || j.preview) { load(); return; }
       if (j.status !== 'active') { stateScreen(j.status); return; }
       pinScreen();

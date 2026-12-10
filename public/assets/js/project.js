@@ -112,6 +112,7 @@
       var wait = isAdmin() ? (D.stats.waiting || 0) : 0, apw = isAdmin() ? (D.stats.approvals_wait || 0) : 0, claims = isAdmin() ? (D.stats.claims || 0) : 0;
       var list = [['overview', '진행', myAp, myAp ? 'hot' : ''], ['tasks', '할 일', t], ['feed', '소통', pend + wait, pend + wait ? 'hot' : ''], ['files', '자료', pendF + (isAdmin() ? 0 : docWait()), pendF || (!isAdmin() && docWait()) ? 'hot' : '']];
       if (isAdmin()) list.push(['people', '참여자']);
+      if (isAdmin() && window.GBShareAdmin) list.push(['share', '공유 링크']);
       list.push(['building', '건물·임대', 0, '', 'more'], ['schedule', '일정', ev, '', 'more']);
       if (isAdmin()) list.push(['approvals', '확인 요청', apw, '', 'more'], ['money', '정산', claims, claims ? 'hot' : '', 'more']);
       if (isPartner()) list.push(['terms', '정산·조건', 0, '', 'more']);
@@ -178,7 +179,8 @@
       if (FL && D.flow) FL.wireRail(root, X);
       var gs = $('.pj-gates', root), gcur = $('.pj-gates li.on', root); if (gs && gcur && gs.scrollWidth > gs.clientWidth) gs.scrollLeft = Math.max(0, gcur.offsetLeft - gs.offsetLeft - 40);
       var body = $('#pj-body');
-      var own = { overview: overview, building: building, tasks: tasksTab, feed: feed, files: files, people: people, money: money, terms: terms };
+      var own = { overview: overview, building: building, tasks: tasksTab, feed: feed, files: files, people: people, money: money, terms: terms,
+        share: function (el) { if (window.GBShareAdmin && isAdmin()) window.GBShareAdmin.projectTab(el, X); else overview(el); } };
       if (own[tab]) own[tab](body); else if (FL && FL.tabs[tab]) FL.tabs[tab](body, X); else if (W && W.tabs[tab]) W.tabs[tab](body, X); else overview(body);
     }
     function setHash() { var h = base + id + (tab !== 'overview' ? '?tab=' + tab : ''); if (opt.as) h = base + id + '?as=' + encodeURIComponent(opt.as) + (tab !== 'overview' ? '&tab=' + tab : ''); history.replaceState(null, '', h); }

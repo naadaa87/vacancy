@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612091547">
-<link rel="stylesheet" href="/assets/css/admin.css?v=202612091547">
-<link rel="stylesheet" href="/assets/css/center.css?v=202612091547">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612102010">
+<link rel="stylesheet" href="/assets/css/admin.css?v=202612102010">
+<link rel="stylesheet" href="/assets/css/center.css?v=202612102010">
 </head>
 <body class="adm">
 <div class="adm-boot" id="boot">불러오는 중…</div>
@@ -56,6 +56,7 @@
       <a href="#/landlords" data-nav="landlords">임대인</a>
       <a href="#/partners" data-nav="partners">파트너</a>
       <a href="#/requests" data-nav="requests">파트너 수요</a>
+      <a href="#/shares" data-nav="shares">공유 링크 <span class="badge" id="nav-share" hidden>0</span></a>
       <a href="#/finance" data-nav="finance">정산 현황</a>
       <a href="/center/guide" target="_blank" rel="noopener">이용가이드 <span aria-hidden="true">↗</span></a>
       <span class="adm-nav-h">실무 기준</span>
@@ -75,10 +76,11 @@
 <div class="adm-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>window.GB_PAGE_NAMES = {"/": "홈", "/solution": "공실개발 솔루션", "/models": "개발모델", "/cases": "개발사례", "/brands": "운영브랜드", "/about": "회사소개", "/partners": "파트너", "/process": "진행 방식", "/partners/apply": "출점·운영 조건 등록", "/partners/refer": "공간·프로젝트 소개", "/insights": "인사이트 목록", "/assessment": "공간 사전진단", "/contact": "공간 검토 요청(문의)", "/privacy": "개인정보처리방침", "/terms": "이용약관", "/signup": "회원가입", "/login": "로그인", "/forgot-password": "비밀번호 찾기", "/reset-password": "비밀번호 재설정", "/account": "마이페이지", "/center": "임대인센터", "/center/guide": "임대인센터 이용가이드", "/documents/view": "받은 자료 보기", "/setup-check": "설정 점검", "/guide": "공실 해결 가이드", "/faq": "자주 묻는 질문", "/glossary": "용어 사전", "/search": "사이트 검색", "/insights/second-floor-vacancy": "인사이트: 2층 상가가 안 나갈 때: 1층과 다르게 봐야 할 것", "/insights/basement-vacancy": "인사이트: 지하 상가 공실: 활용 방향과 먼저 확인할 다섯 가지", "/insights/new-building-unleased": "인사이트: 신축·분양 상가가 비어 있을 때: 준공 후 미임차 상가의 선택지", "/insights/small-building-vacancy": "인사이트: 꼬마빌딩 공실: 층마다 해법이 다른 이유", "/insights/strata-mall-vacancy": "인사이트: 집합상가·구분상가 공실: 혼자 풀기 어려운 이유와 할 수 있는 일", "/insights/closed-store-conversion": "인사이트: 폐업한 매장 자리: 원상복구 전에 검토할 업종 전환", "/insights/local-market-vacancy": "인사이트: 지방 상권의 장기 공실: 수요를 먼저 세어 보는 방법", "/insights/rent-cut-vs-rent-free": "인사이트: 임대료 인하, 렌트프리, 용도 전환: 공실이 길어질 때 고르는 순서", "/insights/sangga-md": "인사이트: 상가 MD 구성이란: 건물의 임차 구성을 짜는 순서", "/insights/vacancy-holding-cost": "인사이트: 비어 있는 상가에 매달 나가는 비용: 공실 손실 계산법", "/insights/partyroom-space-conditions": "인사이트: 파티룸·모임공간으로 쓸 수 있는 상가의 조건", "/insights/vacancy-rate-statistics": "인사이트: 상가 공실률 통계 읽는 법: 중대형·소규모·집합상가는 무엇이 다른가", "/insights/building-register-check": "인사이트: 공실을 활용하기 전에 건축물대장에서 확인할 다섯 가지", "/insights/no-elevator-upper-floors": "인사이트: 엘리베이터 없는 고층 상가를 검토할 때 보는 7가지", "/insights/rental-vs-lodging": "인사이트: 공간대여와 숙박업의 차이: 기획 전에 확인할 조건", "/insights/unmanned-is-not-unmanaged": "인사이트: 무인매장은 사람이 필요 없다는 말이 틀린 이유", "/insights/vacancy-development-pnl": "인사이트: 공실개발 손익계산서에 반드시 넣어야 할 비용", "/insights/before-selling-a-building": "인사이트: 건물 매각 전 운영실적을 만들 때 주의할 점", "/insights/sublease-masterlease-management": "인사이트: 전대·마스터리스·운영위탁은 무엇이 다른가"};</script>
-<script src="/assets/js/workspace.js?v=202612091547" defer></script>
-<script src="/assets/js/flow.js?v=202612091547" defer></script>
-<script src="/assets/js/project.js?v=202612091547" defer></script>
-<script src="/assets/js/kpi.js?v=202612091547" defer></script>
-<script src="/assets/js/admin.js?v=202612091547" defer></script>
+<script src="/assets/js/workspace.js?v=202612102010" defer></script>
+<script src="/assets/js/flow.js?v=202612102010" defer></script>
+<script src="/assets/js/project.js?v=202612102010" defer></script>
+<script src="/assets/js/kpi.js?v=202612102010" defer></script>
+<script src="/assets/js/share-admin.js?v=202612102010" defer></script>
+<script src="/assets/js/admin.js?v=202612102010" defer></script>
 </body>
 </html>

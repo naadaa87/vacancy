@@ -12,6 +12,8 @@ Disallow: /setup-check
 Disallow: /documents/
 Disallow: /center
 Disallow: /search
+Disallow: /s/
+Disallow: /share
 Disallow: /cdn-cgi/
 
 Sitemap: https://vacancy.co.kr/sitemap.xml

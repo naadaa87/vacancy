@@ -85,6 +85,9 @@
       if (!j.ok) return; var n = (j.counts.pending || 0) + (j.counts.overdue || 0) + (j.counts.waiting || 0) + (j.counts.claims || 0); var b = $('#nav-proj'); b.textContent = n; b.hidden = !n;
     });
     req('GET', '/api/center/notifs?count=1').then(function (j) { if (j.ok) setBell(j.unread); });
+    req('GET', '/api/admin/shares').then(function (j) {
+      if (!j.ok) return; var n = (j.items || []).reduce(function (a, x) { return a + (x.open_msgs || 0); }, 0); var b = $('#nav-share'); if (b) { b.textContent = n; b.hidden = !n; }
+    });
   }
   function setBell(n) { var b = $('#nav-bell'); if (b) { b.textContent = n; b.hidden = !n; } }
 
@@ -107,6 +110,8 @@
     [/^#\/landlord\/(\d+)/, 'landlords', landlordDetail],
     [/^#\/partners/, 'partners', partners],
     [/^#\/partner\/(\d+)/, 'partners', partnerDetail],
+    [/^#\/shares/, 'shares', shares],
+    [/^#\/share\/(\d+)/, 'shares', shareDetail],
     [/^#\/finance/, 'finance', finance],
     [/^#\/calendar/, 'calendar', calendarAll],
     [/^#\/notifs/, 'notifs', notifsAll],
@@ -965,6 +970,18 @@
       var ul = $('#p-unlink'); if (ul) ul.onclick = function () { if (confirm('회원 연결을 해제할까요?')) post('/api/admin/partners', { action: 'link', id: x.id, user_id: null }).then(function () { partnerDetail(id); }); };
       $('#p-del').onclick = function () { if (confirm(x.name + ' 파트너를 삭제할까요?')) post('/api/admin/partners', { action: 'delete', id: x.id }).then(function (k) { if (k.ok) { toast('삭제했습니다.'); location.hash = '#/partners'; } else toast(errText(k), true); }); };
     });
+  }
+
+  /* ---------- 공유 링크 (화면은 share-admin.js) ---------- */
+  function shares() {
+    setTitle('공유 링크');
+    if (!window.GBShareAdmin) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
+    GBShareAdmin.list(view, { toast: toast });
+  }
+  function shareDetail(id) {
+    setTitle('공유 링크');
+    if (!window.GBShareAdmin) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
+    var t = qs().tab; GBShareAdmin.detail(view, +id, { toast: toast }, GBShareAdmin.TABS.indexOf(t) > -1 ? t : null);
   }
 
   /* ---------- 정산 현황 ---------- */

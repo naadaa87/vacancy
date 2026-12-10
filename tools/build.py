@@ -397,6 +397,8 @@ def main():
                           ("search", "search.html", "search.html")]:
         render(pid, tpl, out, index=False)
     render("admin", "admin.html", "admin.html", {"page_names": page_names()}, index=False)
+    # 파트너 공유 링크 화면 (vacancy.co.kr/s/코드 → functions/s/[code].js 가 이 파일을 보여 줌)
+    render("admin", "share.html", "share.html", index=False)
     # 인사이트 개별 글
     for i, a in enumerate(INSIGHTS):
         page = {"path": a["path"], "title": a["title"] + " | 공백", "desc": a["summary"], "keywords": a["keywords"], "og": a["og"]}
@@ -411,7 +413,7 @@ def main():
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
     write("robots.txt", "# 공백 (vacancy.co.kr)\n# 검색엔진과 AI 검색·답변 서비스(GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended 등)의 수집을 막지 않습니다.\n# AI용 요약: %s/llms.txt\n\n"
-          "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account\nDisallow: /admin\nDisallow: /reset-password\nDisallow: /setup-check\nDisallow: /documents/\nDisallow: /center\nDisallow: /search\nDisallow: /cdn-cgi/\n\nSitemap: %s/sitemap.xml\n" % (DOMAIN, DOMAIN))
+          "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account\nDisallow: /admin\nDisallow: /reset-password\nDisallow: /setup-check\nDisallow: /documents/\nDisallow: /center\nDisallow: /search\nDisallow: /s/\nDisallow: /share\nDisallow: /cdn-cgi/\n\nSitemap: %s/sitemap.xml\n" % (DOMAIN, DOMAIN))
     write("rss.xml", build_rss())
     short, full = build_llms()
     write("llms.txt", short)
@@ -461,6 +463,10 @@ def main():
 /documents/*
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+/share
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
 """)
     write("_redirects", """# 기존 주소 → 새 주소 (301)
 /intro        /about     301

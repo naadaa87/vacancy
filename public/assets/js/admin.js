@@ -113,6 +113,7 @@
     [/^#\/shares/, 'shares', shares],
     [/^#\/share-people/, 'share-people', sharePeople],
     [/^#\/share\/(\d+)/, 'shares', shareDetail],
+    [/^#\/deals/, 'deals', deals],
     [/^#\/finance/, 'finance', finance],
     [/^#\/calendar/, 'calendar', calendarAll],
     [/^#\/notifs/, 'notifs', notifsAll],
@@ -978,6 +979,12 @@
     setTitle('공유 링크');
     if (!window.GBShareAdmin) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
     GBShareAdmin.list(view, { toast: toast });
+  }
+  /* ---------- 협의·배분 전체 현황 (화면은 deal.js) ---------- */
+  function deals() {
+    setTitle('협의·배분');
+    if (!window.GBDeal) { view.innerHTML = '<p class="muted-s">화면 파일을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
+    GBDeal.list(view, { toast: toast });
   }
   function sharePeople() {
     setTitle('공유 파트너 DB');

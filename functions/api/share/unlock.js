@@ -1,6 +1,6 @@
 /**
  * 휴대폰 번호 뒤 4자리로 열기
- * POST /api/share/unlock { code, pin, agree, viewer_id? }
+ * POST /api/share/unlock { code, pin, viewer_id? }
  * - 같은 링크에서 같은 기기(IP)가 15분 안에 5번 틀리면 15분 잠금, 링크 전체로 1시간에 30번 틀리면 1시간 잠금
  * - 같은 4자리를 가진 열람자가 둘 이상이면 가린 이름(김*수) 중에서 고르게 합니다
  */
@@ -17,7 +17,6 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (st !== 'active') throw new HttpError(st, st === 'paused' ? 423 : 410);
   const pin = String(b.pin || '').replace(/\D/g, '');
   if (!/^\d{4}$/.test(pin)) throw new HttpError('validation', 422, { message: '숫자 4자리를 입력해 주세요.' });
-  if (!b.agree) throw new HttpError('agree_required', 422, { message: '안내 문구에 동의해 주세요.' });
 
   const ip = ipOf(request);
   const t15 = new Date(Date.now() - IP_MIN * 60e3).toISOString(), t60 = new Date(Date.now() - 60 * 60e3).toISOString();
@@ -47,7 +46,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
   const now = nowIso();
   await DB.prepare(`INSERT INTO share_attempts (link_id, ip, ok, at) VALUES (?1,?2,1,?3)`).bind(link.id, ip, now).run();
   const first = !v.first_at;
-  await DB.prepare(`UPDATE share_viewers SET agreed_at = COALESCE(agreed_at, ?1), first_at = COALESCE(first_at, ?1), updated_at = ?1 WHERE id = ?2`).bind(now, v.id).run();
+  await DB.prepare(`UPDATE share_viewers SET first_at = COALESCE(first_at, ?1), updated_at = ?1 WHERE id = ?2`).bind(now, v.id).run();
   const cookie = await createViewerSession(DB, request, link, v);
   // 오래된 시도 기록 정리 (7일)
   await DB.prepare(`DELETE FROM share_attempts WHERE at < ?1`).bind(new Date(Date.now() - 7 * 864e5).toISOString()).run();

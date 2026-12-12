@@ -45,7 +45,6 @@
     gbody.innerHTML = (REGION ? '<p class="g-region">' + esc(REGION) + '</p>' : '') + '<h1' + (REGION ? ' class="has-region"' : '') + '>파트너 전용 공간 정보</h1><p class="g-sub">공유받으신 분의 휴대폰 번호 뒤 4자리를 입력해 주세요.</p>' +
       '<form id="pin-form" autocomplete="off" novalidate><label for="pin" class="sr">휴대폰 번호 뒤 4자리</label>' +
       '<input class="pin" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" autocomplete="off">' +
-      '<label class="agree"><input type="checkbox" id="agree"><span>이 자료를 외부에 전달하지 않고, 임대인께 직접 연락하지 않겠습니다.</span></label>' +
       '<button class="btn pri" id="go" type="submit">열람하기</button><p class="g-msg" id="g-msg" role="status" aria-live="polite"></p><div class="g-choices" id="g-choices"></div></form>' +
       '<div class="g-apply"><p>열람 권한이 없으신가요?</p><button type="button" class="btn" id="to-apply">열람 신청하기</button></div>';
     var pin = $('#pin'), msg = $('#g-msg');
@@ -57,9 +56,8 @@
   function unlock(viewerId) {
     var pin = $('#pin'), msg = $('#g-msg'), go = $('#go');
     if (!/^\d{4}$/.test(pin.value)) { msg.textContent = '숫자 4자리를 입력해 주세요.'; pin.focus(); return; }
-    if (!$('#agree').checked) { msg.textContent = '안내 문구에 체크해 주세요.'; return; }
     go.disabled = true; go.textContent = '확인 중…';
-    req('POST', '/api/share/unlock', { code: code, pin: pin.value, agree: true, viewer_id: viewerId || undefined }).then(function (j) {
+    req('POST', '/api/share/unlock', { code: code, pin: pin.value, viewer_id: viewerId || undefined }).then(function (j) {
       go.disabled = false; go.textContent = '열람하기';
       if (j.ok) { load(); return; }
       if (j.error === 'choose') {
@@ -85,7 +83,7 @@
       '<label for="ap-company">소속 <span>회사·브랜드</span></label><input id="ap-company" maxlength="60" autocomplete="organization" required>' +
       '<label for="ap-role">역할</label><select id="ap-role" required><option value="">골라 주세요</option>' + ROLES.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select>' +
       '<label for="ap-phone">휴대폰 번호</label><input id="ap-phone" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required>' +
-      '<label for="ap-msg">문의 사항 <span>선택</span></label><textarea id="ap-msg" rows="3" maxlength="1000" placeholder="예: 8층 학원 입점을 검토하고 있습니다. 누구에게 링크를 받으셨는지도 적어 주시면 빨리 확인됩니다."></textarea>' +
+      '<label for="ap-msg">문의 사항 <span>선택</span></label><textarea id="ap-msg" rows="3" maxlength="1000" placeholder="예: 입점을 검토하고 있습니다. 누구에게 링크를 받으셨는지도 적어 주시면 빨리 확인됩니다."></textarea>' +
       '<label class="agree"><input type="checkbox" id="ap-agree"><span>열람 신청 확인과 연락을 위해 이름·소속·역할·휴대폰 번호·문의 내용을 수집하고, 공유가 끝난 뒤 1년간 보관하는 데 동의합니다. 동의하지 않으면 신청할 수 없습니다.</span></label>' +
       '<button class="btn pri" id="ap-go" type="submit">신청 보내기</button><p class="g-msg" id="ap-msg-st" role="status" aria-live="polite"></p>' +
       '<button type="button" class="linkbtn g-back" id="ap-back">← 4자리 입력으로 돌아가기</button></form>';
@@ -141,6 +139,60 @@
   // '8층'과 '8F'를 같은 층으로 봅니다 (층 띠를 누르면 같은 층 카드로 이동)
   var cardId = function (f) { return 'f-' + String(f).toUpperCase().replace(/층/g, 'F').replace(/[^0-9A-Z가-힣]/g, ''); };
 
+  var telHref = function (p) { return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); };
+  function contactBox(ct) {
+    var rows = [];
+    if (ct.phone) rows.push('<a class="ct" href="' + telHref(ct.phone) + '"><span>전화</span><b>' + esc(ct.phone) + '</b><small>' + esc(ct.name || '공백') + '</small></a>');
+    if (ct.email) rows.push('<a class="ct" href="mailto:' + esc(ct.email) + '"><span>이메일</span><b>' + esc(ct.email) + '</b><small>주식회사 블랭크</small></a>');
+    if (ct.site) rows.push('<a class="ct" href="https://' + esc(ct.site) + '" target="_blank" rel="noopener"><span>홈페이지</span><b>' + esc(ct.site) + '</b><small>공백 공실개발</small></a>');
+    return rows.length ? '<div class="cts"><h3>직접 연락하실 곳</h3><div class="cts-g">' + rows.join('') + '</div></div>' : '';
+  }
+
+  /* 층 카드에서 여는 창: 문의하기 / 입점 신청 */
+  function openSheet(kind, floor) {
+    var sh = $('#sheet'), box = $('#sheet-in'), entry = kind === 'entry';
+    var who = [V.company, V.name].filter(Boolean).join(' ');
+    box.innerHTML = '<p class="sh-f">' + esc(floor) + '</p><h2 id="sheet-t">' + (entry ? '입점 신청' : '문의하기') + '</h2>' +
+      '<p class="sh-s">' + (entry ? '남겨 주시면 공백 담당자가 확인하고 연락드립니다. 조건과 일정은 미팅에서 안내해 드립니다.' : '이 층에 대해 궁금한 점을 남겨 주세요. 답변은 이 화면의 대화에 남습니다.') + '</p>' +
+      '<form id="sheet-form" class="ap" novalidate>' +
+      (entry ? '<label for="en-name">이름 / 브랜드</label><input id="en-name" maxlength="60" value="' + esc(D.preview ? '' : who) + '" placeholder="예: 홍길동 / 브랜드명" required>' +
+        '<label for="en-phone">연락처</label><input id="en-phone" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required>' : '') +
+      '<label for="en-body">' + (entry ? '신청 내용' : '문의 내용') + '</label><textarea id="en-body" rows="5" maxlength="2000" placeholder="' + (entry ? '예: 업종, 필요한 면적, 희망 입점 시기를 적어 주세요.' : '예: 층고와 전기 용량이 궁금합니다. 현장을 볼 수 있을까요?') + '" required></textarea>' +
+      '<div class="sh-a"><button type="button" class="btn" id="sheet-x">닫기</button><button type="submit" class="btn pri" id="sheet-go"' + (D.preview ? ' disabled' : '') + '>' + (entry ? '입점 신청 보내기' : '문의 보내기') + '</button></div>' +
+      '<p class="g-msg" id="sheet-msg" role="status" aria-live="polite">' + (D.preview ? '미리보기에서는 보낼 수 없습니다.' : '') + '</p></form>';
+    sh.hidden = false; document.body.style.overflow = 'hidden';
+    var close = function () { sh.hidden = true; document.body.style.overflow = ''; };
+    $('#sheet-x').onclick = close;
+    sh.onclick = function (e) { if (e.target === sh) close(); };
+    setTimeout(function () { (entry && !$('#en-name').value ? $('#en-name') : entry ? $('#en-phone') : $('#en-body')).focus(); }, 50);
+    $('#sheet-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('#sheet-msg'), go = $('#sheet-go'), body = $('#en-body').value.trim();
+      if (D.preview) return;
+      var p, payload;
+      if (entry) {
+        var name = $('#en-name').value.trim(), phone = $('#en-phone').value.replace(/\D/g, '');
+        if (!name) { msg.textContent = '이름 또는 브랜드를 적어 주세요.'; $('#en-name').focus(); return; }
+        if (!/^0\d{8,10}$/.test(phone)) { msg.textContent = '연락처를 확인해 주세요.'; $('#en-phone').focus(); return; }
+        if (!body) { msg.textContent = '신청 내용을 적어 주세요.'; $('#en-body').focus(); return; }
+        payload = { floor: floor, name: name, phone: phone, body: body };
+        p = act('entry', payload);
+      } else {
+        if (!body) { msg.textContent = '문의 내용을 적어 주세요.'; $('#en-body').focus(); return; }
+        payload = { level: '', floors: [floor], requests: [], why: [], body: body };
+        p = act('send', payload);
+      }
+      go.disabled = true; go.textContent = '보내는 중…';
+      p.then(function (j) {
+        if (!j.ok) { go.disabled = false; go.textContent = entry ? '입점 신청 보내기' : '문의 보내기'; msg.textContent = j.message || '보내지 못했습니다. 잠시 뒤에 다시 시도하시거나 전화로 연락해 주세요.'; return; }
+        D.thread.push({ id: j.id, kind: entry ? 'entry' : 'message', mine: true, who: '나', body: body, meta: entry ? { entry: true, floors: [floor], brand: payload.name, phone: payload.phone } : payload, at: j.at });
+        drawThread();
+        box.innerHTML = '<p class="sh-f">' + esc(floor) + '</p><h2 id="sheet-t">' + (entry ? '입점 신청을 받았습니다' : '문의를 보냈습니다') + '</h2><p class="sh-s">' + (entry ? '공백 담당자가 확인한 뒤 적어 주신 연락처로 연락드리겠습니다.' : '확인 후 이 화면의 대화나 전화로 답변드리겠습니다.') + '</p><div class="sh-a"><button type="button" class="btn pri" id="sheet-x">확인</button></div>';
+        $('#sheet-x').onclick = close; $('#sheet-x').focus();
+      });
+    });
+  }
+
   function render() {
     C = D.content || {}; V = D.viewer; F = D.files || [];
     var photos = F.filter(function (f) { return f.kind === 'photo'; }), plans = F.filter(function (f) { return f.kind === 'plan'; }), maps = F.filter(function (f) { return f.kind === 'map'; });
@@ -174,12 +226,21 @@
     if ((C.facts || []).length) h += '<dl class="facts">' + C.facts.map(function (f) { return '<div><dt>' + esc(f.l) + '</dt><dd>' + esc(f.v) + (f.s ? '<small>' + esc(f.s) + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>';
     h += '</div></section>';
 
-    // 층별 카드
+    // 입지·상권·장점
+    var pts = C.points || [];
+    if (pts.length) {
+      h += '<section class="band"><div class="wrap"><h2 class="h2">' + esc(C.points_title || '입지와 상권') + '</h2>' + para(C.points_lead, 'lead') + '<div class="pts">' + pts.map(function (x) {
+        return '<article class="pt">' + (x.g ? '<p class="pt-g">' + esc(x.g) + '</p>' : '') + '<h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + '</article>';
+      }).join('') + '</div>' + para(C.points_src, 'src') + '</div></section>';
+    }
+
+    // 층별 카드 — 사실만 싣고, 판단은 보는 분께 맡깁니다. 층마다 문의·입점 신청 버튼.
     if (cards.length) {
-      h += '<section class="band"><div class="wrap"><h2 class="h2">' + esc(C.floors_title || '층마다 맞는 쓰임') + '</h2>' + para(C.floors_lead, 'lead') + '<div class="cards">' + cards.map(function (x) {
-        var dl = [['잘 맞는 쓰임', x.best, 1], ['그다음 후보', x.next], ['확인할 점', x.check]].filter(function (r) { return r[1]; });
-        return '<article class="fc" id="' + cardId(x.f) + '"><div class="fc-h"><h3>' + esc(x.f) + '</h3>' + (x.st ? '<span class="st">' + esc(x.st) + '</span>' : '') + '</div>' + (x.reg ? '<p class="use">현황도 등재: ' + esc(x.reg) + '</p>' : '') +
-          (dl.length ? '<dl>' + dl.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="em"' : '') + '>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '</article>';
+      h += '<section class="band"><div class="wrap"><h2 class="h2">' + esc(C.floors_title || '층별 공간 정보') + '</h2>' + para(C.floors_lead, 'lead') + '<div class="cards">' + cards.map(function (x) {
+        var dl = [['용도', x.reg], ['공간 특징', x.desc], ['확인할 점', x.check]].filter(function (r) { return r[1]; });
+        return '<article class="fc" id="' + cardId(x.f) + '"><div class="fc-h"><h3>' + esc(x.f) + '</h3>' + (x.st ? '<span class="st">' + esc(x.st) + '</span>' : '') + '</div>' + (x.area ? '<p class="area">' + esc(x.area) + '</p>' : '') +
+          (dl.length ? '<dl>' + dl.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+          '<div class="fc-a"><button type="button" class="btn" data-ask="' + esc(x.f) + '">문의하기</button><button type="button" class="btn pri" data-entry="' + esc(x.f) + '">입점 신청</button></div></article>';
       }).join('') + '</div>' + para(C.floors_note, 'rule') + '</div></section>';
     }
 
@@ -218,34 +279,29 @@
       h += '</div>' + para(C.spec_src, 'src') + '</div></section>';
     }
 
-    // 조건과 진행
-    if ((C.deal || []).length) {
-      h += '<section class="band"><div class="wrap"><h2 class="h2">' + esc(C.deal_title || '조건과 진행 방식') + '</h2>' + para(C.deal_lead, 'lead') + '<div class="deal">' +
-        C.deal.map(function (d) { return '<div><h3>' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p></div>'; }).join('') + '</div></div></section>';
-    }
-
     // 의견·문의
     var fls = floorsOfInterest(), ct = D.contact || {};
     var chips = function (g, list, cls, multi) { return '<div class="chips" data-g="' + g + '"' + (multi ? ' data-m="1"' : '') + '>' + list.map(function (x) { return '<button type="button" class="chip ' + (cls || '') + '" aria-pressed="false">' + esc(x) + '</button>'; }).join('') + '</div>'; };
-    h += '<section class="band" id="ask"><div class="wrap"><h2 class="h2">' + esc(C.ask_title || '검토 의견과 문의를 보내 주세요') + '</h2><p class="lead">' + esc(C.ask_lead || '고르고 보내시면 공백 담당자에게 바로 전달됩니다. 답변은 이 화면의 대화에 남고, 필요하면 전화로 연락드립니다.') + '</p>';
+    h += '<section class="band" id="ask"><div class="wrap"><h2 class="h2">' + esc(C.ask_title || '검토 의견과 문의를 보내 주세요') + '</h2><p class="lead">' + esc(C.ask_lead || '고르고 보내시면 공백 담당자에게 바로 전달됩니다. 임대 조건과 일정은 관심 있으신 분께 미팅에서 따로 안내해 드립니다.') + '</p>';
     if ((D.notices || []).length) h += '<div class="notice"><b>공백 공지</b>' + D.notices.map(function (n) { return '<p>' + nl(n.body) + '<time>' + esc(dtm(n.at)) + '</time></p>'; }).join('') + '</div>';
     h += '<div class="ask"><form id="ask-form" novalidate>' +
       '<div class="grp"><p>이 공간, 어떻게 보세요?</p>' + chips('lv', ['적극 검토', '검토 중', '이번엔 패스'], 'lv') + '</div>' +
-      '<div class="grp" id="why" hidden><p>어떤 점이 맞지 않으셨나요? 여러 개 고르셔도 됩니다</p>' + chips('why', ['위치', '면적', '층', '공사 부담', '임대 조건', '시기'], '', true) + '</div>' +
+      '<div class="grp" id="why" hidden><p>어떤 점이 맞지 않으셨나요? 여러 개 고르셔도 됩니다</p>' + chips('why', ['위치', '면적', '층', '업종', '공사 부담', '시기'], '', true) + '</div>' +
       (fls.length ? '<div class="grp"><p>관심 있는 층</p>' + chips('fl', fls, '', true) + '</div>' : '') +
-      '<div class="grp"><p>요청하실 것</p>' + chips('rq', ['현장 답사', '임대 조건', '추가 사진·자료', '통화 요청'], '', true) + '</div>' +
-      '<div class="grp"><p><label for="note">하실 말씀</label></p><textarea id="note" rows="4" maxlength="2000" placeholder="예: 8층 학원 입점 검토 중입니다. 다음 주 화·목 오후 답사 가능합니다."></textarea></div>' +
+      '<div class="grp"><p>요청하실 것</p>' + chips('rq', ['현장 답사', '미팅 요청', '추가 사진·자료', '통화 요청'], '', true) + '</div>' +
+      '<div class="grp"><p><label for="note">하실 말씀</label></p><textarea id="note" rows="4" maxlength="2000" placeholder="예: 다음 주 화·목 오후에 현장을 보고 싶습니다."></textarea></div>' +
       '<div class="acts"><button type="submit" class="btn pri" id="send"' + (D.preview ? ' disabled' : '') + '>공백에 보내기</button></div><p class="a-msg" id="a-msg" role="status" aria-live="polite"></p></form>' +
       '<div class="thread"><h3>공백과 나눈 대화</h3><div class="msgs" id="msgs"></div>' +
-      '<p class="contact">급하시면 ' + esc(ct.name || '공백') + (ct.phone ? ' <b>' + esc(ct.phone) + '</b>' : '') + (ct.email ? ' · <b>' + esc(ct.email) + '</b>' : '') + '로 연락 주세요.</p></div></div></div></section>';
+      '</div></div>' + contactBox(ct) + '</div></section>';
 
     // 메모
     h += '<section class="band memo"><div class="wrap"><div style="max-width:760px"><h2 class="h2"><label for="memo">내 메모</label></h2><p class="lead" style="margin-bottom:12px">' + esc(V.name) + ' 님만 보는 메모입니다. 공백도 볼 수 없으니 검토하면서 편하게 적어 두세요.</p>' +
-      '<textarea id="memo" rows="5" maxlength="4000" placeholder="예: 8층 좌석 28석 가능, 본사 보고 12/15"' + (D.preview ? ' disabled' : '') + '></textarea><p class="st2" id="memo-st"></p></div></div></section>';
+      '<textarea id="memo" rows="5" maxlength="4000" placeholder="예: 현장 답사 후 본사 보고 12/15"' + (D.preview ? ' disabled' : '') + '></textarea><p class="st2" id="memo-st"></p></div></div></section>';
 
     // 끝
-    h += '<footer class="foot"><div class="wrap"><p><b style="color:var(--ink)">' + esc(V.name) + '</b> 님께만 공유한 검토용 자료입니다. 외부 전달과 임대인 직접 연락은 삼가 주세요.</p>' +
-      (C.footer || []).map(function (f) { return '<p>' + esc(f) + '</p>'; }).join('') + '<p>주식회사 블랭크 · 공백 공실개발 · vacancy.co.kr</p></div></footer>';
+    h += '<footer class="foot"><div class="wrap"><p><b style="color:var(--ink)">' + esc(V.name) + '</b> 님께 공유한 검토용 자료입니다.</p>' +
+      (C.footer || []).map(function (f) { return '<p>' + esc(f) + '</p>'; }).join('') +
+      '<p class="co"><b>주식회사 블랭크</b> · 공백 공실개발</p><p>' + (ct.email ? '이메일 <a href="mailto:' + esc(ct.email) + '">' + esc(ct.email) + '</a>' : '') + (ct.email && ct.site ? ' · ' : '') + (ct.site ? '홈페이지 <a href="https://' + esc(ct.site) + '" target="_blank" rel="noopener">' + esc(ct.site) + '</a>' : '') + '</p></div></footer>';
 
     app.innerHTML = h; gate.hidden = true; app.hidden = false;
     $$('.wm', app).forEach(function (el) { el.textContent = wmText; });
@@ -257,6 +313,7 @@
   function metaLine(m) {
     if (!m) return '';
     var t = [];
+    if (m.entry) { t.push('입점 신청' + (m.floors && m.floors.length ? ' · ' + m.floors.join(', ') : '')); if (m.brand) t.push('이름·브랜드: ' + m.brand); if (m.phone) t.push('연락처: ' + String(m.phone).replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')); return t.join(' · '); }
     if (m.level) t.push('관심도: ' + m.level);
     if (m.floors && m.floors.length) t.push('관심 층: ' + m.floors.join(', '));
     if (m.why && m.why.length) t.push('맞지 않는 점: ' + m.why.join(', '));
@@ -265,7 +322,7 @@
   }
   function drawThread() {
     var box = $('#msgs'), T = D.thread || [];
-    if (!T.length) { box.innerHTML = '<p class="empty">아직 주고받은 이야기가 없습니다. 왼쪽에서 고르고 보내 주시면 이곳에 남습니다.</p>'; return; }
+    if (!T.length) { box.innerHTML = '<p class="empty">아직 주고받은 이야기가 없습니다. 문의나 입점 신청을 보내시면 이곳에 남습니다.</p>'; return; }
     box.innerHTML = T.map(function (m) {
       var cls = m.mine ? 'me' : m.who === '공백' ? 'gb' : 'co';
       var meta = metaLine(m.meta);
@@ -280,6 +337,8 @@
     $$('[data-go]', app).forEach(function (b) {
       b.onclick = function () { var t = document.getElementById(b.dataset.go); if (!t) return; $$('.fc.hi', app).forEach(function (x) { x.classList.remove('hi'); }); t.classList.add('hi'); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
+    $$('[data-ask]', app).forEach(function (b) { b.onclick = function () { openSheet('ask', b.dataset.ask); }; });
+    $$('[data-entry]', app).forEach(function (b) { b.onclick = function () { openSheet('entry', b.dataset.entry); }; });
     // 크게 보기
     var lb = $('#lb'), lbIn = $('#lb-in'), lbImg = $('#lb-img'), lbSize = $('#lb-size');
     var closeLb = function () { lb.hidden = true; lbIn.classList.remove('big'); lbSize.textContent = '더 크게'; document.body.style.overflow = ''; };
@@ -289,7 +348,7 @@
     lbSize.onclick = function () { var big = lbIn.classList.toggle('big'); lbSize.textContent = big ? '화면에 맞추기' : '더 크게'; };
     $('#lb-x').onclick = closeLb;
     lb.onclick = function (e) { if (e.target === lb || e.target.classList.contains('lb-body')) closeLb(); };
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (!lb.hidden) closeLb(); var sh = $('#sheet'); if (sh && !sh.hidden) { sh.hidden = true; document.body.style.overflow = ''; } });
     $$('[data-map]', app).forEach(function (a) { a.addEventListener('click', function () { if (viewId) act('map', { view_id: viewId }); }); });
 
     // 의견·문의

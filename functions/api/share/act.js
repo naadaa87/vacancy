@@ -4,13 +4,15 @@
  *   view               — 열람 시작 (30분 안에 다시 열면 같은 열람으로 이어 붙임) → { view_id }
  *   ping {view_id}     — 보고 있는 동안 30초마다 (머문 시간)
  *   zoom|map {view_id} — 사진 확대, 지도 열기 횟수
- *   send {level, floors[], requests[], why[], body} — 관심 표시·문의를 공백에 보내기 (관리자에게 메일)
+ *   send {level, floors[], requests[], why[], body} — 관심 표시·문의를 공백에 보내기 (관리자에게 메일). 층 카드의 '문의하기'도 floors 한 개로 이 액션을 씁니다
+ *   entry {floor, name, phone, body} — 층별 입점 신청 (이름·브랜드, 연락처, 신청 내용 → 관리자에게 메일)
  *   memo {body}        — 내 메모 저장 (공백은 볼 수 없음)
  *   logout             — 이 기기에서 닫기
  * 관리자 미리보기에서는 아무것도 기록하지 않습니다.
  */
 import { handle, readJson, json, HttpError, nowIso, clip } from '../../../lib/server.js';
 import { shareCtx, threadOf, cookieName, LEVELS, REQUESTS, WHY, mailAdmin, viewerLabel, toId } from '../../../lib/share.js';
+import { normPhone } from '../../../lib/center.js';
 
 const pickList = (v, list) => [...new Set((Array.isArray(v) ? v : []).map(String).filter(x => list.includes(x)))];
 
@@ -68,6 +70,28 @@ export const onRequestPost = handle(async ({ request, env }) => {
       requests.length ? '요청: ' + requests.join(', ') : '', body ? '내용: ' + body : '',
     ]);
     return json({ ok: true, id: r.meta.last_row_id, at: now });
+  }
+  if (b.action === 'entry') {
+    const floor = clip(b.floor, 12);
+    const name = clip(b.name, 60);
+    const phone = normPhone(b.phone);
+    const body = clip(b.body, 2000);
+    if (!name) throw new HttpError('validation', 422, { message: '이름 또는 브랜드를 적어 주세요.' });
+    if (!/^0\d{8,10}$/.test(phone)) throw new HttpError('validation', 422, { message: '연락처를 확인해 주세요.' });
+    if (!body) throw new HttpError('validation', 422, { message: '신청 내용을 적어 주세요.' });
+    const day = new Date(Date.now() - 864e5).toISOString();
+    const cnt = await DB.prepare(`SELECT COUNT(*) n FROM share_msgs WHERE viewer_id = ?1 AND author = 'viewer' AND created_at > ?2`).bind(viewer.id, day).first();
+    if (cnt.n >= 20) throw new HttpError('too_many', 429, { message: '오늘 보낼 수 있는 횟수를 넘었습니다. 전화로 연락해 주세요.' });
+    const meta = { entry: true, floors: floor ? [floor] : [], brand: name, phone };
+    const r = await DB.prepare(`INSERT INTO share_msgs (link_id, viewer_id, thread, author, kind, body, meta, created_at) VALUES (?1,?2,?3,'viewer','entry',?4,?5,?6)`)
+      .bind(link.id, viewer.id, threadOf(viewer), body, JSON.stringify(meta), now).run();
+    // 입점 신청은 가장 적극적인 반응으로 봅니다
+    await DB.prepare(`UPDATE share_viewers SET level = '적극 검토', level_at = ?1 WHERE id = ?2`).bind(now, viewer.id).run();
+    await mailAdmin(env, request, link, '공유 링크 입점 신청 (우선 확인)', [
+      `${viewerLabel(viewer)} 님 (${viewer.phone})`,
+      floor ? '신청 층: ' + floor : '', '이름·브랜드: ' + name, '연락처: ' + phone, '신청 내용: ' + body,
+    ]);
+    return json({ ok: true, id: r.meta.last_row_id, at: now, meta });
   }
   if (b.action === 'memo') {
     const body = clip(b.body, 4000);

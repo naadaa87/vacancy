@@ -924,3 +924,67 @@ details.pj-phase[open] > summary h3::before { content: "▾"; }
 .grid2 > div > .card + .pj-top { margin: 14px 0 0; }
 .grid2 > div > .pj-top + .card { margin-top: 14px; }
 .grid2 > div > .pj-top > .pj-strip { margin-top: 14px; }
+
+/* ---------- 협의·배분 (deal.js) ---------- */
+.dl-lead { margin: 0 0 14px; padding: 12px 16px; border-radius: var(--radius-lg); background: var(--navy-tint); color: var(--navy); font-size: var(--fs-sm); }
+.dl-cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.dl-main > .card + .card, .dl-main > form + .card, .dl-main > .card + form, .dl-main > form + form, .dl-side > * + * { margin-top: 14px; }
+.dl-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.dl-pick button { text-align: left; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: #fff; cursor: pointer; font: inherit; min-width: 150px; }
+.dl-pick button b { display: block; font-size: var(--fs-sm); }
+.dl-pick button span { display: block; font-size: var(--fs-xs); color: var(--ink-3); margin-top: 2px; }
+.dl-pick button.on { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.dl-pick button.add { border-style: dashed; color: var(--navy); font-weight: 600; font-size: var(--fs-sm); }
+.dl-pick button.add span { font-weight: 400; }
+.dl-form h3, .dl-sheet h3, .dl-result h3 { margin: 22px 0 10px; font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
+.dl-form h3 small, .dl-sheet h3 small { font-weight: 500; color: var(--ink-3); font-size: var(--fs-xs); margin-left: 6px; }
+.dl-form input.num, .dl-settle input.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dl-form textarea, .dl-side textarea { width: 100%; }
+.dl-ded td, .dl-party td, .dl-party th { padding: 6px 8px !important; }
+.dl-ded input, .dl-ded select, .dl-party input, .dl-party select { width: 100%; min-width: 84px; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: var(--radius); font: inherit; font-size: var(--fs-sm); background: #fff; }
+.dl-ded tbody tr, .dl-party tbody tr, .dl-sim tbody tr, .dl-sheet .tbl tbody tr, .dl-main .tbl tbody tr { cursor: default; }
+.dl-acts { margin: 8px 0 0; }
+.dl-sales { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.dl-result { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--paper-2); }
+.dl-result h3 { margin-top: 0; }
+.dl-sim th, .dl-sim td { white-space: nowrap; }
+.dl-sim td.num, .dl-sim th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dl-sim .on { background: var(--point-tint); }
+.dl-sim tr.pool td, .dl-sim tr.pool th { border-top: 2px solid var(--ink-3); }
+.dl-sim tr.sub td, .dl-sim tr.sub th { color: var(--ink-3); font-size: var(--fs-xs); }
+.dl-sim tbody th { background: transparent; font-weight: 600; }
+.dl-sim .neg { color: var(--point-dark); font-weight: 700; }
+.dl-after { display: block; font-size: var(--fs-xs); color: var(--ink-3); font-weight: 400; }
+.dl-gb { margin: 10px 0 0; font-size: var(--fs-sm); }
+.dl-warn { margin: 10px 0 0; padding: 10px 14px 10px 30px; border-radius: var(--radius); background: #fbf1dd; color: var(--warn); font-size: var(--fs-sm); }
+.dl-warn li + li { margin-top: 4px; }
+.dl-internal { margin-top: 18px; padding: 2px 14px 12px; border: 1px dashed var(--line-2); border-radius: var(--radius-lg); background: #faf8fc; }
+.dl-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin: 0; }
+.dl-kv div { min-width: 0; }
+.dl-kv dt { font-size: var(--fs-xs); color: var(--ink-3); }
+.dl-kv dd { margin: 2px 0 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.dl-ack { margin: 10px 0 18px; text-align: right; }
+.dl-recover { margin: 0 0 12px; }
+.dl-recover p { margin: 6px 0 0; font-size: var(--fs-sm); }
+.dl-bar { height: 8px; border-radius: 999px; background: var(--paper-3); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; background: var(--ok); }
+.dl-settle { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.dl-note { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; font-size: var(--fs-sm); }
+.dl-note + .dl-note { margin-top: 8px; }
+.dl-note header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.dl-note header span { color: var(--ink-3); font-size: var(--fs-xs); }
+.dl-note header .acts { margin-left: auto; }
+.dl-note p { margin: 0; overflow-wrap: anywhere; }
+.dl-note div { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--line-2); }
+.dl-note div b { font-size: var(--fs-xs); color: var(--ink-3); }
+.dl-note div.ok { border-color: var(--ok); }
+.dl-note div.open { border-color: var(--point); }
+.dl-note div.next { border-color: var(--navy); }
+@media (max-width: 1100px) { .dl-cols { grid-template-columns: minmax(0, 1fr); } }
+.dl-main, .dl-side { min-width: 0; }
+.dl-form .tbl-wrap, .dl-sheet .tbl-wrap, .dl-result .tbl-wrap { overflow-x: auto; }
+@media (max-width: 640px) { .dl-pick button { min-width: 0; flex: 1 1 46%; } .dl-kv { grid-template-columns: 1fr 1fr; } }
+.dl-sim th, .dl-sim td { padding: 8px 10px !important; font-size: 13px; }
+.dl-set th, .dl-set td { white-space: nowrap; }
+.dl-set tbody tr { cursor: default; }
+.dl-settle input[type=month] { width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--radius); font: inherit; font-size: var(--fs-sm); background: #fff; }

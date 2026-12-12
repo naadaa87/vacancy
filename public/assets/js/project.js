@@ -12,7 +12,7 @@
   var STEP5 = [['접수', ['G0']], ['진단', ['G1', 'G2']], ['제안', ['G3']], ['실행', ['G4', 'G5', 'G6']], ['운영·마무리', ['G7', 'G8']]];
   function stepName(g) { for (var i = 0; i < STEP5.length; i++) if (STEP5[i][1].indexOf(g) > -1) return STEP5[i][0]; return ''; }
   // 세부·심화 메뉴 설명
-  var TAB_NOTE = { building: '건물 정보와 층별 임대 현황', schedule: '미팅·현장 방문·계약 일정', approvals: '임대인·파트너에게 보낸 확인 요청', money: '수수료·비용 정산', terms: '내 정산 조건과 지급 요청', history: '단계·결정·활동 기록',
+  var TAB_NOTE = { deal: '협의 내용과 수익배분 조건', building: '건물 정보와 층별 임대 현황', schedule: '미팅·현장 방문·계약 일정', approvals: '임대인·파트너에게 보낸 확인 요청', money: '수수료·비용 정산', terms: '내 정산 조건과 지급 요청', history: '단계·결정·활동 기록',
     bills: '청구·납부 내역', flow: '세부 단계 9개의 기준과 체크리스트, 담당·경로', docs: '공개 범위서·조건 정리표 등 양식 8종', diag: '8축 원인 진단, 필수 확인 10가지, 판정', match: '파트너 수요와 필수조건 5가지 비교' };
   var GATE_NAMES = { G0: '접수·배정', G1: '의뢰 확인', G2: '서류·현장 진단', G3: '전략·방향 결정', G4: '시장 준비·후보 비교', G5: '계약·착수', G6: '인도·오픈', G7: '운영 안정화·정산', G8: '종료·사후관리' };
   var STAGE = {}, STAGE_EXT = {}; PSTAGES.forEach(function (s) { STAGE[s[0]] = s[1]; STAGE_EXT[s[0]] = s[2]; });
@@ -102,6 +102,7 @@
       if (isLandlord()) {
         var due = (D.bills || []).filter(function (b) { return b.status === 'due'; }).length;
         var ll = [['overview', '진행 현황', myAp, myAp ? 'hot' : ''], ['feed', '소통'], ['files', '자료', docWait(), docWait() ? 'hot' : '']];
+        if (window.GBDeal && D.stats.deals) ll.push(['deal', '협의·배분']);
         if ((D.events || []).length) ll.push(['schedule', '일정', ev, '', 'more']);
         ll.push(['building', '건물 현황', 0, '', 'more']);
         if ((D.bills || []).length) ll.push(['bills', '비용·정산', due, due ? 'hot' : '', 'more']);
@@ -113,6 +114,8 @@
       var list = [['overview', '진행', myAp, myAp ? 'hot' : ''], ['tasks', '할 일', t], ['feed', '소통', pend + wait, pend + wait ? 'hot' : ''], ['files', '자료', pendF + (isAdmin() ? 0 : docWait()), pendF || (!isAdmin() && docWait()) ? 'hot' : '']];
       if (isAdmin()) list.push(['people', '참여자']);
       if (isAdmin() && window.GBShareAdmin) list.push(['share', '공유 링크']);
+      // 협의·배분: 관리자는 늘, 파트너는 공백이 이 사람에게 공개한 조건표가 있을 때만
+      if (window.GBDeal && (isAdmin() || D.stats.deals)) list.push(['deal', '협의·배분', isAdmin() ? (D.stats.deals_nego || 0) : 0, '']);
       list.push(['building', '건물·임대', 0, '', 'more'], ['schedule', '일정', ev, '', 'more']);
       if (isAdmin()) list.push(['approvals', '확인 요청', apw, '', 'more'], ['money', '정산', claims, claims ? 'hot' : '', 'more']);
       if (isPartner()) list.push(['terms', '정산·조건', 0, '', 'more']);
@@ -180,7 +183,8 @@
       var gs = $('.pj-gates', root), gcur = $('.pj-gates li.on', root); if (gs && gcur && gs.scrollWidth > gs.clientWidth) gs.scrollLeft = Math.max(0, gcur.offsetLeft - gs.offsetLeft - 40);
       var body = $('#pj-body');
       var own = { overview: overview, building: building, tasks: tasksTab, feed: feed, files: files, people: people, money: money, terms: terms,
-        share: function (el) { if (window.GBShareAdmin && isAdmin()) window.GBShareAdmin.projectTab(el, X); else overview(el); } };
+        share: function (el) { if (window.GBShareAdmin && isAdmin()) window.GBShareAdmin.projectTab(el, X); else overview(el); },
+        deal: function (el) { if (window.GBDeal) window.GBDeal.tab(el, X); else overview(el); } };
       if (own[tab]) own[tab](body); else if (FL && FL.tabs[tab]) FL.tabs[tab](body, X); else if (W && W.tabs[tab]) W.tabs[tab](body, X); else overview(body);
     }
     function setHash() { var h = base + id + (tab !== 'overview' ? '?tab=' + tab : ''); if (opt.as) h = base + id + '?as=' + encodeURIComponent(opt.as) + (tab !== 'overview' ? '&tab=' + tab : ''); history.replaceState(null, '', h); }

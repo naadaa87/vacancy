@@ -41,8 +41,8 @@ function b64Bytes(b64) {
   return u8;
 }
 const DEFAULT_TITLES = {
-  stack_title: '층별 현황', floors_title: '층마다 맞는 쓰임', photos_title: '현장 사진', plan_title: '평면도', loc_title: '위치',
-  timeline_title: '주변 개발 일정', spec_title: '건물 기본 정보', deal_title: '조건과 진행 방식', ask_title: '검토 의견과 문의를 보내 주세요',
+  stack_title: '층별 현황', points_title: '입지와 상권', floors_title: '층별 공간 정보', photos_title: '현장 사진', plan_title: '평면도', loc_title: '위치',
+  timeline_title: '주변 개발 일정', spec_title: '건물 기본 정보', ask_title: '검토 의견과 문의를 보내 주세요',
 };
 
 async function linkById(DB, id) {

@@ -185,7 +185,7 @@
         if (!j.ok) { el.innerHTML = '<p class="muted-s">' + esc(errText(j)) + '</p>'; return; }
         var c = j.contact;
         el.innerHTML = '<div class="grid2"><div><h3 class="shx-h3">받은 공유 링크</h3>' + (j.links.length ? '<ul class="mini-list">' + j.links.map(function (v) { return '<li><span><a href="#/share/' + v.link_id + '">' + esc((v.pcode ? v.pcode + ' ' : '') + v.ltitle) + '</a><br><span class="age">' + (v.status === 'active' ? '열람 가능' : '중지') + ' · ' + (v.first_at ? (v.views || 0) + '회 · ' + dur(v.secs) + ' · 최근 ' + ago(v.last_at) : '아직 안 열어 봄') + (v.level ? ' · ' + esc(v.level) : '') + '</span></span></li>'; }).join('') + '</ul>' : '<p class="muted-s">아직 열람자로 등록된 링크가 없습니다.</p>') +
-          (j.msgs.length ? '<h3 class="shx-h3">보낸 의견</h3><ul class="mini-list">' + j.msgs.slice(0, 10).map(function (m) { var t = []; if (m.meta) { if (m.meta.level) t.push(m.meta.level); if (m.meta.floors && m.meta.floors.length) t.push(m.meta.floors.join(', ')); if (m.meta.requests && m.meta.requests.length) t.push(m.meta.requests.join(', ')); } return '<li><span>' + esc(m.ltitle) + ' · ' + dt(m.created_at) + '<br><span class="age">' + esc(t.join(' · ')) + (m.body ? ' ' + esc(m.body) : '') + '</span></span></li>'; }).join('') + '</ul>' : '') +
+          (j.msgs.length ? '<h3 class="shx-h3">보낸 의견</h3><ul class="mini-list">' + j.msgs.slice(0, 10).map(function (m) { var t = []; if (m.meta) { if (m.meta.entry) t.push('입점 신청'); if (m.meta.level) t.push(m.meta.level); if (m.meta.floors && m.meta.floors.length) t.push(m.meta.floors.join(', ')); if (m.meta.requests && m.meta.requests.length) t.push(m.meta.requests.join(', ')); } return '<li><span>' + esc(m.ltitle) + ' · ' + dt(m.created_at) + '<br><span class="age">' + esc(t.join(' · ')) + (m.body ? ' ' + esc(m.body) : '') + '</span></span></li>'; }).join('') + '</ul>' : '') +
           (j.requests.length ? '<h3 class="shx-h3">열람 신청 이력</h3><ul class="mini-list">' + j.requests.map(function (r) { return '<li><span>' + esc(r.ltitle) + ' · ' + dt(r.created_at) + '<br><span class="age">' + (RQ[r.status] || [r.status])[0] + (r.message ? ' · ' + esc(r.message) : '') + '</span></span></li>'; }).join('') + '</ul>' : '') + '</div>' +
           '<form class="form-v" id="pp-form"><h3 class="shx-h3">정보·메모</h3><div class="pj-fgrid"><div class="field"><label>이름</label><input name="name" value="' + esc(c.name || '') + '"></div><div class="field"><label>소속</label><input name="company" value="' + esc(c.company || '') + '"></div>' +
           '<div class="field"><label>역할</label><select name="role"><option value="">-</option>' + j.roles.concat(c.role && j.roles.indexOf(c.role) < 0 ? [c.role] : []).map(function (r) { return '<option' + (r === c.role ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div><div class="field"><label>태그 <span class="muted-s">(예: 학원, 강동권)</span></label><input name="tags" value="' + esc(c.tags || '') + '"></div>' +
@@ -238,7 +238,7 @@
     }
 
     /* 반응·문의 */
-    function metaText(m) { if (!m) return ''; var t = []; if (m.level) t.push('관심도 ' + m.level); if (m.floors && m.floors.length) t.push('층 ' + m.floors.join(', ')); if (m.why && m.why.length) t.push('맞지 않는 점 ' + m.why.join(', ')); if (m.requests && m.requests.length) t.push('요청 ' + m.requests.join(', ')); return t.join(' · '); }
+    function metaText(m) { if (!m) return ''; var t = []; if (m.entry) { t.push('입점 신청' + (m.floors && m.floors.length ? ' ' + m.floors.join(', ') : '')); if (m.brand) t.push('이름·브랜드 ' + m.brand); if (m.phone) t.push('연락처 ' + fmtPhone(m.phone)); return t.join(' · '); } if (m.level) t.push('관심도 ' + m.level); if (m.floors && m.floors.length) t.push('층 ' + m.floors.join(', ')); if (m.why && m.why.length) t.push('맞지 않는 점 ' + m.why.join(', ')); if (m.requests && m.requests.length) t.push('요청 ' + m.requests.join(', ')); return t.join(' · '); }
     function inbox(el) {
       var l = J.link, V = J.viewers, byId = {}; V.forEach(function (v) { byId[v.id] = v; });
       var notices = J.msgs.filter(function (m) { return m.kind === 'notice'; });
@@ -259,15 +259,15 @@
         return '<div class="shx-thread' + (waiting ? ' wait' : '') + '"><div class="shx-th-h"><b>' + esc(names) + '</b>' + (waiting ? '<span class="st st-new">답변 대기 ' + waiting + '</span>' : '<span class="age">답변함</span>') + '</div>' +
           ms.map(function (m) {
             var meta = metaText(m.meta);
-            return '<div class="shx-msg ' + (m.author === 'admin' ? 'gb' : '') + '"><p class="age">' + (m.author === 'admin' ? '공백' : esc((m.vname || '') + (m.vcompany ? ' · ' + m.vcompany : ''))) + ' · ' + dt(m.created_at) +
+            return '<div class="shx-msg ' + (m.author === 'admin' ? 'gb' : '') + (m.kind === 'entry' ? ' entry' : '') + '"><p class="age">' + (m.author === 'admin' ? '공백' : esc((m.vname || '') + (m.vcompany ? ' · ' + m.vcompany : ''))) + ' · ' + dt(m.created_at) +
               (m.author === 'viewer' ? ' · <button type="button" class="btn-link" data-done="' + m.id + '" data-v="' + (m.done_at ? 0 : 1) + '">' + (m.done_at ? '처리 취소' : '처리 완료') + '</button>' : ' · <button type="button" class="btn-link" data-del="' + m.id + '">지우기</button>') + '</p>' +
-              (meta ? '<p class="shx-meta">' + esc(meta) + '</p>' : '') + (m.body ? '<p class="shx-body">' + esc(m.body) + '</p>' : '') + '</div>';
+              (m.kind === 'entry' ? '<span class="st st-new">입점 신청</span> ' : '') + (meta ? '<p class="shx-meta">' + esc(meta) + '</p>' : '') + (m.body ? '<p class="shx-body">' + esc(m.body) + '</p>' : '') + '</div>';
           }).join('') +
           '<form class="shx-reply" data-thread="' + esc(t) + '"><textarea rows="2" maxlength="2000" placeholder="답변을 쓰면 이 파트너의 화면 대화에 남습니다"></textarea><div class="shx-reply-a"><button class="btn btn-ink btn-sm">답변 남기기</button>' +
           (sms ? '<a class="btn btn-outline btn-sm" href="' + esc(sms) + '">문자로 답변 알리기</a>' : '') + '</div></form></div>';
-      }).join('') : '<p class="muted-s">아직 받은 의견·문의가 없습니다. 파트너가 화면에서 관심 정도·요청을 골라 보내면 여기에 모이고, 관리자 메일로도 알려 드립니다.</p>') + '</div>';
+      }).join('') : '<p class="muted-s">아직 받은 의견·문의가 없습니다. 파트너가 층별 문의·입점 신청이나 관심 정도·요청을 보내면 여기에 모이고, 관리자 메일로도 알려 드립니다.</p>') + '</div>';
       h += '</div><div>';
-      h += '<form class="card form-v" id="shx-notice"><h2>공지 <small>이 링크를 받은 모든 열람자에게 보입니다</small></h2><div class="field"><textarea name="body" rows="3" maxlength="2000" style="min-height:80px" placeholder="예: 12/18(목) 오후 2~5시 현장 답사가 가능합니다. 8층 임대 조건이 정리됐습니다."></textarea></div><button class="btn btn-ink btn-sm">공지 올리기</button>' +
+      h += '<form class="card form-v" id="shx-notice"><h2>공지 <small>이 링크를 받은 모든 열람자에게 보입니다</small></h2><div class="field"><textarea name="body" rows="3" maxlength="2000" style="min-height:80px" placeholder="예: 12/18(목) 오후 2~5시 현장 답사가 가능합니다. 8층 사진을 추가했습니다."></textarea></div><button class="btn btn-ink btn-sm">공지 올리기</button>' +
         (notices.length ? '<ul class="mini-list" style="margin-top:14px">' + notices.map(function (n) { return '<li><span>' + esc(n.body) + '<br><span class="age">' + dt(n.created_at) + '</span></span><button type="button" class="btn-link" data-del="' + n.id + '">지우기</button></li>'; }).join('') + '</ul>' : '') + '</form>';
       h += '<div class="card"><h2>알아 두실 것</h2><ul class="shx-notes"><li>파트너가 의견·문의를 보내면 관리자 메일로 알림이 갑니다. 처음 열어 본 때도 한 번 알려 드립니다.</li><li>답변은 파트너가 링크를 다시 열면 보입니다. 바로 알려야 하면 ‘문자로 답변 알리기’를 쓰세요.</li><li>같은 회사로 등록한 열람자끼리는 대화를 함께 봅니다. 다른 회사의 대화는 보이지 않습니다.</li><li>파트너의 ‘내 메모’는 본인만 볼 수 있고 관리자 화면에도 나오지 않습니다.</li></ul></div>';
       h += '</div></div>';
@@ -330,7 +330,7 @@
     var LISTS = {
       tags: [['t', 'tone'], function (r) { return [r.t, TONE[r.tone] || '']; }, function (c) { return { t: c[0], tone: TONE_R[c[1]] || '' }; }],
       facts: [['l', 'v', 's']], stack: [['f', 't', 'st'], function (r) { return [r.f, r.t, STK[r.st] || '']; }, function (c) { return { f: c[0], t: c[1], st: STK_R[c[2]] || (c[2] ? 'base' : 'used') }; }],
-      floors: [['f', 'st', 'reg', 'best', 'next', 'check']], timeline: [['d', 't', 's']], specs: [['k', 'v']], checks: [['t', 'd']], deal: [['t', 'd']],
+      floors: [['f', 'st', 'area', 'reg', 'desc', 'check']], points: [['g', 't', 'd']], timeline: [['d', 't', 's']], specs: [['k', 'v']], checks: [['t', 'd']],
     };
     function toLines(key, arr) { var L = LISTS[key]; return (arr || []).map(function (r) { var cols = L[1] ? L[1](r) : L[0].map(function (k) { return r[k] || ''; }); while (cols.length && !cols[cols.length - 1]) cols.pop(); return cols.join(' | '); }).join('\n'); }
     function fromLines(key, text) { var L = LISTS[key]; return String(text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { var c = s.split('|').map(function (x) { return x.trim(); }); if (L[2]) return L[2](c); var o = {}; L[0].forEach(function (k, i) { o[k] = c[i] || ''; }); return o; }); }
@@ -338,13 +338,13 @@
       ['첫 화면', [['region', '공유할 때 보이는 지역', 'text', '비우면 주소에서 시·구만 자동으로 씁니다 (예: 서울 동대문구)'], ['headline', '건물·공간 이름', 'text'], ['address', '주소', 'text'], ['access', '교통·접근', 'text', '예: 5호선 장한평역 도보 약 5분'], ['tags', '꼬리표', 'list', '한 줄에 하나 · 텍스트 | 주황 또는 연한\n예: 2·7·8층 공실 | 주황'], ['lede', '소개 문단', 'area'],
         ['facts', '핵심 수치 (최대 6개)', 'list', '라벨 | 값 | 보조 설명\n예: 한 층 면적 | 약 209㎡ | 코어 제외 실사용 약 170㎡ 추정']]],
       ['층별 현황 띠', [['stack_title', '제목', 'text'], ['stack', '층 띠 (위층부터)', 'list', '층 | 설명 | 공실·퇴거 예정·입주 중·기타\n예: 8F | 공실 · 2종 근생(학원) | 공실']]],
-      ['층별 카드', [['floors_title', '제목', 'text'], ['floors_lead', '안내', 'area'], ['floors', '카드 (층마다 한 줄)', 'list', '층 | 상태 | 등재 용도 | 잘 맞는 쓰임 | 그다음 후보 | 확인할 점\n층 띠와 층 이름이 같으면 띠를 눌렀을 때 카드로 이동합니다'], ['floors_note', '아래 안내', 'area']]],
+      ['입지·상권·장점', [['points_title', '제목', 'text'], ['points_lead', '안내', 'area'], ['points', '카드 (한 줄에 하나)', 'list', '구분 | 한 줄 제목 | 설명\n구분은 입지·상권·장점처럼 짧게. 예: 입지 | 장한평역 걸어서 5분 | 5호선 출구에서 큰길 따라 한 번에 닿습니다'], ['points_src', '출처·기준', 'text']]],
+      ['층별 카드', [['floors_title', '제목', 'text'], ['floors_lead', '안내', 'area'], ['floors', '카드 (층마다 한 줄)', 'list', '층 | 상태 | 면적 | 용도 | 공간 특징 | 확인할 점\n사실만 적습니다(업종 추천은 넣지 않습니다). 카드마다 문의하기·입점 신청 버튼이 붙습니다.\n층 띠와 층 이름이 같으면 띠를 눌렀을 때 카드로 이동합니다'], ['floors_note', '아래 안내', 'area']]],
       ['현장 사진', [['photos_title', '제목', 'text'], ['photos_lead', '안내', 'area'], ['photos_src', '출처', 'text']]],
       ['평면도', [['plan_title', '제목', 'text'], ['plan_lead', '안내', 'area'], ['plan_notes', '도면에서 읽은 점', 'lines', '한 줄에 하나'], ['plan_src', '출처', 'text']]],
       ['위치', [['loc_title', '제목', 'text'], ['loc_lead', '안내', 'area'], ['map_query', '지도 검색어', 'text', '비우면 주소로 카카오맵·네이버지도를 엽니다'], ['loc_src', '아래 안내', 'text'],
         ['timeline_title', '주변 일정 제목', 'text'], ['timeline', '주변 일정', 'list', '날짜 | 내용 | 설명'], ['timeline_src', '일정 출처', 'text']]],
       ['건물 기본 정보', [['spec_title', '제목', 'text'], ['spec_lead', '안내', 'area'], ['specs', '항목', 'list', '항목 | 내용'], ['checks', '업종 검토 때 볼 것', 'list', '제목 | 설명'], ['spec_src', '출처', 'text']]],
-      ['조건과 진행', [['deal_title', '제목', 'text'], ['deal_lead', '안내', 'area'], ['deal', '카드', 'list', '제목 | 설명']]],
       ['의견·문의', [['ask_title', '제목', 'text'], ['ask_lead', '안내', 'area']]],
       ['끝 문구', [['footer', '줄마다 한 문장', 'lines']]],
     ];
@@ -359,17 +359,17 @@
       };
       el.innerHTML = '<form class="form-v" id="shx-cf"><div class="card"><h2>링크 기본</h2><div class="pj-fgrid"><div class="field"><label>링크 제목 <span class="muted-s">(관리용)</span></label><input type="text" name="_title" maxlength="80" value="' + esc(l.title) + '"></div>' +
         '<div class="field"><label>열람 기간 <span class="muted-s">(이 날까지, 비우면 제한 없음)</span></label><input type="date" name="_expires" value="' + esc(l.expires || '') + '"></div>' +
-        '<div class="field"><label>연락처 이름</label><input type="text" name="_cname" value="' + esc(ct.name || '') + '"></div><div class="field"><label>연락처 전화</label><input type="text" name="_cphone" value="' + esc(ct.phone || '') + '"></div><div class="field full"><label>연락처 이메일</label><input type="text" name="_cemail" value="' + esc(ct.email || '') + '"></div></div>' +
+        '<div class="field"><label>연락처 이름</label><input type="text" name="_cname" value="' + esc(ct.name || '') + '"></div><div class="field"><label>연락처 전화</label><input type="text" name="_cphone" value="' + esc(ct.phone || '') + '"></div><div class="field"><label>연락처 이메일</label><input type="text" name="_cemail" value="' + esc(ct.email || '') + '"></div><div class="field"><label>홈페이지</label><input type="text" name="_csite" value="' + esc(ct.site || '') + '"></div></div>' +
         '<div class="shx-cf-acts"><button class="btn btn-ink btn-sm">저장</button>' + (J.project ? '<button type="button" class="btn btn-outline btn-sm" id="shx-fill">프로젝트 정보로 빈칸 채우기</button>' : '') +
         '<label class="btn btn-outline btn-sm" style="cursor:pointer">꾸러미 불러오기(.json)<input type="file" id="shx-imp" accept=".json,application/json" hidden></label><a class="btn btn-outline btn-sm" href="/s/' + esc(l.code) + '" target="_blank" rel="noopener">미리보기 ↗</a></div>' +
-        '<p class="muted-s">비워 둔 칸과 항목은 파트너 화면에 나오지 않습니다. 임대인 이름·연락처와 내부 메모는 넣지 마세요.</p></div>' +
+        '<p class="muted-s">비워 둔 칸과 항목은 파트너 화면에 나오지 않습니다. 임대인 이름·연락처, 임대 조건·협의 내용, 내부 메모는 넣지 마세요. 조건은 관심 있는 파트너와 미팅에서 따로 이야기합니다.</p></div>' +
         FIELDS.map(function (g) { return '<div class="card"><h2>' + esc(g[0]) + '</h2><div class="pj-fgrid">' + g[1].map(field).join('') + '</div></div>'; }).join('') +
         '<div class="shx-sticky"><button class="btn btn-ink btn-sm">저장</button><span class="muted-s">저장하면 파트너 화면에 바로 반영됩니다.</span></div></form>';
       var f = $('#shx-cf');
       f.onsubmit = function (e) {
         e.preventDefault(); var E = f.elements, out = {};
         FIELDS.forEach(function (g) { g[1].forEach(function (x) { var k = x[0], v = E[k].value; out[k] = x[2] === 'list' ? fromLines(k, v) : x[2] === 'lines' ? v.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) : v.trim(); }); });
-        post({ action: 'update', id: l.id, title: E._title.value, expires: E._expires.value || '', contact: { name: E._cname.value, phone: E._cphone.value, email: E._cemail.value }, content: out }).then(function (k) { if (k.ok) { toast('저장했습니다.'); load(true); } });
+        post({ action: 'update', id: l.id, title: E._title.value, expires: E._expires.value || '', contact: { name: E._cname.value, phone: E._cphone.value, email: E._cemail.value, site: E._csite.value }, content: out }).then(function (k) { if (k.ok) { toast('저장했습니다.'); load(true); } });
       };
       var fill = $('#shx-fill'); if (fill) fill.onclick = function () {
         post({ action: 'suggest', id: l.id }).then(function (k) {

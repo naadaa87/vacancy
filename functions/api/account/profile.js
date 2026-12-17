@@ -1,9 +1,9 @@
 // POST /api/account/profile — 내 정보 수정
-import { handle, readJson, json, HttpError, db, requireUser, clip, nowIso, publicUser } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, db, requireUser, clip, nowIso, publicUser, fmtPhone } from '../../../lib/server.js';
 export const onRequestPost = handle(async ({ request, env }) => {
   const b = await readJson(request);
   const u = await requireUser(env, request);
-  const name = clip(b.name, 60), phone = clip(b.phone, 30), role = clip(b.role, 30), company = clip(b.company, 100);
+  const name = clip(b.name, 60), phone = fmtPhone(clip(b.phone, 30)), role = clip(b.role, 30), company = clip(b.company, 100);
   const fields = [];
   if (!name) fields.push('name');
   if (phone && phone.replace(/\D/g, '').length < 9) fields.push('phone');

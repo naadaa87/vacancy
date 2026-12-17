@@ -5,7 +5,7 @@
  * POST /api/admin/requests {action:'save', id?, ...} · {action:'delete', id} · {action:'from_inquiry', inquiry_id}
  * 같은 회사라도 요청(조건)이 다르면 수요를 따로 만듭니다. 회사 정보는 파트너 명단과 연결할 수 있습니다.
  */
-import { handle, readJson, json, HttpError, requireAdmin, clip, nowIso, db } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, requireAdmin, clip, nowIso, db, fmtPhone } from '../../../lib/server.js';
 import { cdb, toInt, toNum, toDate, pick } from '../../../lib/center.js';
 import { KSTAGE_IDS, RQ_MODES, RQ_STATUS } from '../../../lib/process.js';
 
@@ -60,7 +60,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     const code = await nextCode(DB);
     const r = await DB.prepare(`INSERT INTO partner_requests (code, inquiry_id, org, contact_name, phone, email, mode, concept, regions, space_types, area_min, area_max, start_from, essentials, cost_share, links,
         kstage, status, note, created_by, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,'K1','active',?17,?18,?19,?19)`)
-      .bind(code, iq.id, clip(x.org || iq.name, 120), clip(x.contact || iq.name, 60), clip(iq.phone, 30) || null, clip(iq.email, 120) || null, RQ_MODES[x.mode] ? x.mode : 'store',
+      .bind(code, iq.id, clip(x.org || iq.name, 120), clip(x.contact || iq.name, 60), fmtPhone(clip(iq.phone, 30)) || null, clip(iq.email, 120) || null, RQ_MODES[x.mode] ? x.mode : 'store',
         clip(x.concept || iq.status, 300) || null, clip(x.regions || iq.address, 300) || null, clip(x.space_types, 300) || null, toNum(x.area_min), toNum(x.area_max), clip(x.start, 100) || null,
         clip(x.essentials || iq.conditions, 2000) || null, clip(x.cost_share, 1000) || null, clip(x.links, 1000) || null, clip(iq.message, 4000) || null, admin.name, now).run();
     return json({ ok: true, id: r.meta.last_row_id, code }, 201);
@@ -69,7 +69,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (b.action === 'save') {
     const id = toInt(b.id);
     const v = {};
-    for (const [k, n] of Object.entries(TEXT)) if (b[k] !== undefined) v[k] = clip(b[k], n) || null;
+    for (const [k, n] of Object.entries(TEXT)) if (b[k] !== undefined) v[k] = (k === 'phone' ? fmtPhone(clip(b[k], n)) : clip(b[k], n)) || null;
     if (b.mode !== undefined) v.mode = RQ_MODES[b.mode] ? b.mode : 'other';
     if (b.kstage !== undefined) v.kstage = pick(b.kstage, KSTAGE_IDS, 'K1');
     if (b.status !== undefined) v.status = RQ_STATUS[b.status] ? b.status : 'active';

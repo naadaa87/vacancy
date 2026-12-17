@@ -563,3 +563,10 @@ th[aria-sort="descending"] .th-sort::after { content: " ↓"; color: var(--point
 .shx-h3 { font-size: var(--fs-sm); font-weight: 700; margin: 4px 0 8px; }
 .shx-h3 + .mini-list, .mini-list + .shx-h3 { margin-top: 8px; }
 .shx-open input, .shx-open select, .shx-open textarea { width: 100%; font: inherit; font-size: var(--fs-sm); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 8px 10px; background: #fff; }
+
+/* 회신 메일 자동 입력 문안 고르기 */
+.tpl-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpl-pick button { border: 1px solid var(--line-2); background: #fff; padding: 7px 12px; border-radius: 999px; font: inherit; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
+.tpl-pick button:hover { border-color: var(--ink-3); }
+.tpl-pick button[aria-checked="true"] { background: var(--point-tint, #fdeee8); border-color: var(--point, #e5501c); color: var(--point-dark, #c2410c); font-weight: 600; }
+#reply-form textarea[name=body] { min-height: 360px; line-height: 1.7; }

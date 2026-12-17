@@ -2,7 +2,7 @@
  * GET  /api/center/projects — 보는 사람에게 허락된 프로젝트 목록 (+ 내 할 일)
  * POST /api/center/projects — 새 프로젝트 만들기 (관리자)
  */
-import { handle, readJson, json, HttpError, clip, normEmail, isEmail, nowIso, addNote } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, clip, normEmail, isEmail, nowIso, addNote, fmtPhone } from '../../../lib/server.js';
 import { requireCenter, makeMasker, KINDS, PSTAGE_IDS, pick, cleanKinds, toDate, toInt, todayKst, nextCode, logp, templateRows, gateRows, insertTasks, aliasOf } from '../../../lib/center.js';
 import { GATE_IDS, gateStage, PURPOSES } from '../../../lib/process.js';
 import { dailyTick } from '../../../lib/workspace.js';
@@ -132,7 +132,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
     if (ex) landlordId = ex.id;
     else {
       const r = await DB.prepare(`INSERT INTO landlords (name, kind, company, phone, email, portal, inquiry_id, memo, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,1,?6,?7,?8,?8)`)
-        .bind(clip(L.name, 60), L.kind === 'corp' ? 'corp' : 'person', clip(L.company, 100) || null, clip(L.phone, 30) || null, email, toInt(b.inquiry_id), clip(L.memo, 1000) || null, now).run();
+        .bind(clip(L.name, 60), L.kind === 'corp' ? 'corp' : 'person', clip(L.company, 100) || null, fmtPhone(clip(L.phone, 30)) || null, email, toInt(b.inquiry_id), clip(L.memo, 1000) || null, now).run();
       landlordId = r.meta.last_row_id;
     }
   }

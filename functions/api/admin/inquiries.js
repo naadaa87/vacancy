@@ -1,7 +1,7 @@
 // GET /api/admin/inquiries?stage=&q=&format=csv — 문의 목록 (관리자)
 //   stage: all · open(처리 대기) · followup(다음 할 일 기한이 오늘이거나 지남) · 단계 id
 //   q: 이름·연락처·이메일·주소·문의 내용·요약 메모·진행 기록에서 찾기
-import { handle, json, db, requireAdmin, clip, LABEL, STAGE_IDS, stageLabel, kstStr, kstDay, NOTE_KINDS } from '../../../lib/server.js';
+import { handle, json, db, requireAdmin, clip, LABEL, STAGE_IDS, stageLabel, kstStr, kstDay, NOTE_KINDS, fmtPhone } from '../../../lib/server.js';
 
 const KIND_LABEL = { ...NOTE_KINDS, email: '메일 회신', doc: '자료 발송', todo: '다음 할 일' };
 
@@ -47,7 +47,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
       ['marketing', '마케팅동의'], ['admin_memo', '요약 메모'], ['next_action', '다음 할 일'], ['next_due', '기한'],
       ['last_note_at', '최근 기록일시'], ['last_note', '최근 기록'], ['note_count', '기록 수'], ['user_id', '회원번호']];
     const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const val = (r, k) => k === 'role' ? (LABEL.role[r.role] || r.role) : k === 'type' ? (LABEL.type[r.type] || r.type) : k === 'stage' ? stageLabel(r.stage)
+    const val = (r, k) => k === 'phone' ? fmtPhone(r.phone) : k === 'role' ? (LABEL.role[r.role] || r.role) : k === 'type' ? (LABEL.type[r.type] || r.type) : k === 'stage' ? stageLabel(r.stage)
       : (k === 'created_at' || k === 'last_note_at') ? kstStr(r[k]) : k === 'last_note' ? (r.last_note ? `[${KIND_LABEL[r.last_note_kind] || r.last_note_kind}] ${r.last_note}` : '') : r[k];
     const csv = '﻿' + cols.map(c => cell(c[1])).join(',') + '\r\n' + results.map(r => cols.map(([k]) => cell(val(r, k))).join(',')).join('\r\n');
     return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="gongbaek-inquiries-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' } });

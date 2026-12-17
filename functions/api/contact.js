@@ -8,7 +8,7 @@
  * client_key 가 같으면 같은 접수로 봅니다 (응답이 끊겨 다시 보내도 한 건).
  * 설정(Cloudflare Pages > Settings): D1 바인딩 DB, 메일(RESEND_API_KEY 또는 Gmail). 둘 다 없으면 화면에서 '이메일로 보내기'로 대체 안내합니다.
  */
-import { json, fail, esc, clip, isEmail, nowIso, hasDb, db, currentUser, sendMail, sendPersonalMail, mailConfigured, mailLayout, siteOrigin, LABEL, addNote } from '../../lib/server.js';
+import { json, fail, esc, clip, isEmail, nowIso, hasDb, db, currentUser, sendMail, sendPersonalMail, mailConfigured, mailLayout, siteOrigin, LABEL, addNote, fmtPhone } from '../../lib/server.js';
 
 const RECEIPT_CHARS = 'ACDEFGHJKLMNPQRTUVWXY3479';
 function receiptNo(kind) {
@@ -23,7 +23,7 @@ function shape(form, body) {
   const g = (k, n = 300) => clip(body[k], n);
   const fields = [];
   const reply = g('reply_via', 10) === 'phone' ? 'phone' : 'email';
-  const d = { name: g('name', 80), phone: g('phone', 40), email: g('email', 120), message: g('message', 4000), agree: g('agree', 5), marketing: g('marketing', 5), source: g('source', 200), page: g('page', 300) };
+  const d = { name: g('name', 80), phone: fmtPhone(g('phone', 40)), email: g('email', 120), message: g('message', 4000), agree: g('agree', 5), marketing: g('marketing', 5), source: g('source', 200), page: g('page', 300) };
   if (!d.name) fields.push('name');
   if (reply === 'email' ? !isEmail(d.email) : digits(d.phone).length < 9) fields.push(reply);
   if (d.email && !isEmail(d.email)) fields.push('email');

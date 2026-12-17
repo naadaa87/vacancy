@@ -2,7 +2,7 @@
 // POST /api/admin/inquiry {id, stage?, admin_memo?} — 단계·요약 메모 변경
 // POST /api/admin/inquiry {id, action:'next', next_action, next_due} — 다음 할 일·기한 정하기 (빈 값이면 지움)
 // POST /api/admin/inquiry {id, action:'next_done'} — 다음 할 일 완료 (진행 기록에 남기고 비움)
-import { handle, readJson, json, HttpError, db, requireAdmin, clip, nowIso, STAGE_IDS, stageLabel, isOpenStage, addNote, isDay, kstDay } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, db, requireAdmin, clip, nowIso, STAGE_IDS, stageLabel, isOpenStage, addNote, isDay, kstDay, PHONE_SQL } from '../../../lib/server.js';
 
 export const onRequestGet = handle(async ({ request, env }) => {
   await requireAdmin(env, request);
@@ -14,7 +14,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
     DB.prepare(`SELECT * FROM inquiry_notes WHERE inquiry_id = ?1 ORDER BY id DESC`).bind(id),
     DB.prepare(`SELECT d.id, d.sent_at, d.mail_ok, d.opened_at, d.downloaded_at, d.email, doc.title, doc.file_name, doc.id document_id
       FROM deliveries d JOIN documents doc ON doc.id = d.document_id WHERE d.inquiry_id = ?1 OR (d.email = ?2) ORDER BY d.id DESC`).bind(id, inq.email),
-    DB.prepare(`SELECT id, created_at, type, address, stage FROM inquiries WHERE (email = ?1 OR phone = ?2) AND id != ?3 ORDER BY id DESC LIMIT 10`).bind(inq.email, inq.phone, id),
+    DB.prepare(`SELECT id, created_at, type, address, stage FROM inquiries WHERE ((email = ?1 AND email != '') OR ${PHONE_SQL('phone')} = ?2) AND id != ?3 ORDER BY id DESC LIMIT 10`).bind(inq.email, String(inq.phone || '').replace(/\D/g, '') || '-', id),
     DB.prepare(`SELECT id, name, email, phone, role, company, created_at, email_verified, marketing FROM users WHERE id = ?1 OR email = ?2 LIMIT 1`).bind(inq.user_id || -1, inq.email),
   ]);
   return json({ ok: true, item: inq, today: kstDay(), notes: notes.results || [], deliveries: dels.results || [], others: others.results || [], member: (member.results || [])[0] || null });

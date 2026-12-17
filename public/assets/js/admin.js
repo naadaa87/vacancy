@@ -249,8 +249,32 @@
     load();
   }
 
+  // 연락처: 저장 형식과 상관없이 010-1234-5678 처럼 보여 줍니다
+  function ph(v) { return window.GBPhone ? GBPhone.fmt(v) : String(v || ''); }
+  function phLink(v) { return v ? '<a href="tel:' + esc(String(v).replace(/[^0-9+]/g, '')) + '">' + esc(ph(v)) + '</a>' : '-'; }
+
   /* ---------- 문의 상세 ---------- */
-  var REPLY_TPL = '보내주신 공간 정보를 검토했습니다.\n\n[1차 검토 의견]\n- \n\n[다음 단계 제안]\n- 현장진단을 통해 동선·설비·소음·주변 수요를 확인하고, 가능한 모델별 수지 비교를 드리겠습니다.\n\n편하신 일정을 알려주시면 방문 일정을 잡겠습니다.\n\n공백 드림';
+  // 회신 메일 자동 입력 문안 — 공실개발 진행 순서(1차 상세 자료 요청·수집 → 2차 공백 의견 피드백 → 3차 심층분석·컨설팅 → 4차 방향 결정 후 진행 → 5차 오픈·운영 시작)
+  var REPLY_TPLS = {
+    req: { label: '1차 · 기본 자료 요청', subject: '[공백] 문의하신 공간 검토를 위해 기본 자료를 요청드립니다',
+      body: function (r) {
+        return '문의 남겨 주셔서 감사합니다.\n보내주신 공간을 제대로 검토하려면 아래 다섯 가지 자료가 먼저 필요합니다. 이 메일에 답장으로 보내 주시면 됩니다.\n\n' +
+          '1. 상세 주소\n- 건물 주소와 해당 층·호수까지 적어 주세요.' + (r.address ? '\n- 접수하신 주소: ' + r.address : '') + '\n\n' +
+          '2. 실면적\n- 실제로 쓰는 전용 면적입니다. 평이나 ㎡ 중 편한 단위로 적어 주시고, 도면이 있으면 함께 보내 주세요.\n\n' +
+          '3. 내부·외부 사진 여러 장\n- 내부 전체, 출입구, 창 쪽, 화장실·설비, 건물 외관과 앞 도로가 보이게 찍어 주세요.\n- 휴대폰 사진이면 충분합니다. 장수가 많으면 구글 드라이브 같은 공유 링크로 보내 주셔도 됩니다.\n\n' +
+          '4. 기존에 내놓으셨던 임대 조건\n- 보증금:\n- 월 임대료:\n- 관리비:\n\n' +
+          '5. 이번 검토의 목표 (해당하는 것을 골라 주세요)\n□ 공실 수익화\n□ 건물 매매\n□ 상속·증여\n□ 브랜드 창업\n□ 기타 (직접 적어 주세요):\n\n' +
+          '준비가 어려운 자료는 있는 것만 먼저 보내 주셔도 괜찮습니다.\n자료를 받으면 검토한 뒤 공백 의견을 정리해 회신드리겠습니다.\n\n공백 드림';
+      } },
+    fb: { label: '2차 · 공백 의견 피드백', subject: '[공백] 보내주신 자료를 검토한 공백 의견입니다',
+      body: function () {
+        return '보내주신 자료를 잘 받았습니다. 검토한 내용을 정리해 드립니다.\n\n[공간 현황]\n- \n\n[공백 의견]\n- \n\n[다음 단계 안내]\n' +
+          '더 정확한 판단이 필요하시면 심층분석·컨설팅으로 이어갈 수 있습니다. 현장 확인과 상권·수요 분석을 거쳐 갈 수 있는 방향을 비교해 드리며, 약정금은 50만 원입니다.\n' +
+          '진행을 원하시면 이 메일에 답장해 주세요. 일정과 진행 방법을 안내드리겠습니다.\n\n공백 드림';
+      } },
+    free: { label: '직접 작성', subject: '[공백] 문의하신 공간 관련 안내드립니다', body: function () { return '\n\n공백 드림'; } },
+  };
+  function tplFor(stage) { return !stage || stage === 'new' || stage === 'review' ? 'req' : stage === 'replied' ? 'fb' : 'free'; }
   // 진행 기록 종류: 직접 남기는 기록(수정·삭제 가능)과 자동 기록
   var NK = { note: '메모', call: '통화', msg: '문자·카톡', meet: '미팅·방문', mail: '메일(직접)' };
   var KN = { note: '메모', call: '통화', msg: '문자·카톡', meet: '미팅·방문', mail: '메일(직접)', email: '메일 회신', doc: '자료 발송', stage: '단계 변경', todo: '다음 할 일', in: '접수' };
@@ -280,12 +304,13 @@
     get('/api/admin/inquiry?id=' + id).then(function (j) {
       if (!j.ok) { view.innerHTML = '<a class="back" href="#/inquiries">← 문의 목록</a><p class="muted-s">' + (j.error === 'not_found' ? '문의를 찾을 수 없습니다.' : errText(j)) + '</p>'; return; }
       var r = j.item, m = j.member, today = j.today || day(new Date().toISOString());
-      var D = DRAFT[id] || (DRAFT[id] = { kind: 'note', body: '', stage: '', reply: null, filter: 'all', more: false });
+      var D = DRAFT[id] || (DRAFT[id] = { kind: 'note', body: '', stage: '', reply: null, subject: null, tpl: null, filter: 'all', more: false });
       var tl = j.notes.map(function (n) { return { id: n.id, t: n.created_at, k: n.kind, b: n.body, a: n.author, pin: !!n.pinned, ed: n.updated_at }; })
         .concat([{ id: 0, t: r.created_at, k: 'in', b: '홈페이지 문의 접수', a: r.name }])
         .sort(function (a, b) { return a.t < b.t ? 1 : a.t > b.t ? -1 : b.id - a.id; });
       var cnt = {}; Object.keys(TL_F).forEach(function (f) { cnt[f] = TL_F[f][1] ? tl.filter(function (n) { return TL_F[f][1].indexOf(n.k) > -1; }).length : tl.length; });
       var curStage = r.stage || 'new';
+      var TP = D.tpl || tplFor(curStage);
 
       function noteLi(n) {
         var manual = !!NK[n.k];
@@ -326,7 +351,7 @@
             '<dt>이름·소속</dt><dd>' + esc(r.name) + '</dd><dt>구분</dt><dd>' + esc(ROLE[r.role] || r.role || '-') + '</dd>' +
             (r.reply_via ? '<dt>회신 수단</dt><dd><b>' + (r.reply_via === 'phone' ? '전화' : '이메일') + '</b>로 받기를 원함</dd>' : '') +
             (r.relation ? '<dt>건물과 관계</dt><dd>' + esc(IREL[r.relation] || r.relation) + '</dd>' : '') +
-            '<dt>연락처</dt><dd>' + (r.phone ? '<a href="tel:' + esc((r.phone || '').replace(/[^0-9+]/g, '')) + '">' + esc(r.phone) + '</a>' : '-') + '</dd>' +
+            '<dt>연락처</dt><dd>' + phLink(r.phone) + '</dd>' +
             '<dt>이메일</dt><dd>' + (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '-') + '</dd>' +
             '<dt>회원</dt><dd>' + (m ? '<a href="#/member/' + m.id + '">' + esc(m.name) + ' (회원 #' + m.id + ')</a>' : '비회원') + '</dd>' +
             '<dt>마케팅 동의</dt><dd>' + (r.marketing ? '동의' : '미동의') + '</dd>' +
@@ -347,8 +372,10 @@
               '<button class="btn btn-ink btn-sm">기록 남기기</button></div><p class="hint">Ctrl + Enter로도 남길 수 있습니다.</p></form>' +
             '<div id="tl">' + timeline() + '</div></div>' +
           '<div class="card"><h2>고객에게 메일 회신</h2>' + (MAIL ? '' : '<p class="result-box warn" style="margin:0 0 12px">이메일 발송이 설정되지 않아 회신 메일을 보낼 수 없습니다. <a href="#/settings">설정 점검</a></p>') +
-            '<form class="form-v" id="reply-form"><div class="field"><label>제목</label><input type="text" name="subject" value="[공백] 문의하신 공간 1차 검토 회신드립니다" required></div>' +
-            '<div class="field"><label>내용 <span class="muted-s">(인사말 “' + esc(r.name) + '님, 안녕하세요. 공백입니다.”는 자동으로 붙습니다)</span></label><textarea name="body" required>' + esc(D.reply != null ? D.reply : REPLY_TPL) + '</textarea></div>' +
+            '<form class="form-v" id="reply-form"><div class="field"><label>자동 입력 문안 <span class="muted-s">문의 단계에 맞는 문안이 미리 채워집니다. 보내기 전에 고쳐 쓰셔도 됩니다.</span></label><div class="tpl-pick" role="radiogroup" aria-label="회신 문안">' +
+              Object.keys(REPLY_TPLS).map(function (k) { return '<button type="button" role="radio" data-tpl="' + k + '" aria-checked="' + (k === TP) + '">' + esc(REPLY_TPLS[k].label) + '</button>'; }).join('') + '</div></div>' +
+            '<div class="field"><label>제목</label><input type="text" name="subject" value="' + esc(D.subject != null ? D.subject : REPLY_TPLS[TP].subject) + '" required></div>' +
+            '<div class="field"><label>내용 <span class="muted-s">(인사말 “' + esc(r.name) + '님, 안녕하세요. 공백입니다.”는 자동으로 붙습니다)</span></label><textarea name="body" rows="18" required>' + esc(D.reply != null ? D.reply : REPLY_TPLS[TP].body(r)) + '</textarea></div>' +
             '<div class="field"><label>보낸 뒤 단계</label><select name="next_stage"><option value="">자동 (신규·검토 중이면 1차 회신으로)</option>' + STAGES.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></div>' +
             (r.email ? '' : '<p class="result-box warn" style="margin:0 0 12px">이메일 없이 전화 회신을 원한 접수입니다. 통화한 내용은 진행 기록에 남겨 주세요.</p>') +
             '<button class="btn btn-ink"' + (MAIL && r.email ? '' : ' disabled') + '>회신 메일 보내기</button></form></div>' +
@@ -418,14 +445,23 @@
         }
       });
 
-      $('#reply-form').body.addEventListener('input', function (e) { D.reply = e.target.value; });
+      var RF = $('#reply-form');
+      RF.body.addEventListener('input', function (e) { D.reply = e.target.value; });
+      RF.subject.addEventListener('input', function (e) { D.subject = e.target.value; });
+      $('.tpl-pick', RF).addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-tpl]'); if (!b || b.dataset.tpl === TP) return;
+        if (D.reply != null && D.reply !== REPLY_TPLS[TP].body(r) && !confirm('쓰던 내용을 지우고 다른 문안으로 바꿀까요?')) return;
+        TP = D.tpl = b.dataset.tpl; D.reply = null; D.subject = null;
+        RF.subject.value = REPLY_TPLS[TP].subject; RF.body.value = REPLY_TPLS[TP].body(r);
+        $$('.tpl-pick button', RF).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+      });
       $('#reply-form').addEventListener('submit', function (e) {
         e.preventDefault(); var f = e.target;
         if (!confirm(r.email + ' 로 회신 메일을 보낼까요?')) return;
         $('button', f).disabled = true;
         post('/api/admin/reply', { inquiry_id: r.id, subject: f.subject.value, body: f.body.value, next_stage: f.next_stage.value }).then(function (k) {
           $('button', f).disabled = false;
-          if (k.ok) { D.reply = null; toast(k.via === 'gmail' ? '회신 메일을 지메일로 보냈습니다.' : '회신 메일을 보냈습니다.'); refreshBadge(); reload(); } else toast(errText(k), true);
+          if (k.ok) { D.reply = null; D.subject = null; D.tpl = null; toast(k.via === 'gmail' ? '회신 메일을 지메일로 보냈습니다.' : '회신 메일을 보냈습니다.'); refreshBadge(); reload(); } else toast(errText(k), true);
         });
       });
     });
@@ -450,7 +486,7 @@
         if (!j.ok) { $('#mem-body').innerHTML = '<tr class="empty-row"><td colspan="11">' + errText(j) + '</td></tr>'; return; }
         $('#mem-sum').textContent = '전체 ' + j.total + '명 · 이 목록 ' + j.items.length + '명. 회원을 선택해 자료나 안내를 보낼 수 있습니다.';
         $('#mem-body').innerHTML = j.items.length ? j.items.map(function (u) {
-          return '<tr data-id="' + u.id + '"><td class="chk"><input type="checkbox" value="' + u.id + '"' + (SELECTED.indexOf(u.id) > -1 ? ' checked' : '') + ' aria-label="선택"></td><td class="nw">' + day(u.created_at) + '</td><td class="nw"><b>' + esc(u.name) + '</b>' + (u.admin ? ' <span class="st st-new">관리자</span>' : '') + '</td><td>' + esc(u.email) + '</td><td class="nw">' + esc(u.phone) + '</td><td class="nw">' + esc(ROLE[u.role] || '') + '</td><td>' + esc(u.company) + '</td><td>' + (u.email_verified ? '✓' : '<span class="age late">미인증</span>') + '</td><td>' + (u.marketing ? '✓' : '') + '</td><td class="num">' + u.inquiries + '</td><td class="num">' + u.received + '</td></tr>';
+          return '<tr data-id="' + u.id + '"><td class="chk"><input type="checkbox" value="' + u.id + '"' + (SELECTED.indexOf(u.id) > -1 ? ' checked' : '') + ' aria-label="선택"></td><td class="nw">' + day(u.created_at) + '</td><td class="nw"><b>' + esc(u.name) + '</b>' + (u.admin ? ' <span class="st st-new">관리자</span>' : '') + '</td><td>' + esc(u.email) + '</td><td class="nw">' + esc(ph(u.phone)) + '</td><td class="nw">' + esc(ROLE[u.role] || '') + '</td><td>' + esc(u.company) + '</td><td>' + (u.email_verified ? '✓' : '<span class="age late">미인증</span>') + '</td><td>' + (u.marketing ? '✓' : '') + '</td><td class="num">' + u.inquiries + '</td><td class="num">' + u.received + '</td></tr>';
         }).join('') : '<tr class="empty-row"><td colspan="11">해당하는 회원이 없습니다.</td></tr>';
       });
     }
@@ -475,7 +511,7 @@
         '<div class="acts">' + (u.email_verified ? '' : '<button class="btn btn-outline btn-sm" id="u-verify">이메일 인증 처리</button>') + '<a class="btn btn-primary btn-sm" href="#/send?user=' + u.id + '">자료 보내기</a></div></div>' +
         '<div class="grid2"><div>' +
           '<div class="card"><h2>회원 정보</h2><dl class="dl"><dt>이름</dt><dd>' + esc(u.name) + '</dd><dt>이메일</dt><dd><a href="mailto:' + esc(u.email) + '">' + esc(u.email) + '</a> ' + (u.email_verified ? '<span class="st st-contract">인증</span>' : '<span class="st">미인증</span>') + '</dd>' +
-            '<dt>연락처</dt><dd>' + (u.phone ? '<a href="tel:' + esc(u.phone.replace(/[^0-9+]/g, '')) + '">' + esc(u.phone) + '</a>' : '-') + '</dd><dt>구분</dt><dd>' + esc(ROLE[u.role] || '-') + '</dd><dt>소속</dt><dd>' + esc(u.company || '-') + '</dd>' +
+            '<dt>연락처</dt><dd>' + phLink(u.phone) + '</dd><dt>구분</dt><dd>' + esc(ROLE[u.role] || '-') + '</dd><dt>소속</dt><dd>' + esc(u.company || '-') + '</dd>' +
             '<dt>마케팅 수신</dt><dd>' + (u.marketing ? '동의' : '미동의') + '</dd><dt>권한</dt><dd>' + (u.admin ? '관리자' : '일반 회원') + '</dd></dl></div>' +
           '<div class="card"><h2>문의 내역</h2><ul class="mini-list">' + (j.inquiries.map(function (o) { return '<li><a href="#/inquiry/' + o.id + '">#' + o.id + ' ' + esc(TYPE[o.type] || o.type) + ' · ' + esc(o.address) + '</a><span>' + stage(o.stage) + '</span></li>'; }).join('') || '<li class="muted-s">문의 내역이 없습니다.</li>') + '</ul></div>' +
         '</div><div>' +
@@ -787,7 +823,7 @@
         '</div><div>' +
           '<div class="card"><h2>임대인</h2><div class="radio-cards">' +
             '<label><input type="radio" name="lmode" value="new" checked><div><b>새 임대인 등록</b><span>이메일을 넣으면 임대인센터 안내를 보낼 수 있습니다</span>' +
-              '<div class="pj-fgrid" style="margin-top:8px"><input type="text" name="l_name" placeholder="이름 또는 법인명"><select name="l_kind"><option value="person">개인</option><option value="corp">법인</option></select><input type="text" name="l_phone" placeholder="연락처"><input type="email" name="l_email" placeholder="이메일"></div></div></label>' +
+              '<div class="pj-fgrid" style="margin-top:8px"><input type="text" name="l_name" placeholder="이름 또는 법인명"><select name="l_kind"><option value="person">개인</option><option value="corp">법인</option></select><input type="text" name="l_phone" placeholder="010-0000-0000" data-phone inputmode="tel"><input type="email" name="l_email" placeholder="이메일"></div></div></label>' +
             '<label><input type="radio" name="lmode" value="pick"' + (lls.length ? '' : ' disabled') + '><div><b>등록된 임대인 선택</b><span>' + (lls.length ? lls.length + '명 등록됨' : '등록된 임대인이 없습니다') + '</span><select name="landlord_id"><option value="">선택</option>' + lls.map(function (l) { return '<option value="' + l.id + '">' + esc(l.name + (l.company ? ' · ' + l.company : '') + (l.email ? ' (' + l.email + ')' : '')) + '</option>'; }).join('') + '</select></div></label>' +
             '<label><input type="radio" name="lmode" value="none"><div><b>나중에 연결</b><span>매입 의뢰처럼 아직 건물주가 정해지지 않은 경우</span></div></label>' +
           '</div></div>' +
@@ -805,7 +841,7 @@
       var f = $('#np'), E = f.elements;
       if (p.inquiry) get('/api/admin/inquiry?id=' + p.inquiry).then(function (j) {
         if (!j.ok) return; var r = j.item;
-        E.l_name.value = r.name || ''; E.l_phone.value = r.phone || ''; E.l_email.value = r.email || '';
+        E.l_name.value = r.name || ''; E.l_phone.value = ph(r.phone); E.l_email.value = r.email || '';
         var ex = lls.filter(function (l) { return l.email && r.email && l.email.toLowerCase() === r.email.toLowerCase(); })[0];
         if (ex) { E.lmode.value = 'pick'; E.landlord_id.value = ex.id; }
         E.address.value = r.address || ''; E.vacancy.value = [r.floor_area, r.status].filter(Boolean).join(' · '); E.request.value = r.message || ''; E.finance.value = r.conditions || '';
@@ -843,7 +879,7 @@
   function landlordForm(l) {
     l = l || {};
     return '<div class="pj-fgrid"><div class="field"><label>이름·법인명</label><input type="text" name="name" value="' + esc(l.name || '') + '" required></div><div class="field"><label>구분</label><select name="kind"><option value="person">개인</option><option value="corp"' + (l.kind === 'corp' ? ' selected' : '') + '>법인</option></select></div>' +
-      '<div class="field"><label>담당자·법인 정보</label><input type="text" name="company" value="' + esc(l.company || '') + '" placeholder="법인명, 담당자 직함 등"></div><div class="field"><label>연락처</label><input type="text" name="phone" value="' + esc(l.phone || '') + '"></div>' +
+      '<div class="field"><label>담당자·법인 정보</label><input type="text" name="company" value="' + esc(l.company || '') + '" placeholder="법인명, 담당자 직함 등"></div><div class="field"><label>연락처</label><input type="tel" name="phone" inputmode="tel" placeholder="010-0000-0000" value="' + esc(ph(l.phone)) + '"></div>' +
       '<div class="field full"><label>이메일 <span class="muted-s">(이 주소로 가입하면 관리자 화면에서 연결할 수 있습니다)</span></label><input type="email" name="email" value="' + esc(l.email || '') + '"></div>' +
       '<div class="field full"><label>메모 <span class="muted-s">(관리자만)</span></label><textarea name="memo" rows="2" style="min-height:60px">' + esc(l.memo || '') + '</textarea></div></div>' +
       '<label class="pj-switch"><input type="checkbox" name="portal"' + (l.portal === 0 ? '' : ' checked') + '><span>임대인센터 접속 허용</span></label>';
@@ -859,7 +895,7 @@
       function draw(q) {
         var rows = items.filter(function (l) { return !q || [l.name, l.company, l.phone, l.email, l.project_titles].join(' ').toLowerCase().indexOf(q) > -1; });
         $('#ll-body').innerHTML = rows.length ? rows.map(function (l) {
-          return '<tr data-id="' + l.id + '"><td><b>' + esc(l.name) + '</b>' + (l.company ? '<div class="age">' + esc(l.company) + '</div>' : '') + '</td><td class="nw">' + (l.kind === 'corp' ? '법인' : '개인') + '</td><td class="nw">' + esc(l.phone || '') + '</td><td>' + esc(l.email || '-') + '</td>' +
+          return '<tr data-id="' + l.id + '"><td><b>' + esc(l.name) + '</b>' + (l.company ? '<div class="age">' + esc(l.company) + '</div>' : '') + '</td><td class="nw">' + (l.kind === 'corp' ? '법인' : '개인') + '</td><td class="nw">' + esc(ph(l.phone)) + '</td><td>' + esc(l.email || '-') + '</td>' +
             '<td class="nw">' + (!l.portal ? '<span class="st">접속 막음</span>' : l.user_id ? '<span class="st st-contract">연결됨</span>' : '<span class="age">가입 전</span>') + '</td><td class="num">' + l.projects + (l.active_projects ? ' <span class="age">(진행 ' + l.active_projects + ')</span>' : '') + '</td><td class="nw">' + day(l.created_at) + '</td></tr>';
         }).join('') : '<tr class="empty-row"><td colspan="7">' + (items.length ? '검색 결과가 없습니다.' : '등록된 임대인이 없습니다. 프로젝트를 만들 때 함께 등록할 수도 있습니다.') + '</td></tr>';
         $$('#ll-body tr[data-id]').forEach(function (tr) { tr.onclick = function () { location.hash = '#/landlord/' + tr.dataset.id; }; });
@@ -904,7 +940,7 @@
     x = x || {};
     return '<div class="pj-fgrid"><div class="field"><label>담당자 이름</label><input type="text" name="name" value="' + esc(x.name || '') + '" required></div><div class="field"><label>소속 회사</label><input type="text" name="company" value="' + esc(x.company || '') + '" placeholder="중개법인, 자산운용사 등"></div>' +
       '<div class="field"><label>직함</label><input type="text" name="title" value="' + esc(x.title || '') + '"></div><div class="field"><label>분야</label><select name="field">' + Object.keys(PROLE).map(function (k) { return '<option value="' + k + '"' + (x.field === k ? ' selected' : '') + '>' + PROLE[k] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="field"><label>연락처</label><input type="text" name="phone" value="' + esc(x.phone || '') + '"></div><div class="field"><label>이메일 <span class="muted-s">(로그인·알림용)</span></label><input type="email" name="email" value="' + esc(x.email || '') + '" required></div>' +
+      '<div class="field"><label>연락처</label><input type="tel" name="phone" inputmode="tel" placeholder="010-0000-0000" value="' + esc(ph(x.phone)) + '"></div><div class="field"><label>이메일 <span class="muted-s">(로그인·알림용)</span></label><input type="email" name="email" value="' + esc(x.email || '') + '" required></div>' +
       '<div class="field"><label>제휴 계약</label><select name="agreement"><option value="none">없음</option><option value="nda"' + (x.agreement === 'nda' ? ' selected' : '') + '>비밀유지 약정</option><option value="signed"' + (x.agreement === 'signed' ? ' selected' : '') + '>제휴 계약 체결</option></select></div>' +
       '<div class="field"><label>상태</label><select name="status"><option value="active">이용 중</option><option value="paused"' + (x.status === 'paused' ? ' selected' : '') + '>이용 중지 (모든 프로젝트 접근 차단)</option></select></div></div>' +
       '<h4 style="margin:6px 0 8px;font-size:var(--fs-sm)">기본 정산 조건 <span class="muted-s" style="font-weight:400">프로젝트에 참여시킬 때 기본값으로 들어갑니다</span></h4>' +
@@ -929,7 +965,7 @@
         $('#pt-st').innerHTML = [['active', '이용 중'], ['paused', '이용 중지'], ['all', '전체']].map(function (s) { return '<button type="button" data-s="' + s[0] + '" aria-pressed="' + (s[0] === st) + '">' + s[1] + '<span class="c">' + items.filter(function (x) { return s[0] === 'all' || x.status === s[0]; }).length + '</span></button>'; }).join('');
         var rows = items.filter(function (x) { return (st === 'all' || x.status === st) && (!fld || x.field === fld) && (!q || [x.name, x.company, x.phone, x.email].join(' ').toLowerCase().indexOf(q) > -1); });
         $('#pt-body').innerHTML = rows.length ? rows.map(function (x) {
-          return '<tr data-id="' + x.id + '"><td><b>' + esc(x.name) + '</b>' + (x.title ? ' <span class="age">' + esc(x.title) + '</span>' : '') + '<div class="age">' + esc(x.company || '') + '</div></td><td class="nw">' + esc(PROLE[x.field] || '') + '</td><td class="nw">' + esc(x.phone || '') + '<div class="age">' + esc(x.email) + '</div></td>' +
+          return '<tr data-id="' + x.id + '"><td><b>' + esc(x.name) + '</b>' + (x.title ? ' <span class="age">' + esc(x.title) + '</span>' : '') + '<div class="age">' + esc(x.company || '') + '</div></td><td class="nw">' + esc(PROLE[x.field] || '') + '</td><td class="nw">' + esc(ph(x.phone)) + '<div class="age">' + esc(x.email) + '</div></td>' +
             '<td class="nw">' + (x.status === 'paused' ? '<span class="st">이용 중지</span>' : x.user_id ? '<span class="st st-contract">연결됨</span>' : '<span class="age">가입 전</span>') + '</td><td class="nw">' + AGREE[x.agreement || 'none'] + '</td><td class="ellipsis">' + esc(feeText(x) || '-') + '</td>' +
             '<td class="num">' + x.active_projects + '</td><td class="num">' + (x.unpaid ? G.won(x.unpaid) : '-') + '</td><td class="num">' + (x.paid ? G.won(x.paid) : '-') + '</td></tr>';
         }).join('') : '<tr class="empty-row"><td colspan="9">' + (items.length ? '조건에 맞는 파트너가 없습니다.' : '등록된 파트너가 없습니다. 함께 일하는 담당자를 먼저 등록하세요.') + '</td></tr>';
@@ -1150,7 +1186,7 @@
         (isNew ? '' : '<ol class="rq-steps">' + KST.map(function (k) { var i = K.indexOf(r.kstage), n = K.indexOf(k[0]); return '<li class="' + (n < i ? 'done' : n === i ? 'on' : '') + '"><b>' + k[0] + '</b>' + k[1] + '</li>'; }).join('') + '</ol>') +
         '<form class="form-v" id="rq-f"><div class="grid2"><div><div class="card"><h2>회사와 연락</h2><div class="pj-fgrid">' +
           f('org', '회사·브랜드명', r.org) + '<div class="field"><label>파트너 명단 연결</label><select name="partner_id"><option value="">연결 안 함</option>' + PT.map(function (x) { return '<option value="' + x.id + '"' + (x.id === r.partner_id ? ' selected' : '') + '>' + esc(x.name + (x.company ? ' · ' + x.company : '')) + '</option>'; }).join('') + '</select></div>' +
-          f('contact_name', '담당자', r.contact_name) + f('phone', '연락처', r.phone) + f('email', '이메일', r.email, 'email') + f('links', '사례·소개 링크', r.links) + '</div></div>' +
+          f('contact_name', '담당자', r.contact_name) + f('phone', '연락처', ph(r.phone), 'tel') + f('email', '이메일', r.email, 'email') + f('links', '사례·소개 링크', r.links) + '</div></div>' +
           '<div class="card"><h2>원하는 공간</h2><div class="pj-fgrid"><div class="field"><label>참여 방식</label><select name="mode">' + Object.keys(RQ_MODES).map(function (k) { return '<option value="' + k + '"' + (k === r.mode ? ' selected' : '') + '>' + RQ_MODES[k] + '</option>'; }).join('') + '</select></div>' +
           f('concept', '콘셉트·업종', r.concept) + f('regions', '희망 권역', r.regions, '', '', true) + f('space_types', '공간 유형', r.space_types, '', '예: 1층 점포, 상층부, 로비 일부') + f('floors', '층', r.floors) +
           f('area_min', '최소 면적(㎡)', r.area_min, 'number') + f('area_max', '최대 면적(㎡)', r.area_max, 'number') + f('budget', '총 점유비 한도', r.budget, '', '임대료·관리비 포함') + f('funding', '자금 조달', r.funding) +

@@ -4,7 +4,7 @@
  * GET  /api/admin/partners?id=        — 상세 (참여 프로젝트·정산)
  * POST /api/admin/partners {action:'create'|'update'|'delete'|'invite'|'link', ...}
  */
-import { handle, readJson, json, HttpError, requireAdmin, clip, isEmail, normEmail, nowIso, sendMail, mailConfigured, mailLayout, siteOrigin, esc } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, requireAdmin, clip, isEmail, normEmail, nowIso, sendMail, mailConfigured, mailLayout, siteOrigin, esc, fmtPhone } from '../../../lib/server.js';
 import { cdb, ROLES, ACTIVE_STAGES, toInt, toNum, pick } from '../../../lib/center.js';
 
 const act = ACTIVE_STAGES.map(s => `'${s}'`).join(',');
@@ -36,7 +36,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
 function fields(b) {
   return {
     name: clip(b.name, 60), company: clip(b.company, 100) || null, title: clip(b.title, 60) || null, field: ROLES[b.field] ? b.field : 'etc',
-    phone: clip(b.phone, 30) || null, email: normEmail(b.email), agreement: pick(b.agreement, ['none', 'nda', 'signed'], 'none'),
+    phone: fmtPhone(clip(b.phone, 30)) || null, email: normEmail(b.email), agreement: pick(b.agreement, ['none', 'nda', 'signed'], 'none'),
     fee_rate: toNum(b.fee_rate), fee_base: clip(b.fee_base, 40) || null, success_fee: clip(b.success_fee, 200) || null, consulting_fee: toNum(b.consulting_fee),
     fee_note: clip(b.fee_note, 500) || null, memo: clip(b.memo, 2000) || null, status: b.status === 'paused' ? 'paused' : 'active',
   };

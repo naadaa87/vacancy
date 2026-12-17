@@ -1,6 +1,6 @@
 // POST /api/auth/signup — 회원가입
 // 이메일 인증 없이 바로 가입됩니다.
-import { handle, readJson, json, HttpError, db, clip, isEmail, normEmail, nowIso, hashPassword, passwordProblem,
+import { handle, readJson, json, HttpError, db, clip, fmtPhone, isEmail, normEmail, nowIso, hashPassword, passwordProblem,
   createSession, isAdminEmail } from '../../../lib/server.js';
 
 export const onRequestPost = handle(async ({ request, env }) => {
@@ -8,7 +8,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (b.website) return json({ ok: true }); // 허니팟
   const email = normEmail(b.email);
   const name = clip(b.name, 60);
-  const phone = clip(b.phone, 30);
+  const phone = fmtPhone(clip(b.phone, 30));
   const role = clip(b.role, 30);
   const company = clip(b.company, 100);
   const fields = [];

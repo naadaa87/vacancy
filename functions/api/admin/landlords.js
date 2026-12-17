@@ -4,7 +4,7 @@
  * GET  /api/admin/landlords?id=       — 상세 (프로젝트)
  * POST /api/admin/landlords {action:'create'|'update'|'delete'|'invite'|'link', ...}
  */
-import { handle, readJson, json, HttpError, requireAdmin, clip, isEmail, normEmail, nowIso, sendMail, mailConfigured, mailLayout, siteOrigin, esc } from '../../../lib/server.js';
+import { handle, readJson, json, HttpError, requireAdmin, clip, isEmail, normEmail, nowIso, sendMail, mailConfigured, mailLayout, siteOrigin, esc, fmtPhone, PHONE_SQL } from '../../../lib/server.js';
 import { cdb, ACTIVE_STAGES, toInt } from '../../../lib/center.js';
 
 const act = ACTIVE_STAGES.map(s => `'${s}'`).join(',');
@@ -17,7 +17,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
     const l = await DB.prepare(`SELECT l.*, u.name user_name, u.email user_email, u.email_verified FROM landlords l LEFT JOIN users u ON u.id = l.user_id WHERE l.id = ?1`).bind(id).first();
     if (!l) throw new HttpError('not_found', 404);
     const { results = [] } = await DB.prepare(`SELECT id, code, title, stage, kinds, address, landlord_access, updated_at FROM projects WHERE landlord_id = ?1 ORDER BY updated_at DESC`).bind(id).all();
-    const inquiries = l.email || l.phone ? (await DB.prepare(`SELECT id, created_at, type, address, stage FROM inquiries WHERE email = ?1 OR phone = ?2 ORDER BY id DESC LIMIT 10`).bind(l.email || '-', l.phone || '-').all()).results || [] : [];
+    const inquiries = l.email || l.phone ? (await DB.prepare(`SELECT id, created_at, type, address, stage FROM inquiries WHERE email = ?1 OR ${PHONE_SQL('phone')} = ?2 ORDER BY id DESC LIMIT 10`).bind(l.email || '-', String(l.phone || '').replace(/\D/g, '') || '-').all()).results || [] : [];
     return json({ ok: true, item: l, projects: results, inquiries });
   }
   const { results = [] } = await DB.prepare(`SELECT l.*, u.name user_name, u.email_verified,
@@ -35,7 +35,7 @@ export const onRequestPost = handle(async ({ request, env }) => {
   const now = nowIso();
 
   if (b.action === 'create' || b.action === 'update') {
-    const f = { name: clip(b.name, 60), kind: b.kind === 'corp' ? 'corp' : 'person', company: clip(b.company, 100) || null, phone: clip(b.phone, 30) || null,
+    const f = { name: clip(b.name, 60), kind: b.kind === 'corp' ? 'corp' : 'person', company: clip(b.company, 100) || null, phone: fmtPhone(clip(b.phone, 30)) || null,
       email: b.email ? normEmail(b.email) : null, portal: b.portal === false ? 0 : 1, memo: clip(b.memo, 2000) || null };
     const bad = [];
     if (!f.name) bad.push('name');

@@ -27,7 +27,9 @@
 <meta name="twitter:description" content="{{ page.desc }}">
 <meta name="twitter:image" content="{{ site.domain }}{{ og_image or '/assets/img/og-image.png' }}">
 <meta name="theme-color" content="#ffffff">
-<meta name="naver-site-verification" content="7954f0bb4985fce76a2252cdb7864c21b9d7d73e" />
+{% if site.google_verification %}<meta name="google-site-verification" content="{{ site.google_verification }}">
+{% endif %}{% if site.bing_verification %}<meta name="msvalidate.01" content="{{ site.bing_verification }}">
+{% endif %}<meta name="naver-site-verification" content="7954f0bb4985fce76a2252cdb7864c21b9d7d73e" />
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -118,6 +120,7 @@
           <a href="/insights/">인사이트</a>
           <a href="/faq">자주 묻는 질문</a>
           <a href="/glossary">용어 사전</a>
+          <a href="/editorial">편집 원칙</a>
           <a href="/search">사이트 검색</a>
         </div>
         <div>
@@ -125,7 +128,9 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-        </div>
+          {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
+          {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}">대표 {{ site.ceo }}</a>
+          {% endfor %}</div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>

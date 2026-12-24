@@ -32,7 +32,7 @@
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612171439">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612241755">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -65,7 +65,11 @@
    "founder": {
     "@type": "Person",
     "@id": "https://vacancy.co.kr/about#ceo",
-    "name": "최시준"
+    "name": "최시준",
+    "url": "https://vacancy.co.kr/about",
+    "sameAs": [
+     "https://choisijun.com"
+    ]
    },
    "address": {
     "@type": "PostalAddress",
@@ -91,7 +95,13 @@
     "상가 임대차",
     "운영위탁",
     "마스터리스",
-    "건물 밸류업"
+    "건물 밸류업",
+    "층별 업종 구성",
+    "근린생활시설 용도",
+    "건축물 용도변경",
+    "팝업스토어·단기임대",
+    "셀프 스토리지",
+    "공실 원인 진단"
    ],
    "contactPoint": {
     "@type": "ContactPoint",
@@ -100,7 +110,21 @@
     "email": "spaceblank0100@gmail.com",
     "availableLanguage": "Korean",
     "url": "https://vacancy.co.kr/contact"
-   }
+   },
+   "brand": [
+    {
+     "@type": "Brand",
+     "name": "공백",
+     "url": "https://vacancy.co.kr"
+    },
+    {
+     "@type": "Brand",
+     "name": "BLANK SPACE INDEX",
+     "url": "https://blankspaceindex.com",
+     "description": "공간의 가치를 데이터로 진단하는 평가 서비스"
+    }
+   ],
+   "publishingPrinciples": "https://vacancy.co.kr/editorial"
   },
   {
    "@type": "WebSite",
@@ -169,7 +193,10 @@
     "무인 매장 운영",
     "상업용 부동산 자산관리"
    ],
-   "url": "https://vacancy.co.kr/about"
+   "url": "https://vacancy.co.kr/about",
+   "sameAs": [
+    "https://choisijun.com"
+   ]
   }
  ]
 }
@@ -280,7 +307,7 @@
       <li><span class="y num">2020</span><b>쏘플 50호점</b><p>예약·정산·운영 시스템을 고도화했습니다.</p></li>
       <li><span class="y num">2022</span><b>통합 예약·운영관리 시스템 SPMS 출시 · 100호점</b><p>전국 운영 경험과 데이터가 쌓이기 시작했습니다.</p></li>
       <li><span class="y num">2024</span><b>공실개발 솔루션 공백 출시</b><p>공간 운영 경험을 공실개발 서비스로 정리했습니다.</p></li>
-      <li><span class="y num">2026</span><b>주식회사 블랭크 서비스 고도화</b><p>공간 사전진단, 파트너 체계, 평가 플랫폼(BLANK SPACE INDEX)을 준비하고 있습니다.</p></li>
+      <li><span class="y num">2026</span><b>주식회사 블랭크 서비스 고도화</b><p>공간 사전진단과 파트너 체계를 갖추고, 평가 서비스 BLANK SPACE INDEX(blankspaceindex.com)를 열었습니다.</p></li>
     </ol>
   </div>
 </section>
@@ -329,10 +356,9 @@
       </table>
     </div>
     <div>
-      <h2>함께 준비하는 것</h2>
-      <p class="muted" style="margin-top:20px">공백은 실행 사업입니다. 그 옆에 공간의 조건을 숫자로 진단하는 평가 체계 <b>BLANK SPACE INDEX</b>를 준비하고 있습니다. 공실 원인, 적정 임대료, 영업 가능성, 공간수익화 적합성을 기준에 따라 판정하고, 판정 근거와 한계를 함께 공개하는 것이 목표입니다.</p>
-      <p class="tiny" style="margin-top:14px">평가 플랫폼은 오픈 준비 중입니다. 그 전까지는 공간 사전진단과 상담으로 같은 질문에 답해 드립니다.</p>
-      <div class="section-foot"><a class="btn btn-outline" href="/assessment">공간 사전진단</a></div>
+      <h2>함께 운영하는 것</h2>
+      <p class="muted" style="margin-top:20px">공백은 실행 사업입니다. 그 옆에서 공간의 조건을 숫자로 진단하는 평가 서비스 <b>BLANK SPACE INDEX</b>를 함께 운영합니다. 공실 원인, 적정 임대료, 영업 가능성, 공간수익화 적합성을 기준에 따라 판정하고, 판정 근거와 한계를 함께 공개하는 것이 목표입니다.</p>
+      <div class="section-foot"><a class="btn btn-outline" href="https://blankspaceindex.com">BLANK SPACE INDEX 바로가기</a></div>
     </div>
   </div>
 </section>
@@ -373,6 +399,7 @@
           <a href="/insights/">인사이트</a>
           <a href="/faq">자주 묻는 질문</a>
           <a href="/glossary">용어 사전</a>
+          <a href="/editorial">편집 원칙</a>
           <a href="/search">사이트 검색</a>
         </div>
         <div>
@@ -380,7 +407,9 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-        </div>
+<a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
+<a href="https://choisijun.com">대표 최시준</a>
+</div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>
@@ -411,9 +440,9 @@
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202612171439" defer></script>
-<script src="/assets/js/phone.js?v=202612171439" defer></script>
-<script src="/assets/js/site.js?v=202612171439" defer></script>
+<script src="/assets/js/track.js?v=202612241755" defer></script>
+<script src="/assets/js/phone.js?v=202612241755" defer></script>
+<script src="/assets/js/site.js?v=202612241755" defer></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

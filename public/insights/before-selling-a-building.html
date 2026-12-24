@@ -32,7 +32,7 @@
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612171439">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612241755">
 <meta property="article:published_time" content="2026-07-08T09:00:00+09:00">
 <meta property="article:modified_time" content="2026-11-29T09:00:00+09:00">
 <meta property="article:section" content="선택·계약">
@@ -68,7 +68,11 @@
    "founder": {
     "@type": "Person",
     "@id": "https://vacancy.co.kr/about#ceo",
-    "name": "최시준"
+    "name": "최시준",
+    "url": "https://vacancy.co.kr/about",
+    "sameAs": [
+     "https://choisijun.com"
+    ]
    },
    "address": {
     "@type": "PostalAddress",
@@ -94,7 +98,13 @@
     "상가 임대차",
     "운영위탁",
     "마스터리스",
-    "건물 밸류업"
+    "건물 밸류업",
+    "층별 업종 구성",
+    "근린생활시설 용도",
+    "건축물 용도변경",
+    "팝업스토어·단기임대",
+    "셀프 스토리지",
+    "공실 원인 진단"
    ],
    "contactPoint": {
     "@type": "ContactPoint",
@@ -103,7 +113,21 @@
     "email": "spaceblank0100@gmail.com",
     "availableLanguage": "Korean",
     "url": "https://vacancy.co.kr/contact"
-   }
+   },
+   "brand": [
+    {
+     "@type": "Brand",
+     "name": "공백",
+     "url": "https://vacancy.co.kr"
+    },
+    {
+     "@type": "Brand",
+     "name": "BLANK SPACE INDEX",
+     "url": "https://blankspaceindex.com",
+     "description": "공간의 가치를 데이터로 진단하는 평가 서비스"
+    }
+   ],
+   "publishingPrinciples": "https://vacancy.co.kr/editorial"
   },
   {
    "@type": "WebSite",
@@ -162,13 +186,17 @@
    "publisher": {
     "@id": "https://vacancy.co.kr/#org"
    },
-   "image": "https://vacancy.co.kr/assets/img/og/before-selling-a-building.png?v=9ef6a4c8",
    "mainEntityOfPage": "https://vacancy.co.kr/insights/before-selling-a-building",
+   "image": [
+    "https://vacancy.co.kr/assets/img/og/before-selling-a-building.png?v=9ef6a4c8"
+   ],
    "articleSection": "선택·계약",
    "keywords": "건물 매각 전 공실, 공실 건물 매각, 꼬마빌딩 매각, 건물 밸류업, 임대현황",
    "isPartOf": {
     "@id": "https://vacancy.co.kr/insights/#blog"
-   }
+   },
+   "wordCount": 818,
+   "publishingPrinciples": "https://vacancy.co.kr/editorial"
   },
   {
    "@type": "FAQPage",
@@ -284,7 +312,7 @@
 
       <div class="byline">
         <b>공백 편집</b>
-        <p>주식회사 블랭크는 2015년부터 모임공간, 파티룸, 무인매장을 직접 기획하고 운영해 왔습니다. 이 글은 그 과정과 공실개발 실무에서 확인한 기준을 정리한 것이며, 법령·세무·인허가는 개별 사안마다 전문가 확인이 필요합니다. <a href="/about">회사소개</a></p>
+        <p>주식회사 블랭크는 2015년부터 모임공간, 파티룸, 무인매장을 직접 기획하고 운영해 왔습니다. 이 글은 그 과정과 공실개발 실무에서 확인한 기준을 정리한 것이며, 법령·세무·인허가는 개별 사안마다 전문가 확인이 필요합니다. <a href="/about">회사소개</a> · <a href="/editorial">편집 원칙</a></p>
       </div>
       <div class="article-foot">
         <b>이 조건의 공간을 가지고 계신가요?</b>
@@ -295,9 +323,9 @@
     <aside class="related" aria-label="함께 읽으면 좋은 글">
       <h2>함께 읽으면 좋은 글</h2>
       <ul class="related-list">
+        <li><a href="/insights/inheritance-gift-vacant-building"><span class="cat">선택·계약</span><b>공실이 있는 상가 건물의 상속·증여: 평가에서 임대 현황이 하는 역할</b><p>상가 건물을 상속하거나 증여할 때 임대 중인 부분과 비어 있는 부분이 어떻게 평가되는지, 공실을 채우는 시기를 정할 때 함께 볼 것을 정리했습니다.</p></a></li>
         <li><a href="/insights/small-building-vacancy"><span class="cat">유형별 가이드</span><b>꼬마빌딩 공실: 층마다 해법이 다른 이유</b><p>작은 건물은 한 층만 비어도 수익과 인상이 크게 흔들립니다. 건물 전체 임대료를 내리기보다 층별로 쓰임을 다시 정해야 합니다.</p></a></li>
         <li><a href="/insights/sublease-masterlease-management"><span class="cat">선택·계약</span><b>전대·마스터리스·운영위탁은 무엇이 다른가</b><p>세 단어는 자주 섞여 쓰이지만, 누가 임대료를 내고 누가 리스크를 지는지가 전혀 다릅니다. 계약 전에 구조부터 그려야 합니다.</p></a></li>
-        <li><a href="/insights/new-building-unleased"><span class="cat">유형별 가이드</span><b>신축·분양 상가가 비어 있을 때: 준공 후 미임차 상가의 선택지</b><p>새 건물의 공실은 상권이 자리 잡기 전이라는 시간 문제와 분양가에 맞춘 임대료라는 가격 문제가 겹쳐 생깁니다. 기다릴지, 조건을 바꿀지, 직접 수요를 만들지 정하는 기준을 적었습니다.</p></a></li>
       </ul>
       <p class="related-more"><a class="link-more" href="/guide">공실 해결 가이드 전체 보기</a><a class="link-more" href="/faq">자주 묻는 질문</a><a class="link-more" href="/glossary">용어 사전</a></p>
     </aside>
@@ -330,6 +358,7 @@
           <a href="/insights/">인사이트</a>
           <a href="/faq">자주 묻는 질문</a>
           <a href="/glossary">용어 사전</a>
+          <a href="/editorial">편집 원칙</a>
           <a href="/search">사이트 검색</a>
         </div>
         <div>
@@ -337,7 +366,9 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-        </div>
+<a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
+<a href="https://choisijun.com">대표 최시준</a>
+</div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>
@@ -368,9 +399,9 @@
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202612171439" defer></script>
-<script src="/assets/js/phone.js?v=202612171439" defer></script>
-<script src="/assets/js/site.js?v=202612171439" defer></script>
+<script src="/assets/js/track.js?v=202612241755" defer></script>
+<script src="/assets/js/phone.js?v=202612241755" defer></script>
+<script src="/assets/js/site.js?v=202612241755" defer></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

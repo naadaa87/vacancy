@@ -32,7 +32,7 @@
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612171439">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612241755">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -65,7 +65,11 @@
    "founder": {
     "@type": "Person",
     "@id": "https://vacancy.co.kr/about#ceo",
-    "name": "최시준"
+    "name": "최시준",
+    "url": "https://vacancy.co.kr/about",
+    "sameAs": [
+     "https://choisijun.com"
+    ]
    },
    "address": {
     "@type": "PostalAddress",
@@ -91,7 +95,13 @@
     "상가 임대차",
     "운영위탁",
     "마스터리스",
-    "건물 밸류업"
+    "건물 밸류업",
+    "층별 업종 구성",
+    "근린생활시설 용도",
+    "건축물 용도변경",
+    "팝업스토어·단기임대",
+    "셀프 스토리지",
+    "공실 원인 진단"
    ],
    "contactPoint": {
     "@type": "ContactPoint",
@@ -100,7 +110,21 @@
     "email": "spaceblank0100@gmail.com",
     "availableLanguage": "Korean",
     "url": "https://vacancy.co.kr/contact"
-   }
+   },
+   "brand": [
+    {
+     "@type": "Brand",
+     "name": "공백",
+     "url": "https://vacancy.co.kr"
+    },
+    {
+     "@type": "Brand",
+     "name": "BLANK SPACE INDEX",
+     "url": "https://blankspaceindex.com",
+     "description": "공간의 가치를 데이터로 진단하는 평가 서비스"
+    }
+   ],
+   "publishingPrinciples": "https://vacancy.co.kr/editorial"
   },
   {
    "@type": "WebSite",
@@ -277,6 +301,27 @@
     },
     {
      "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#temporary-lease",
+     "name": "일시사용 임대차",
+     "description": "행사나 기간 한정 판매처럼 짧은 기간만 쓰기로 한 임대차입니다. 일시사용임이 명백하면 상가건물 임대차보호법이 적용되지 않습니다(제16조). 계약서 문구만이 아니라 실제 목적과 기간, 사용 형태를 함께 봅니다. 팝업·단기임대 글",
+     "url": "https://vacancy.co.kr/glossary#temporary-lease"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#kkalse",
+     "name": "깔세",
+     "description": "보증금 없이 일정 기간의 임대료를 한꺼번에 먼저 내고 짧게 쓰는 임대 관행을 가리키는 말입니다. 법률 용어는 아니며, 계약의 실제 내용에 따라 일시사용 임대차인지 일반 상가 임대차인지가 정해집니다.",
+     "url": "https://vacancy.co.kr/glossary#kkalse"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#rent-converted-value",
+     "name": "임대료 환산가액",
+     "description": "상속·증여 재산을 평가할 때 임대 중인 부동산에 쓰는 값으로, 1년 임대료를 12%로 나눈 금액에 임대보증금을 더해 구합니다. 기준시가 방식의 가액과 비교해 큰 금액으로 평가합니다(상속세 및 증여세법 제61조 제5항). 상속·증여 글",
+     "url": "https://vacancy.co.kr/glossary#rent-converted-value"
+    },
+    {
+     "@type": "DefinedTerm",
      "@id": "https://vacancy.co.kr/glossary#operation-consignment",
      "name": "운영위탁",
      "description": "소유와 임대차는 그대로 두고 예약, 고객 응대, 청소, 정산 같은 운영만 운영사에 맡기는 구조입니다. 매출과 비용은 임대인의 몫이고 운영사는 합의한 수수료를 받습니다.",
@@ -317,6 +362,27 @@
      "name": "전용면적",
      "description": "임차인이 단독으로 쓰는 면적입니다. 복도, 계단, 공용 화장실 같은 공용면적은 들어가지 않습니다. 임대 광고의 계약면적이나 공급면적과 구분해서 봐야 합니다.",
      "url": "https://vacancy.co.kr/glossary#exclusive-area"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#facility-group",
+     "name": "시설군",
+     "description": "건축법이 용도변경의 절차를 정하려고 건물의 용도를 아홉 묶음으로 나눈 것입니다. 지금보다 위쪽 시설군으로 바꾸면 허가, 아래쪽이면 신고, 같은 시설군 안이면 건축물대장 기재내용 변경 신청 대상입니다. 용도변경 절차",
+     "url": "https://vacancy.co.kr/glossary#facility-group"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#register-entry-change",
+     "name": "건축물대장 기재내용 변경",
+     "description": "같은 시설군 안에서 용도를 바꿀 때 하는 절차입니다. 제1종과 제2종 근린생활시설 사이를 바꾸는 경우가 대표적이며, 조합에 따라 신청 없이 바꿀 수 있는 경우도 있습니다.",
+     "url": "https://vacancy.co.kr/glossary#register-entry-change"
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://vacancy.co.kr/glossary#shared-storage",
+     "name": "공유보관시설",
+     "description": "개인과 사업자가 칸 단위로 짐을 맡기는 셀프 스토리지의 건축법상 용도 이름입니다. 2025년 8월 26일 개정된 건축법 시행령에서 제2종 근린생활시설(같은 건축물 바닥면적 합계 1,000㎡ 미만)에 새로 들어왔습니다. 셀프 스토리지 글",
+     "url": "https://vacancy.co.kr/glossary#shared-storage"
     },
     {
      "@type": "DefinedTerm",
@@ -477,9 +543,9 @@
   <div class="wrap">
     <div class="crumb"><a href="/">홈</a><span>/</span><span>용어 사전</span></div>
     <h1>공실·상가 임대 용어 사전</h1>
-    <p>상가 임대차와 공실개발을 이야기할 때 자주 나오는 말 36개를 쉬운 말로 풀었습니다. 법령과 통계에 관한 용어는 조문과 조사 기준을 따랐습니다.</p>
+    <p>상가 임대차와 공실개발을 이야기할 때 자주 나오는 말 42개를 쉬운 말로 풀었습니다. 법령과 통계에 관한 용어는 조문과 조사 기준을 따랐습니다.</p>
     <nav class="anchor-nav" aria-label="용어 분류">
-<a href="#g1">공실과 통계 <small>8</small></a><a href="#g2">임대차 계약 <small>11</small></a><a href="#g3">건물과 용도 <small>6</small></a><a href="#g4">개발과 운영 <small>11</small></a>    </nav>
+<a href="#g1">공실과 통계 <small>8</small></a><a href="#g2">임대차 계약 <small>14</small></a><a href="#g3">건물과 용도 <small>9</small></a><a href="#g4">개발과 운영 <small>11</small></a>    </nav>
   </div>
 </section>
 <section class="section">
@@ -564,6 +630,18 @@
           <dt>마스터리스</dt>
           <dd>운영사가 건물이나 층을 통째로 장기 임차해 임대인에게 고정 임대료를 내고, 직접 운영하거나 재임대하는 구조입니다. 공실과 매출의 위험은 운영사가 집니다. <a href="/insights/sublease-masterlease-management">전대·마스터리스·운영위탁의 차이</a></dd>
         </div>
+        <div class="term" id="temporary-lease">
+          <dt>일시사용 임대차</dt>
+          <dd>행사나 기간 한정 판매처럼 짧은 기간만 쓰기로 한 임대차입니다. 일시사용임이 명백하면 상가건물 임대차보호법이 적용되지 않습니다(제16조). 계약서 문구만이 아니라 실제 목적과 기간, 사용 형태를 함께 봅니다. <a href="/insights/popup-short-term-lease">팝업·단기임대 글</a></dd>
+        </div>
+        <div class="term" id="kkalse">
+          <dt>깔세</dt>
+          <dd>보증금 없이 일정 기간의 임대료를 한꺼번에 먼저 내고 짧게 쓰는 임대 관행을 가리키는 말입니다. 법률 용어는 아니며, 계약의 실제 내용에 따라 일시사용 임대차인지 일반 상가 임대차인지가 정해집니다.</dd>
+        </div>
+        <div class="term" id="rent-converted-value">
+          <dt>임대료 환산가액</dt>
+          <dd>상속·증여 재산을 평가할 때 임대 중인 부동산에 쓰는 값으로, 1년 임대료를 12%로 나눈 금액에 임대보증금을 더해 구합니다. 기준시가 방식의 가액과 비교해 큰 금액으로 평가합니다(상속세 및 증여세법 제61조 제5항). <a href="/insights/inheritance-gift-vacant-building">상속·증여 글</a></dd>
+        </div>
         <div class="term" id="operation-consignment">
           <dt>운영위탁</dt>
           <dd>소유와 임대차는 그대로 두고 예약, 고객 응대, 청소, 정산 같은 운영만 운영사에 맡기는 구조입니다. 매출과 비용은 임대인의 몫이고 운영사는 합의한 수수료를 받습니다.</dd>
@@ -592,6 +670,18 @@
         <div class="term" id="exclusive-area">
           <dt>전용면적</dt>
           <dd>임차인이 단독으로 쓰는 면적입니다. 복도, 계단, 공용 화장실 같은 공용면적은 들어가지 않습니다. 임대 광고의 계약면적이나 공급면적과 구분해서 봐야 합니다.</dd>
+        </div>
+        <div class="term" id="facility-group">
+          <dt>시설군</dt>
+          <dd>건축법이 용도변경의 절차를 정하려고 건물의 용도를 아홉 묶음으로 나눈 것입니다. 지금보다 위쪽 시설군으로 바꾸면 허가, 아래쪽이면 신고, 같은 시설군 안이면 건축물대장 기재내용 변경 신청 대상입니다. <a href="/insights/use-change-procedure">용도변경 절차</a></dd>
+        </div>
+        <div class="term" id="register-entry-change">
+          <dt>건축물대장 기재내용 변경</dt>
+          <dd>같은 시설군 안에서 용도를 바꿀 때 하는 절차입니다. 제1종과 제2종 근린생활시설 사이를 바꾸는 경우가 대표적이며, 조합에 따라 신청 없이 바꿀 수 있는 경우도 있습니다.</dd>
+        </div>
+        <div class="term" id="shared-storage">
+          <dt>공유보관시설</dt>
+          <dd>개인과 사업자가 칸 단위로 짐을 맡기는 셀프 스토리지의 건축법상 용도 이름입니다. 2025년 8월 26일 개정된 건축법 시행령에서 제2종 근린생활시설(같은 건축물 바닥면적 합계 1,000㎡ 미만)에 새로 들어왔습니다. <a href="/insights/self-storage-vacancy">셀프 스토리지 글</a></dd>
         </div>
         <div class="term" id="lodging-business">
           <dt>숙박업</dt>
@@ -648,11 +738,11 @@
         </div>
       </dl>
     </section>
-    <p class="footnote">법령 관련 설명은 상가건물 임대차보호법, 민법, 건축법, 공중위생관리법의 일반적인 내용이며, 통계 용어는 한국부동산원 상업용부동산 임대동향조사의 기준입니다. 개별 사안은 전문가 확인이 필요합니다. 내용 확인일 2026.11.29.</p>
+    <p class="footnote">법령 관련 설명은 상가건물 임대차보호법, 민법, 건축법, 공중위생관리법의 일반적인 내용이며, 통계 용어는 한국부동산원 상업용부동산 임대동향조사의 기준입니다. 개별 사안은 전문가 확인이 필요합니다. 내용 확인일 2026.12.24.</p>
     <ul class="ref-links">
       <li><a href="/guide"><b>공실 해결 가이드</b><span>원인 진단부터 여섯 가지 선택지까지</span></a></li>
       <li><a href="/faq"><b>자주 묻는 질문</b><span>비용, 기간, 운영, 계약에 대한 질문과 답</span></a></li>
-      <li><a href="/insights/"><b>인사이트</b><span>유형별 가이드와 실무 글 19편</span></a></li>
+      <li><a href="/insights/"><b>인사이트</b><span>유형별 가이드와 실무 글 27편</span></a></li>
     </ul>
   </div>
 </section>
@@ -692,6 +782,7 @@
           <a href="/insights/">인사이트</a>
           <a href="/faq">자주 묻는 질문</a>
           <a href="/glossary">용어 사전</a>
+          <a href="/editorial">편집 원칙</a>
           <a href="/search">사이트 검색</a>
         </div>
         <div>
@@ -699,7 +790,9 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-        </div>
+<a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
+<a href="https://choisijun.com">대표 최시준</a>
+</div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>
@@ -730,9 +823,9 @@
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202612171439" defer></script>
-<script src="/assets/js/phone.js?v=202612171439" defer></script>
-<script src="/assets/js/site.js?v=202612171439" defer></script>
+<script src="/assets/js/track.js?v=202612241755" defer></script>
+<script src="/assets/js/phone.js?v=202612241755" defer></script>
+<script src="/assets/js/site.js?v=202612241755" defer></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -23,6 +23,9 @@
       {% if a.answer %}
       <div class="answer-box"><b>핵심 요약</b><p>{{ a.answer|rich }}</p></div>
       {% endif %}
+      {% if a.img %}
+      <figure class="article-fig"><img src="{{ a.img.src }}?v={{ build_id }}" alt="{{ a.img.alt }}" width="{{ a.img.w }}" height="{{ a.img.h }}" decoding="async" fetchpriority="high"></figure>
+      {% endif %}
       {{ render_toc(a.body, a.faq|length > 0) }}
       {{ render_body(a.body) }}
       {% if a.faq %}
@@ -37,7 +40,7 @@
       {% endif %}
       <div class="byline">
         <b>공백 편집</b>
-        <p>주식회사 블랭크는 2015년부터 모임공간, 파티룸, 무인매장을 직접 기획하고 운영해 왔습니다. 이 글은 그 과정과 공실개발 실무에서 확인한 기준을 정리한 것이며, 법령·세무·인허가는 개별 사안마다 전문가 확인이 필요합니다. <a href="/about">회사소개</a></p>
+        <p>주식회사 블랭크는 2015년부터 모임공간, 파티룸, 무인매장을 직접 기획하고 운영해 왔습니다. 이 글은 그 과정과 공실개발 실무에서 확인한 기준을 정리한 것이며, 법령·세무·인허가는 개별 사안마다 전문가 확인이 필요합니다. <a href="/about">회사소개</a> · <a href="/editorial">편집 원칙</a></p>
       </div>
       <div class="article-foot">
         <b>이 조건의 공간을 가지고 계신가요?</b>

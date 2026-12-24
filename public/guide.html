@@ -32,9 +32,9 @@
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612171439">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612241755">
 <meta property="article:published_time" content="2026-11-29T09:00:00+09:00">
-<meta property="article:modified_time" content="2026-11-29T09:00:00+09:00">
+<meta property="article:modified_time" content="2026-12-24T09:00:00+09:00">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -67,7 +67,11 @@
    "founder": {
     "@type": "Person",
     "@id": "https://vacancy.co.kr/about#ceo",
-    "name": "최시준"
+    "name": "최시준",
+    "url": "https://vacancy.co.kr/about",
+    "sameAs": [
+     "https://choisijun.com"
+    ]
    },
    "address": {
     "@type": "PostalAddress",
@@ -93,7 +97,13 @@
     "상가 임대차",
     "운영위탁",
     "마스터리스",
-    "건물 밸류업"
+    "건물 밸류업",
+    "층별 업종 구성",
+    "근린생활시설 용도",
+    "건축물 용도변경",
+    "팝업스토어·단기임대",
+    "셀프 스토리지",
+    "공실 원인 진단"
    ],
    "contactPoint": {
     "@type": "ContactPoint",
@@ -102,7 +112,21 @@
     "email": "spaceblank0100@gmail.com",
     "availableLanguage": "Korean",
     "url": "https://vacancy.co.kr/contact"
-   }
+   },
+   "brand": [
+    {
+     "@type": "Brand",
+     "name": "공백",
+     "url": "https://vacancy.co.kr"
+    },
+    {
+     "@type": "Brand",
+     "name": "BLANK SPACE INDEX",
+     "url": "https://blankspaceindex.com",
+     "description": "공간의 가치를 데이터로 진단하는 평가 서비스"
+    }
+   ],
+   "publishingPrinciples": "https://vacancy.co.kr/editorial"
   },
   {
    "@type": "WebSite",
@@ -147,7 +171,7 @@
    "headline": "상가 공실 해결 가이드: 원인 진단과 여섯 가지 선택지",
    "description": "상가·건물 공실이 길어질 때 무엇부터 해야 할까요. 원인을 가격·조건·공간·수요로 나눠 진단하고 임대료 조정, 렌트프리, 분할, 용도 전환, 운영형 개발, 매각을 비교합니다.",
    "datePublished": "2026-11-29T09:00:00+09:00",
-   "dateModified": "2026-11-29T09:00:00+09:00",
+   "dateModified": "2026-12-24T09:00:00+09:00",
    "inLanguage": "ko-KR",
    "author": {
     "@id": "https://vacancy.co.kr/#org"
@@ -166,50 +190,74 @@
     {
      "@type": "ListItem",
      "position": 1,
+     "name": "층별 업종",
+     "url": "https://vacancy.co.kr/insights/floor-by-floor-business-guide"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
      "name": "엘리베이터 없는 3~5층",
      "url": "https://vacancy.co.kr/insights/no-elevator-upper-floors"
     },
     {
      "@type": "ListItem",
-     "position": 2,
+     "position": 3,
      "name": "2층 상가",
      "url": "https://vacancy.co.kr/insights/second-floor-vacancy"
     },
     {
      "@type": "ListItem",
-     "position": 3,
+     "position": 4,
      "name": "지하층",
      "url": "https://vacancy.co.kr/insights/basement-vacancy"
     },
     {
      "@type": "ListItem",
-     "position": 4,
+     "position": 5,
      "name": "신축·분양 상가",
      "url": "https://vacancy.co.kr/insights/new-building-unleased"
     },
     {
      "@type": "ListItem",
-     "position": 5,
+     "position": 6,
      "name": "꼬마빌딩",
      "url": "https://vacancy.co.kr/insights/small-building-vacancy"
     },
     {
      "@type": "ListItem",
-     "position": 6,
+     "position": 7,
      "name": "집합상가·구분상가",
      "url": "https://vacancy.co.kr/insights/strata-mall-vacancy"
     },
     {
      "@type": "ListItem",
-     "position": 7,
+     "position": 8,
      "name": "폐업한 매장 자리",
      "url": "https://vacancy.co.kr/insights/closed-store-conversion"
     },
     {
      "@type": "ListItem",
-     "position": 8,
+     "position": 9,
      "name": "지방 상권",
      "url": "https://vacancy.co.kr/insights/local-market-vacancy"
+    },
+    {
+     "@type": "ListItem",
+     "position": 10,
+     "name": "팝업·단기임대",
+     "url": "https://vacancy.co.kr/insights/popup-short-term-lease"
+    },
+    {
+     "@type": "ListItem",
+     "position": 11,
+     "name": "셀프 스토리지",
+     "url": "https://vacancy.co.kr/insights/self-storage-vacancy"
+    },
+    {
+     "@type": "ListItem",
+     "position": 12,
+     "name": "상속·증여를 앞둔 건물",
+     "url": "https://vacancy.co.kr/insights/inheritance-gift-vacant-building"
     }
    ]
   },
@@ -335,7 +383,7 @@
   <div class="wrap">
     <div class="crumb"><a href="/">홈</a><span>/</span><span>공실 해결 가이드</span></div>
     <div class="article-head">
-      <p class="meta"><span class="cat">가이드</span>게시 <time datetime="2026-11-29">2026.11.29</time> · 공백 편집</p>
+      <p class="meta"><span class="cat">가이드</span>게시 <time datetime="2026-11-29">2026.11.29</time> · 수정 <time datetime="2026-12-24">2026.12.24</time> · 공백 편집</p>
       <h1>상가 공실 해결 가이드: 원인 진단과 여섯 가지 선택지</h1>
       <p class="summary">임대가 나가지 않는 상가와 건물을 두고 무엇부터 해야 할지 정리했습니다. 원인을 먼저 가르고, 그에 맞는 선택지를 비교한 뒤, 유형별 글로 이어집니다.</p>
     </div>
@@ -345,6 +393,7 @@
   <div class="wrap">
     <article class="article">
       <div class="answer-box"><b>핵심 요약</b><p>공실이 길어지면 원인을 가격, 조건, 공간, 수요 네 가지로 나눠 봅니다. 가격과 조건의 문제라면 임대 조건을 조정하고, 수요의 문제라면 임차 대상을 바꾸거나 용도를 전환해야 합니다. 어느 쪽인지는 ‘현장을 보고 간 사람이 있었는가’와 ‘주변 건물의 같은 층은 채워져 있는가’ 두 가지로 가를 수 있습니다.</p></div>
+      <figure class="article-fig"><img src="/assets/img/diagram/guide-causes.webp?v=202612241755" alt="공실이 길어지는 네 가지 원인(가격, 조건, 공간, 수요)과 여섯 가지 선택지(임대료 조정, 렌트프리·인테리어 지원, 면적 분할·합치기, 임차 대상 바꾸기, 운영형 개발, 매각)를 연결한 그림." width="1600" height="900" decoding="async" fetchpriority="high"></figure>
       <nav class="toc" aria-label="목차">
         <b>목차</b>
         <ol>
@@ -359,7 +408,7 @@
         </ol>
       </nav>
       <h2 id="s1">공실이 길어지는 네 가지 원인</h2>
-<p>상가가 나가지 않는 이유는 한 가지가 아닙니다. 원인에 따라 해야 할 일이 다르기 때문에, 임대료를 내리기 전에 어디에서 막혀 있는지부터 확인합니다.</p>
+<p>상가가 나가지 않는 이유는 한 가지가 아닙니다. 원인에 따라 해야 할 일이 다르기 때문에, 임대료를 내리기 전에 어디에서 막혀 있는지부터 확인합니다. 더 잘게 나눠 스스로 점검하려면 <a href="/insights/why-shop-not-leasing">안 나가는 이유 여덟 가지</a>를 참고하세요.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table class="cols-3"><thead><tr><th scope="col">원인</th><th scope="col">이런 신호가 보입니다</th><th scope="col">먼저 할 일</th></tr></thead><tbody><tr><th scope="row">가격</th><td>문의는 오는데 임대료 이야기에서 끝납니다. 주변 같은 층보다 높습니다.</td><td>주변의 실제 계약 사례 확인, 임대료나 렌트프리 조정</td></tr><tr><th scope="row">조건</th><td>초기 공사비, 계약기간, 업종 제한에서 협의가 멈춥니다.</td><td>렌트프리·인테리어 지원, 계약 조건 재검토</td></tr><tr><th scope="row">공간</th><td>입구가 눈에 띄지 않고, 화장실·설비가 부족하거나 방치된 인상을 줍니다.</td><td>입구·간판·조명 정비, 설비 보완, 면적 분할 검토</td></tr><tr><th scope="row">수요</th><td>문의 자체가 없고, 주변 건물의 같은 층도 비어 있습니다.</td><td>임차 대상 변경, 용도 전환, 운영형 개발 검토</td></tr></tbody></table></div>
 <h2 id="s2">내 공실은 어디에 해당하는지 확인하는 다섯 가지 질문</h2>
 <ol><li><b>지난 반년 동안 현장을 보고 간 사람이 있었습니까?</b> 있었다면 계약이 되지 않은 이유가 가격인지, 초기 비용인지, 조건인지 적어 봅니다. 없었다면 수요의 문제일 가능성이 큽니다.</li><li><b>주변 건물의 같은 층은 채워져 있습니까?</b> 채워져 있다면 내 건물의 가격·조건·상태가 어긋난 것이고, 함께 비어 있다면 그 층에 들어오려는 임차 수요가 부족한 것입니다.</li><li><b>건축물대장의 용도와 설비가 받으려는 업종에 맞습니까?</b> 맞지 않으면 임차인이 있어도 영업 신고에서 막힙니다. <a href="/insights/building-register-check">건축물대장에서 볼 다섯 가지</a>를 먼저 확인하세요.</li><li><b>한 달 공실 비용은 얼마이고, 몇 달을 더 감당할 수 있습니까?</b> <a href="/insights/vacancy-holding-cost">공실 비용 계산법</a>으로 숫자를 적어 두면 판단 기준이 생깁니다.</li><li><b>건물을 계속 보유할 계획입니까, 매각할 계획입니까?</b> 매각을 앞두고 있다면 낮은 임대료로 장기 계약을 맺는 것이 불리할 수 있습니다.</li></ol>
@@ -369,7 +418,7 @@
 <p>한국부동산원이 2026년 10월 29일 발표한 2026년 3분기 상업용부동산 임대동향조사에서 전국 중대형 상가 공실률은 14.7%였습니다. 같은 조사에서 일반상가(중대형·소규모) 공실률은 건물 전체가 13.7%, 1층만 보면 6.9%였습니다. 1층이 아닌 층의 공실률이 평균보다 높다는 뜻입니다.</p>
 <p>1층은 지나가는 사람이 손님이 되는 자리이고, 그 밖의 층은 알고 찾아오는 사람만 손님이 되는 자리입니다. 그래서 2층 이상과 지하는 임대료를 낮추는 것보다 ‘올라오거나 내려올 이유’를 만드는 쪽이 효과적인 경우가 많습니다. 통계를 읽는 방법은 <a href="/insights/vacancy-rate-statistics">상가 공실률 통계 읽는 법</a>에 따로 정리했습니다.</p>
 <h2 id="s5">진행 순서</h2>
-<ol><li>한 달 공실 비용을 계산합니다.</li><li>건축물대장으로 용도, 면적, 위반건축물 여부를 확인합니다.</li><li>주변 건물의 같은 층에 무엇이 들어와 있는지, 실제 계약 조건이 어떤지 조사합니다.</li><li>지금까지 들어온 문의와 거절 사유를 정리합니다.</li><li>위 표의 선택지 가운데 가능한 것을 골라 비용과 기간을 비교합니다.</li><li>실행하고, 언제 다시 판단할지 기한을 정합니다. 기한 없이 기다리는 것이 가장 비용이 큽니다.</li></ol>
+<ol><li>한 달 공실 비용을 계산합니다.</li><li>건축물대장으로 용도, 면적, 위반건축물 여부를 확인합니다. 받으려는 업종이 <a href="/insights/neighborhood-facility-types">지금 용도</a>에서 가능한지, 아니라면 <a href="/insights/use-change-procedure">용도변경</a>이 되는지 봅니다.</li><li>주변 건물의 같은 층에 무엇이 들어와 있는지, 실제 계약 조건이 어떤지 조사합니다.</li><li>지금까지 들어온 문의와 거절 사유를 정리합니다.</li><li>위 표의 선택지 가운데 가능한 것을 골라 비용과 기간을 비교합니다. 층마다 맞는 쓰임은 <a href="/insights/floor-by-floor-business-guide">층별 업종 가이드</a>에서 볼 수 있습니다.</li><li>실행하고, 언제 다시 판단할지 기한을 정합니다. 기한 없이 기다리는 것이 가장 비용이 큽니다.</li></ol>
 <h2 id="s6">운영형 개발을 맡길 때 확인할 것</h2>
 <ul><li><b>매출 추정의 근거</b> — 예약률과 단가를 어떤 자료에서 가져왔는지, 비수기를 반영했는지 봅니다.</li><li><b>비용 항목</b> — 청소, 수수료, 공과금, 세금, 원상복구까지 들어가 있는지 확인합니다. 항목은 <a href="/insights/vacancy-development-pnl">공실개발 손익계산서</a>를 참고하세요.</li><li><b>숫자의 정의</b> — 매출인지 이익인지, 어느 기간의 평균인지가 숫자 옆에 적혀 있어야 합니다.</li><li><b>계약 구조</b> — <a href="/insights/sublease-masterlease-management">운영위탁, 전대, 마스터리스</a> 가운데 무엇인지, 종료할 때 시설과 원상복구를 어떻게 하는지 정합니다.</li><li><b>운영 주체</b> — 매일 청소하고 문의에 답하는 사람이 누구인지 정해져 있어야 합니다.</li><li><b>하지 않는 판단</b> — 조건이 맞지 않을 때 보류를 권하는 곳인지 봅니다. 모든 공간이 개발에 맞는 것은 아닙니다.</li></ul>
 <p class="note">이 가이드는 일반적인 판단 기준을 정리한 것입니다. 인허가, 임대차 계약, 세무는 건물과 지역, 계약 내용에 따라 적용이 다르므로 실제 진행 전에는 관할 행정기관과 전문가의 확인이 필요합니다.</p>
@@ -385,6 +434,7 @@
       <p>같은 공실이라도 층과 건물 유형에 따라 먼저 볼 것이 다릅니다. 내 공간과 가까운 유형을 고르세요.</p>
     </div>
     <ul class="guide-types">
+      <li><a href="/insights/floor-by-floor-business-guide"><b>층별 업종</b><p>지하부터 옥상까지, 층마다 맞는 쓰임과 먼저 확인할 조건입니다.</p><span class="go">읽기</span></a></li>
       <li><a href="/insights/no-elevator-upper-floors"><b>엘리베이터 없는 3~5층</b><p>방음과 독립 출입이 확보되면 층수의 영향이 줄어듭니다.</p><span class="go">읽기</span></a></li>
       <li><a href="/insights/second-floor-vacancy"><b>2층 상가</b><p>가격보다 올라올 이유. 입구와 간판부터 점검합니다.</p><span class="go">읽기</span></a></li>
       <li><a href="/insights/basement-vacancy"><b>지하층</b><p>누수·환기·피난을 확인한 뒤 방음이라는 장점을 살립니다.</p><span class="go">읽기</span></a></li>
@@ -393,8 +443,11 @@
       <li><a href="/insights/strata-mall-vacancy"><b>집합상가·구분상가</b><p>내 호실, 인접 호실, 관리단 차원으로 나눠 접근합니다.</p><span class="go">읽기</span></a></li>
       <li><a href="/insights/closed-store-conversion"><b>폐업한 매장 자리</b><p>원상복구 전에 남길 시설과 철거할 시설을 가릅니다.</p><span class="go">읽기</span></a></li>
       <li><a href="/insights/local-market-vacancy"><b>지방 상권</b><p>공간보다 지역의 수요를 먼저 세어 봅니다.</p><span class="go">읽기</span></a></li>
+      <li><a href="/insights/popup-short-term-lease"><b>팝업·단기임대</b><p>장기 임차인을 기다리는 동안 짧게 빌려주는 방법입니다.</p><span class="go">읽기</span></a></li>
+      <li><a href="/insights/self-storage-vacancy"><b>셀프 스토리지</b><p>사람을 모으기 어려운 지하·상층부를 보관 공간으로 씁니다.</p><span class="go">읽기</span></a></li>
+      <li><a href="/insights/inheritance-gift-vacant-building"><b>상속·증여를 앞둔 건물</b><p>임대 현황이 평가에 들어가는 방식을 함께 봅니다.</p><span class="go">읽기</span></a></li>
     </ul>
-    <div class="section-foot"><a class="link-more" href="/insights/">인사이트 19편 모두 보기</a><a class="link-more" href="/cases">실제 개발사례</a></div>
+    <div class="section-foot"><a class="link-more" href="/insights/">인사이트 27편 모두 보기</a><a class="link-more" href="/cases">실제 개발사례</a></div>
   </div>
 </section>
 
@@ -452,6 +505,7 @@
           <a href="/insights/">인사이트</a>
           <a href="/faq">자주 묻는 질문</a>
           <a href="/glossary">용어 사전</a>
+          <a href="/editorial">편집 원칙</a>
           <a href="/search">사이트 검색</a>
         </div>
         <div>
@@ -459,7 +513,9 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-        </div>
+<a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
+<a href="https://choisijun.com">대표 최시준</a>
+</div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>
@@ -490,9 +546,9 @@
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202612171439" defer></script>
-<script src="/assets/js/phone.js?v=202612171439" defer></script>
-<script src="/assets/js/site.js?v=202612171439" defer></script>
+<script src="/assets/js/track.js?v=202612241755" defer></script>
+<script src="/assets/js/phone.js?v=202612241755" defer></script>
+<script src="/assets/js/site.js?v=202612241755" defer></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

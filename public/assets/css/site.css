@@ -1167,3 +1167,7 @@ form .cw-h:first-child { margin-top: 0; }
 }
 .rc-box span, .rc-box b { white-space: nowrap; }
 @media (max-width: 640px) { .rc-box { gap: 10px; padding: 12px 14px; } .rc-box b { font-size: 1.15rem; } }
+
+/* 글 위쪽 설명 그림 */
+.article-fig { margin: 0 0 28px; }
+.article-fig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); }

@@ -19,7 +19,7 @@ SITE = {
     "tagline": "비어 있는 공간을, 운영 가능한 수익자산으로.",
     "description": "주식회사 블랭크의 공실개발 솔루션 공백. 임대가 나가지 않는 상가·건물·비선호층 공실을 진단하고 수익모델 기획, 공간개발, 오픈, 운영체계까지 연결합니다.",
     # 평가 플랫폼(BLANK SPACE INDEX) 주소. 오픈 전까지는 빈 문자열로 두면 '준비 중'으로 표시됩니다.
-    "index_url": "",
+    "index_url": "https://blankspaceindex.com",
     # 문의 폼 전송 방식: "function"(Cloudflare Pages Functions, 기본) 또는 Formspree 등 외부 엔드포인트 URL
     "form_endpoint": "/api/contact",
     # Cloudflare Web Analytics 토큰 (대시보드 > Web Analytics에서 발급). 비우면 삽입하지 않습니다.
@@ -28,6 +28,15 @@ SITE = {
     "claims_asof": "2026년 7월",
     # 공식 채널 주소 (네이버 블로그·플레이스, 인스타그램, 유튜브 등). 넣으면 검색엔진에 ‘같은 회사’로 알려 줍니다. 실제로 운영하는 주소만 적으세요.
     "same_as": [],
+    # 회사가 운영하는 다른 서비스 (바닥글과 검색엔진용 정보에 함께 표시)
+    "family": [
+        {"name": "BLANK SPACE INDEX", "url": "https://blankspaceindex.com", "desc": "공간의 가치를 데이터로 진단하는 평가 서비스"},
+    ],
+    # 대표 개인 홈페이지 (검색엔진에 같은 사람임을 알려 줍니다)
+    "ceo_same_as": ["https://choisijun.com"],
+    # 구글 서치 콘솔·Bing 웹마스터 도구의 소유 확인 코드 (메타 태그 방식으로 받았을 때 content 값만 넣습니다)
+    "google_verification": "",
+    "bing_verification": "",
     # IndexNow 키 — 네이버·Bing 에 새 글을 바로 알리는 데 씁니다. 바꾸려면 functions/api/admin/indexnow.js 의 KEY 도 함께 바꿔야 합니다.
     "indexnow_key": "d73fbc9b4b782d8320d165ec87b701ae",
 }
@@ -264,7 +273,7 @@ TIMELINE = [
     {"year": "2020", "title": "쏘플 50호점", "desc": "예약·정산·운영 시스템을 고도화했습니다."},
     {"year": "2022", "title": "통합 예약·운영관리 시스템 SPMS 출시 · 100호점", "desc": "전국 운영 경험과 데이터가 쌓이기 시작했습니다."},
     {"year": "2024", "title": "공실개발 솔루션 공백 출시", "desc": "공간 운영 경험을 공실개발 서비스로 정리했습니다."},
-    {"year": "2026", "title": "주식회사 블랭크 서비스 고도화", "desc": "공간 사전진단, 파트너 체계, 평가 플랫폼(BLANK SPACE INDEX)을 준비하고 있습니다."},
+    {"year": "2026", "title": "주식회사 블랭크 서비스 고도화", "desc": "공간 사전진단과 파트너 체계를 갖추고, 평가 서비스 BLANK SPACE INDEX(blankspaceindex.com)를 열었습니다."},
 ]
 
 PRINCIPLES = [
@@ -534,6 +543,7 @@ PAGES = {
                    "desc": "상가·건물 공실 상담. 지역·층·면적과 고민을 알려주시면 영업일 기준 2~3일 안에 임대·운영·매각 중 먼저 검토할 방향을 회신드립니다. 1차 의견은 비용이 없습니다.",
                    "keywords": ["공실 상담", "상가 공실 문의", "공실 컨설팅", "공실개발 문의"]},
     "privacy":    {"path": "/privacy",     "title": "개인정보처리방침 — 공백 | 주식회사 블랭크", "desc": "주식회사 블랭크가 공백 홈페이지에서 수집하는 개인정보의 항목, 이용 목적, 보유 기간, 처리 위탁과 정보주체의 권리를 안내합니다.", "crumb": "개인정보처리방침"},
+    "editorial":  {"path": "/editorial",   "title": "편집 원칙 | 공백의 글은 이렇게 씁니다 — 공백", "desc": "공백 홈페이지의 가이드와 인사이트를 누가, 무엇을 근거로 쓰고 어떻게 고치는지 밝힙니다. 법령·통계의 출처 표기와 사례 숫자의 기준, 수정 방법을 안내합니다.", "crumb": "편집 원칙", "updated": "2026-12-24"},
     "terms":      {"path": "/terms",       "title": "이용약관 — 공백 | 주식회사 블랭크", "desc": "주식회사 블랭크가 운영하는 공백 홈페이지(vacancy.co.kr)의 이용 조건과 회사·이용자의 권리와 의무를 정한 이용약관입니다.", "crumb": "이용약관"},
     "search":     {"path": "/search",          "title": "사이트 검색 — 공백", "desc": "공백 홈페이지의 가이드, 인사이트, 사례, 질문, 용어를 검색합니다.", "noindex": True},
     "signup":     {"path": "/signup",          "title": "회원가입 — 공백", "desc": "공백 회원으로 가입하면 문의 정보 자동 입력과 문의 내역 확인을 이용할 수 있습니다.", "noindex": True},

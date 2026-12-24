@@ -20,6 +20,9 @@
   <div class="wrap">
     <article class="article">
       <div class="answer-box"><b>핵심 요약</b><p>{{ pillar.answer|rich }}</p></div>
+      {% if pillar.img %}
+      <figure class="article-fig"><img src="/assets/img/diagram/{{ pillar.img.id }}.webp?v={{ build_id }}" alt="{{ pillar.img.alt }}" width="1600" height="900" decoding="async" fetchpriority="high"></figure>
+      {% endif %}
       <nav class="toc" aria-label="목차">
         <b>목차</b>
         <ol>

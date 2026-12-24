@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import data as D
 import content_seo as C
+import content_articles2 as CA2
 import content_articles as CA
 import content_process as CP
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -97,7 +98,7 @@ def og_url(slug, title, label):
 
 # ---------------------------------------------------------------- 인사이트 글 정리
 def build_insights():
-    items = [dict(a) for a in CA.ARTICLES]
+    items = [dict(a) for a in CA2.ARTICLES2] + [dict(a) for a in CA.ARTICLES]
     for a in D.INSIGHTS:
         x = dict(a); x.update(C.INSIGHT_META.get(a["slug"], {})); items.append(x)
     for x in items:
@@ -110,9 +111,11 @@ def build_insights():
         x.setdefault("read", "%d분" % max(2, round(len(text) / 500)))
         x["path"] = "/insights/" + x["slug"]
         x["og"] = og_url(x["slug"], x["title"], x["category"])
+        if x.get("img"): x["img"] = dict(x["img"], src="/assets/img/diagram/%s.webp" % x["img"]["id"], w=1600, h=900)
     items.sort(key=lambda x: x["date"], reverse=True)  # 같은 날짜는 적은 순서 유지
     by = {x["slug"]: x for x in items}
     for x in items:
+        x["related"] = [s for s in CA2.RELATED_FIRST.get(x["slug"], []) if s not in x["related"]] + list(x["related"])
         rel = [by[s] for s in x["related"] if s in by]
         if len(rel) < 3:
             rel += [y for y in items if y is not x and y not in rel and y["category"] == x["category"]][: 3 - len(rel)]
@@ -147,6 +150,10 @@ def org_node():
         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+82-" + D.SITE["phone"][1:], "email": D.SITE["email"], "availableLanguage": "Korean", "url": DOMAIN + "/contact"},
     }
     if D.SITE.get("same_as"): o["sameAs"] = D.SITE["same_as"]
+    o["founder"]["url"] = DOMAIN + "/about"
+    if D.SITE.get("ceo_same_as"): o["founder"]["sameAs"] = D.SITE["ceo_same_as"]
+    o["brand"] = [{"@type": "Brand", "name": "공백", "url": DOMAIN}] + [{"@type": "Brand", "name": f["name"], "url": f["url"], "description": f["desc"]} for f in D.SITE.get("family", [])]
+    o["publishingPrinciples"] = DOMAIN + "/editorial"
     return o
 
 def faq_node(faqs):
@@ -179,7 +186,8 @@ def jsonld(page_id, page, extra=None):
         graph.append({"@type": "AboutPage", "@id": url + "#page", "url": url, "name": page["title"], "about": {"@id": ORG_ID}, "inLanguage": "ko-KR"})
         graph.append({"@type": "Person", "@id": DOMAIN + "/about#ceo", "name": D.CEO["name"], "jobTitle": D.CEO["title"], "worksFor": {"@id": ORG_ID},
                       "alumniOf": {"@type": "CollegeOrUniversity", "name": "중앙대학교"}, "description": D.CEO["intro"],
-                      "knowsAbout": ["공실개발", "공간기획", "예약형 공간대여 운영", "무인 매장 운영", "상업용 부동산 자산관리"], "url": url})
+                      "knowsAbout": ["공실개발", "공간기획", "예약형 공간대여 운영", "무인 매장 운영", "상업용 부동산 자산관리"], "url": url,
+                      **({"sameAs": D.SITE["ceo_same_as"]} if D.SITE.get("ceo_same_as") else {})})
     if page_id in ("contact", "partners_apply", "partners_refer"):
         graph.append({"@type": "ContactPage", "@id": url + "#page", "url": url, "name": page["title"], "about": {"@id": ORG_ID}, "inLanguage": "ko-KR"})
     if page_id == "process":
@@ -210,8 +218,11 @@ def jsonld(page_id, page, extra=None):
         a = extra["article"]
         graph.append({"@type": "BlogPosting", "@id": url + "#article", "headline": a["title"], "description": a["summary"],
                       "datePublished": a["date"] + "T09:00:00+09:00", "dateModified": a["updated"] + "T09:00:00+09:00", "inLanguage": "ko-KR",
-                      "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "image": DOMAIN + a["og"], "mainEntityOfPage": url,
-                      "articleSection": a["category"], "keywords": ", ".join(a["keywords"]), "isPartOf": {"@id": DOMAIN + "/insights/#blog"}})
+                      "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}, "mainEntityOfPage": url,
+                      "image": ([DOMAIN + a["img"]["src"]] if a.get("img") else []) + [DOMAIN + a["og"]],
+                      "articleSection": a["category"], "keywords": ", ".join(a["keywords"]), "isPartOf": {"@id": DOMAIN + "/insights/#blog"},
+                      "wordCount": a["chars"], "publishingPrinciples": DOMAIN + "/editorial",
+                      **({"citation": [{"@type": "CreativeWork", "name": x["name"], "url": x["url"]} for x in a["sources"]]} if a["sources"] else {})})
         if a["faq"]: graph.append(faq_node(a["faq"]))
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
@@ -278,14 +289,35 @@ def rfc822(d):
 def xml(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
+def body_html(a):
+    """RSS 에 넣는 글 본문 HTML (절대 주소 링크)"""
+    def r(t): return rich(t).replace('href="/', 'href="%s/' % DOMAIN)
+    out = []
+    if a.get("answer"): out.append("<p><strong>핵심 요약</strong> %s</p>" % r(a["answer"]))
+    if a.get("img"): out.append('<p><img src="%s%s" alt="%s" width="%d" height="%d"></p>' % (DOMAIN, a["img"]["src"], xml(a["img"]["alt"]), a["img"]["w"], a["img"]["h"]))
+    for kind, c in a["body"]:
+        if kind == "p": out.append("<p>%s</p>" % r(c))
+        elif kind in ("h2", "h3"): out.append("<%s>%s</%s>" % (kind, xml(plain(c)), kind))
+        elif kind in ("ul", "ol"): out.append("<%s>%s</%s>" % (kind, "".join("<li>%s</li>" % r(x) for x in c), kind))
+        elif kind == "note": out.append("<blockquote>%s</blockquote>" % r(c))
+        elif kind == "table":
+            out.append("<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>" % ("".join("<th>%s</th>" % xml(h) for h in c["head"]), "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % r(x) for x in row) for row in c["rows"])))
+    if a.get("faq"):
+        out.append("<h2>자주 묻는 질문</h2>")
+        out += ["<p><strong>%s</strong><br>%s</p>" % (xml(plain(f["q"])), r(f["a"])) for f in a["faq"]]
+    if a.get("sources"): out.append("<p>참고한 자료: %s</p>" % ", ".join('<a href="%s">%s</a>' % (xml(x["url"]), xml(x["name"])) for x in a["sources"]))
+    return "".join(out)
+
 def build_rss():
     items = []
     for a in INSIGHTS:
         desc = a["summary"] + (" " + plain(a["answer"]) if a["answer"] else "")
-        items.append("  <item>\n    <title>%s</title>\n    <link>%s</link>\n    <guid isPermaLink=\"true\">%s</guid>\n    <pubDate>%s</pubDate>\n    <category>%s</category>\n    <description>%s</description>\n  </item>"
-                     % (xml(a["title"]), DOMAIN + a["path"], DOMAIN + a["path"], rfc822(a["date"]), xml(a["category"]), xml(desc)))
+        # 본문 전체를 함께 싣습니다 (네이버 서치어드바이저 권장: RSS 에 본문 전체)
+        full = body_html(a)
+        items.append("  <item>\n    <title>%s</title>\n    <link>%s</link>\n    <guid isPermaLink=\"true\">%s</guid>\n    <pubDate>%s</pubDate>\n    <category>%s</category>\n    <description>%s</description>\n    <content:encoded><![CDATA[%s]]></content:encoded>\n  </item>"
+                     % (xml(a["title"]), DOMAIN + a["path"], DOMAIN + a["path"], rfc822(a["date"]), xml(a["category"]), xml(desc), full.replace("]]>", "]]&gt;")))
     last = max(a["updated"] for a in INSIGHTS)
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>공백 인사이트 — 공실개발·공간수익화 실무</title>\n  <link>%s/insights/</link>\n'
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n<channel>\n  <title>공백 인사이트 — 공실개발·공간수익화 실무</title>\n  <link>%s/insights/</link>\n'
             '  <atom:link href="%s/rss.xml" rel="self" type="application/rss+xml"/>\n  <description>%s</description>\n  <language>ko</language>\n  <lastBuildDate>%s</lastBuildDate>\n%s\n</channel>\n</rss>\n'
             % (DOMAIN, DOMAIN, xml(D.PAGES["insights"]["desc"]), rfc822(last), "\n".join(items)))
 
@@ -386,6 +418,7 @@ def main():
     render("glossary", "glossary.html", "glossary.html", lastmod=C.GLOSSARY_UPDATED, priority="0.7")
     for pid in ["privacy", "terms"]:
         render(pid, pid + ".html", pid + ".html", priority="0.3")
+    render("editorial", "editorial.html", "editorial.html", priority="0.4")
     render("insights", "insights.html", "insights/index.html", lastmod=max(a["updated"] for a in INSIGHTS))
     render("404", "404.html", "404.html", index=False)
     # 회원·관리·검색 페이지 (검색 제외, 사이트맵 제외)
@@ -407,9 +440,12 @@ def main():
         render("insight", "insight.html", "insights/" + a["slug"] + ".html", extra, lastmod=a["updated"], priority="0.6")
 
     # sitemap / robots / RSS / AI용 요약 / 검색 색인
-    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+    page_imgs = {a["path"]: a["img"]["src"] for a in INSIGHTS if a.get("img")}
+    if C.PILLAR.get("img"): page_imgs["/guide"] = "/assets/img/diagram/%s.webp" % C.PILLAR["img"]["id"]
     for u, lastmod, pr in SITEMAP:
-        sm.append("  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>" % (DOMAIN, u, lastmod, pr))
+        im = "<image:image><image:loc>%s%s</image:loc></image:image>" % (DOMAIN, page_imgs[u]) if u in page_imgs else ""
+        sm.append("  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority>%s</url>" % (DOMAIN, u, lastmod, pr, im))
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
     write("robots.txt", "# 공백 (vacancy.co.kr)\n# 검색엔진과 AI 검색·답변 서비스(GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, Applebot-Extended 등)의 수집을 막지 않습니다.\n# AI용 요약: %s/llms.txt\n\n"

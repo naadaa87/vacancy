@@ -320,6 +320,15 @@ gongbaek-site/
 
 ---
 
+### 검색 노출 2차 보강 (2026-12-24)
+
+- **새 글 8편** — `tools/content_articles2.py` (층별 업종, 안 나가는 이유 8가지, 근린생활시설 1종·2종, 용도변경 절차, 팝업·단기임대, 상담 전 준비 자료, 셀프 스토리지, 상속·증여). 양식은 `content_articles.py` 와 같고, `RELATED_FIRST` 로 기존 글의 ‘함께 읽으면 좋은 글’에 새 글을 넣습니다.
+- **설명 그림** — `python3 tools/diagrams.py` 가 `public/assets/img/diagram/*.webp` 를 만듭니다(playwright·Pillow 필요). 글의 `img`, 가이드의 `PILLAR["img"]` 로 연결하고, 사이트맵에 이미지로 함께 올라갑니다. 그림 속 내용은 본문에도 글로 적습니다.
+- **편집 원칙** — `/editorial` (누가·무엇을 근거로 쓰고 어떻게 고치는지). 글 아래 필자 소개와 구조화 데이터의 `publishingPrinciples` 가 이 페이지를 가리킵니다.
+- **RSS 본문 전체** — `rss.xml` 의 `content:encoded` 에 글 전체를 싣습니다(네이버 서치어드바이저 권장).
+- **회사·대표·자매 서비스 연결** — `SITE["family"]`(BLANK SPACE INDEX), `SITE["ceo_same_as"]`(대표 홈페이지)를 바닥글과 구조화 데이터(`brand`, `founder.sameAs`)에 넣습니다. `SITE["index_url"]` 도 채웠습니다.
+- **소유 확인 코드** — 구글 서치 콘솔·Bing 에서 메타 태그 방식으로 코드를 받으면 `SITE["google_verification"]`, `SITE["bing_verification"]` 에 값만 넣고 빌드합니다.
+
 ## 3. 내용 수정하기
 
 ### 가장 쉬운 방법 — `public/` 안의 HTML 직접 수정

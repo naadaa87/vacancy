@@ -61,7 +61,7 @@
     <nav class="site-nav" aria-label="주요 메뉴">
       <ul>
         {% for key, label, href in nav %}
-        <li><a href="{{ href }}"{% if page_id == key or (page_id in ['insight', 'guide', 'faq', 'glossary'] and key == 'insights') or (page_id == 'case' and key == 'cases') %} aria-current="page"{% endif %}>{{ label }}</a></li>
+        <li><a href="{{ href }}"{% if key == nav_parent.get(page_id, page_id) %} aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
       </ul>
     </nav>
@@ -79,6 +79,8 @@
       {% for key, label, href in nav %}
       <li><a href="{{ href }}">{{ label }}</a></li>
       {% endfor %}
+      <li><a href="/models">개발모델</a></li>
+      <li><a href="/brands">운영브랜드</a></li>
       <li><a href="/guide">공실 해결 가이드</a></li>
       <li><a href="/faq">자주 묻는 질문</a></li>
       <li><a href="/assessment">공간 사전진단</a></li>
@@ -159,6 +161,7 @@
 
 {% if page_id not in ['contact', 'center'] %}
 <div class="sticky-cta" aria-hidden="false">
+  <a class="btn btn-outline" href="tel:{{ site.phone|replace('-','') }}" aria-label="전화 걸기 {{ site.phone }}">전화</a>
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 {% endif %}

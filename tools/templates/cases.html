@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% import "_ba.html" as ba %}
 {% block main %}
 <section class="page-head">
   <div class="wrap">
     <div class="crumb"><a href="/">홈</a><span>/</span><span>개발사례</span></div>
     <h1>일반 임대로 풀리지 않던 공간의 기록입니다.</h1>
     <p>수익 숫자만 나열하지 않습니다. 공간의 조건, 왜 비어 있었는지, 어떤 모델을 골랐고 다른 모델은 왜 제외했는지, 공백이 맡은 범위와 결과를 같은 틀로 적습니다.</p>
+    <div class="acts"><a class="btn btn-outline" href="#case-list">수치로 보는 사례 {{ cases|length }}건</a><a class="btn btn-outline" href="#before-after">공사 전후 사진 {{ before_after|length }}곳</a></div>
   </div>
 </section>
 
@@ -12,7 +14,7 @@
   <div class="wrap">
     <div class="case-filter" role="group" aria-label="사례 필터">
       <button type="button" aria-pressed="true" data-filter="all">전체 {{ cases|length }}건</button>
-      {% for t in case_tags %}<button type="button" aria-pressed="false" data-filter="{{ t }}">{{ t }}</button>{% endfor %}
+      {% for name, tags in case_filters %}<button type="button" aria-pressed="false" data-filter="{{ tags|join(',') }}">{{ name }}</button>{% endfor %}
     </div>
     <h2 class="sr-only">공개 공실개발 사례</h2>
     <div class="case-list" id="case-list">
@@ -23,7 +25,19 @@
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section section-alt" id="before-after">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>공사 전후 사진</h2>
+      <p>주식회사 블랭크의 공간 브랜딩·인테리어 서비스 Core Mood가 시공한 {{ before_after|length }}곳입니다. 위 매출 사례와는 별도로 정리한 시공 기록이며, 손잡이를 좌우로 움직여 비교할 수 있습니다.</p>
+    </div>
+    <ul class="ba-grid">
+      {% for b in before_after %}{{ ba.card(b) }}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>공실 유형별 접근</h2>
@@ -50,8 +64,8 @@
   btns.forEach(function(b){b.addEventListener('click',function(){
     btns.forEach(function(x){x.setAttribute('aria-pressed','false')});
     b.setAttribute('aria-pressed','true');
-    var f=b.dataset.filter, n=0;
-    rows.forEach(function(r){var on=(f==='all')||r.dataset.tags.split(',').indexOf(f)>-1; r.hidden=!on; if(on)n++;});
+    var f=b.dataset.filter.split(','), n=0;
+    rows.forEach(function(r){var on=f[0]==='all'||r.dataset.tags.split(',').some(function(t){return f.indexOf(t)>-1}); r.hidden=!on; if(on)n++;});
     empty.hidden=n>0;
   })});
 })();

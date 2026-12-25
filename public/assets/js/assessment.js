@@ -220,5 +220,13 @@
     return lines.join('\n');
   }
 
-  show(0);
+  /* 홈의 간단 선택에서 넘어온 조건 채우기. 주소의 # 뒤는 서버로 전송되지 않습니다. */
+  var filled = {};
+  location.hash.slice(1).split('&').forEach(function (kv) {
+    var p = kv.split('=');
+    if (['goal', 'floor', 'size'].indexOf(p[0]) < 0) return;
+    form.querySelectorAll('input[name=' + p[0] + ']').forEach(function (r) { if (r.value === p[1]) { r.checked = true; filled[p[0]] = true; } });
+  });
+  if (Object.keys(filled).length) history.replaceState(null, '', location.pathname + location.search);
+  if (filled.goal) { started = true; goal('assessment_start'); show(1); } else show(0);
 })();

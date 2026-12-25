@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_ba.html" as ba %}
 {% block main %}
 
 <section class="hero">
@@ -20,7 +21,10 @@
         <p class="claims-note">자사 기준, {{ site.claims_asof }} 누적. <a href="/about#claims">집계 기준 보기</a></p>
       </div>
     </div>
-    {% include "_building.html" %}
+    <figure class="hero-visual">
+      {{ ba.compare('hero', '경주 파티룸', 944, 856, 640, 944, '(max-width: 960px) 92vw, 560px', eager=True) }}
+      <figcaption>경주 파티룸 시공 현장입니다. 손잡이를 좌우로 움직이면 공사 전후를 비교할 수 있습니다.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -34,7 +38,44 @@
   </div>
 </section>
 
+<section class="section section-first">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>비어 있던 층이<br>이렇게 바뀌었습니다.</h2>
+      <p>주식회사 블랭크의 공간 브랜딩·인테리어 서비스 Core Mood가 시공한 현장입니다. 사업모델을 정한 뒤 그에 맞춰 공간을 만듭니다.</p>
+    </div>
+    <ul class="ba-grid">
+      {% for b in before_after[1:4] %}{{ ba.card(b) }}{% endfor %}
+    </ul>
+    <div class="section-foot"><a class="btn btn-outline" href="/cases#before-after">전후 사진 {{ before_after|length }}곳 모두 보기</a></div>
+  </div>
+</section>
+
 <section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>결과보다 먼저, 어떤 문제를<br>어떻게 풀었는지 보여드립니다.</h2>
+      <p>엘리베이터 없는 상층부, 지하, 지방 상권처럼 일반 임대로 풀리지 않던 공간입니다. 조건·문제·판단·결과를 같은 틀로 적습니다.</p>
+    </div>
+    <ul class="case-cards">
+      {% for c in cases[:3] %}
+      <li><a href="/cases#case-{{ c.id }}">
+        <h3>{{ c.title }}</h3>
+        <p class="spec">{{ c.pyeong }}평 · {{ c.model }}</p>
+        <dl>
+          <div><dt>공실 당시 기대임대료</dt><dd class="num">월 {{ c.rent_before }}만 원</dd></div>
+          <div class="after"><dt>개발 후 월평균 매출</dt><dd class="num">월 {{ c.sales_after }}만 원</dd></div>
+        </dl>
+        <span class="more">문제와 판단 과정 보기</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    <p class="footnote">{{ case_footnote }}</p>
+    <div class="section-foot"><a class="btn btn-ink" href="/cases">전체 사례 보기</a></div>
+  </div>
+</section>
+
+<section class="section">
   <div class="wrap stat-split">
     <div class="big-stat">
       <span class="v num">{{ market.value }}<small>{{ market.unit }}</small></span>
@@ -52,18 +93,40 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section-alt">
   <div class="wrap">
     <div class="section-head">
       <h2>지금 어떤 상황이신가요?</h2>
       <p>공실은 층과 건물 유형에 따라 먼저 볼 것이 다릅니다. 가까운 상황을 고르면 확인할 항목과 선택지를 정리한 글로 이어집니다.</p>
     </div>
     <ul class="intent-list">
-      {% for it in intents %}
+      {% for it in intents[:6] %}
       <li><a href="{{ it.href }}"><b>{{ it.q }}</b><span>{{ it.label }}</span></a></li>
       {% endfor %}
     </ul>
     <div class="section-foot"><a class="btn btn-outline" href="/guide">공실 해결 가이드 전체 보기</a><a class="link-more" href="/faq">자주 묻는 질문</a></div>
+  </div>
+</section>
+
+<section class="section" id="quick-check">
+  <div class="wrap quick">
+    <div>
+      <h2>세 가지만 고르고<br>사전진단을 시작하세요.</h2>
+      <p class="muted">고른 조건은 다음 화면에 그대로 채워집니다. 나머지 질문까지 답하면 다섯 가지 모델의 적합도와 먼저 확인할 일을 볼 수 있습니다.</p>
+      <p class="tiny">3분 정도 걸립니다. 입력값은 브라우저 안에서만 계산하며 서버로 보내지 않습니다. 결과는 참고용이고, 최종 판단은 현장·인허가·수지 검토 후에 합니다.</p>
+    </div>
+    <form class="quick-form" id="quick-form" data-notrack onsubmit="return false">
+      {% for name, label, opts in [
+        ('goal', '이 공간으로 원하는 것', [('rent', '고정 임대료'), ('operate', '운영수익'), ('valueup', '매각 전 밸류업'), ('own', '직접 창업')]),
+        ('floor', '층수', [('b', '지하'), ('1', '1층'), ('2', '2층'), ('3', '3층 이상')]),
+        ('size', '전용면적', [('s', '15평 미만'), ('m', '15~30평'), ('l', '30~60평'), ('xl', '60평 이상')]) ] %}
+      <fieldset>
+        <legend>{{ label }}</legend>
+        <div class="quick-opts">{% for v, t in opts %}<label><input type="radio" name="{{ name }}" value="{{ v }}"><span>{{ t }}</span></label>{% endfor %}</div>
+      </fieldset>
+      {% endfor %}
+    </form>
+    <a class="btn btn-primary btn-lg quick-go" id="quick-go" href="/assessment">이 조건으로 사전진단 시작</a>
   </div>
 </section>
 
@@ -75,10 +138,7 @@
           <h2>모든 공실에 같은 업종을<br>넣지 않습니다.</h2>
           <p>입지와 면적만으로 결정하지 않습니다. 아래 여섯 가지를 함께 보고, 가능한 모델과 피해야 할 모델을 먼저 나눕니다.</p>
         </div>
-        <ul class="criteria">
-          {% for j in judgement %}<li><span class="k">{{ j.k }}</span><span class="v">{{ j.v }}</span></li>{% endfor %}
-        </ul>
-        <div class="section-foot"><a class="btn btn-outline" href="/assessment">3분 사전진단 해보기</a></div>
+        <p class="chips criteria-chips">{% for j in judgement %}<span>{{ j.k }}</span>{% endfor %}</p>
       </div>
       <div class="doc-sample" aria-label="공간진단 리포트 요약 예시">
         <div class="doc-h"><b>공간진단 리포트 · 요약</b><span>예시 · 서울 ○○구 ○○동 / 4층 / 32평</span></div>
@@ -114,74 +174,24 @@
       </li>
       {% endfor %}
     </ol>
-    <div class="section-foot"><a class="link-more" href="/solution">솔루션 자세히 보기</a></div>
-    <div class="flow-block">
-    <div class="section-head">
-      <h2>임대인, 공백, 협력 파트너가<br>같은 기록을 보며 움직입니다.</h2>
-      <p>공실 하나를 풀려면 중개·세무·설계·시공·운영까지 여러 사람이 필요합니다. 공백이 프로젝트 전체를 맡고, 누가 무엇을 언제 정하는지 단계마다 정해 둡니다. 결정과 자료, 진행 상황은 임대인센터에 남습니다.</p>
-    </div>
-    <ol class="flow-strip">
-      {% for s in pp.steps %}<li><span class="num">{{ loop.index }}</span><b>{{ s.label }}</b><em>{{ s.out }}</em></li>{% endfor %}
-    </ol>
-    <ul class="flow-points">
-      <li><b>지금 누구 차례인지</b><p>보내주실 자료와 응답할 확인 요청이 건수와 기한으로 보입니다.</p></li>
-      <li><b>결정은 버전과 함께</b><p>승인한 금액·범위가 어느 버전이었는지 남고, 바뀌면 다시 확인합니다.</p></li>
-      <li><b>정보는 필요한 만큼만</b><p>임대인 화면에는 파트너 이름 대신 역할이 보이고, 후보끼리 조건을 공유하지 않습니다.</p></li>
-    </ul>
-    <div class="section-foot"><a class="btn btn-outline" href="/process">진행 방식 자세히 보기</a><a class="link-more" href="/partners">파트너 참여 방식</a></div>
-    </div>
+    <p class="process-note">임대인과 공백, 협력 파트너는 임대인센터에서 같은 기록을 봅니다. 지금 누구 차례인지, 어떤 금액과 범위를 승인했는지가 날짜와 함께 남습니다.</p>
+    <div class="section-foot"><a class="btn btn-outline" href="/process">진행 방식 자세히 보기</a><a class="link-more" href="/solution">솔루션 자세히 보기</a></div>
   </div>
 </section>
 
 <section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>운영 이익과 매각 차익,<br>두 흐름을 함께 봅니다.</h2>
-      <p>부동산 매입·매각은 긴 계획이 필요합니다. 그 사이의 공실은 매달 비용을 만들고, 운영 중인 공간은 매달 현금흐름을 만듭니다. 공백은 매각 시점까지의 운영과 매각 시점의 가치를 하나의 계획으로 봅니다.</p>
-    </div>
-    <div class="revenue">
-      <div class="streams">
-        <div class="stream">
-          <div class="i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15l4-5 3 3 4-6 3 3"/><path d="M3 18h14"/></svg></div>
-          <div><h3>운영 이익</h3><p>예약·무인 운영 공간은 매달 매출이 발생합니다. 임대료만 기다리던 공간이 현금흐름을 만드는 공간으로 바뀝니다.</p></div>
-        </div>
-        <div class="stream s2">
-          <div class="i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17V9l6-5 6 5v8"/><path d="M8 17v-5h4v5"/></svg></div>
-          <div><h3>매각 차익</h3><p>공실은 건물 노후화와 가치 하락으로 이어집니다. 운영 실적이 있는 건물은 임대현황과 매수자 설명자료가 달라집니다.</p></div>
-        </div>
+  <div class="wrap model-split">
+    <div>
+      <div class="section-head">
+        <h2>공간 조건에 따라<br>모델을 조합합니다.</h2>
+        <p>업종을 먼저 정하지 않고 다섯 개 모델군으로 검토합니다. 같은 건물이라도 층마다 맞는 모델이 다릅니다.</p>
       </div>
-      {% include "_simulation.html" %}
+      <ul class="model-list">
+        {% for m in models[:5] %}<li><b>{{ m.name }}</b><p>{{ m.examples }}</p></li>{% endfor %}
+      </ul>
+      <div class="section-foot"><a class="btn btn-outline" href="/models">개발모델 자세히 보기</a></div>
     </div>
-    <p class="footnote">{{ simulation.note }} 매각 차익은 보장되지 않으며, 부동산 중개가 포함되는 경우 관련 법령과 법정 중개보수 기준을 우선 적용합니다.</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>결과보다 먼저, 어떤 문제를<br>어떻게 풀었는지 보여드립니다.</h2>
-      <p>엘리베이터 없는 상층부, 지하, 지방 상권처럼 일반 임대로 풀리지 않던 공간입니다. 조건·문제·판단·결과를 같은 틀로 적습니다.</p>
-    </div>
-    <div class="case-list">
-      {% for c in cases[:3] %}
-      {% include "_case_row.html" %}
-      {% endfor %}
-    </div>
-    <p class="footnote">{{ case_footnote }}</p>
-    <div class="section-foot"><a class="btn btn-ink" href="/cases">전체 사례 보기</a></div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>공간 조건에 따라<br>모델을 조합합니다.</h2>
-      <p>백 가지 업종 대신 다섯 개 모델군으로 검토합니다. 숙박시설 활용은 적법성 확인이 전제이므로 개발모델 페이지에서 따로 설명합니다.</p>
-    </div>
-    <ul class="model-strip">
-      {% for m in models[:5] %}<li><b>{{ m.name }}</b><p>{{ m.examples }}</p></li>{% endfor %}
-    </ul>
-    <div class="section-foot"><a class="link-more" href="/models">개발모델 자세히 보기</a></div>
+    {% include "_building.html" %}
   </div>
 </section>
 
@@ -194,7 +204,7 @@
       <div class="section-foot"><a class="btn btn-outline" href="/about">회사소개</a><a class="link-more" href="/brands">운영 브랜드와 시스템</a></div>
     </div>
     <div class="brand-stack">
-      {% for b in brands if b.public and b.status in ['core','active'] %}
+      {% for b in brands if b.public and b.status == 'active' %}
       <div class="brand-item {{ b.status }}">
         <div class="nm">{{ b.name }}<small>{{ b.en }}</small></div>
         <div><p>{{ b.desc }}</p>{% if b.meta %}<span class="st">{{ b.meta }}</span>{% endif %}</div>
@@ -205,34 +215,13 @@
 </section>
 
 <section class="section section-alt">
-  <div class="wrap assess-teaser">
-    <div>
-      <h2>이 공간은 무엇부터<br>확인해야 할까요?</h2>
-      <p class="muted" style="margin-top:20px;max-width:34em">목표, 층수, 면적, 용도, 설비와 운영조건을 입력하면 모델별 적합도와 확인 과제, 다음 단계를 안내합니다. 입력값은 서버로 전송되지 않습니다.</p>
-      <p class="tiny" style="margin-top:14px">온라인 결과는 사전 참고용이며, 최종 판단은 현장·인허가·수지 검토 후에 이루어집니다.</p>
-      <div class="section-foot"><a class="btn btn-primary" href="/assessment">3분 사전진단 시작</a></div>
-    </div>
-    <div class="assess-preview" aria-hidden="true">
-      <p class="q">이 공간으로 무엇을 하고 싶으세요?</p>
-      <div class="opts"><span>고정 임대료</span><span class="on">운영수익</span><span>매각 전 밸류업</span><span>직접 창업</span></div>
-      <div class="bars">
-        <div class="hi"><span>예약형 공간대여</span><i style="--w:86%"></i><span>높음</span></div>
-        <div><span>복합형</span><i style="--w:58%"></i><span>보통</span></div>
-        <div><span>체험형 공간</span><i style="--w:44%"></i><span>보통</span></div>
-        <div><span>무인 F&amp;B</span><i style="--w:22%"></i><span>확인 필요</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>공실을 두고 자주 받는 질문을<br>글로 정리했습니다.</h2>
       <p>유형별 가이드와 임대·계약·운영 실무 글 {{ insights|length }}편, 용어 {{ glossary|length }}개를 공개하고 있습니다.</p>
     </div>
     <div class="post-list">
-      {% for a in insights[:4] %}
+      {% for a in insights[:3] %}
       <article class="post-item">
         <div class="meta"><time datetime="{{ a.date }}">{{ a.date|replace('-', '.') }}</time><br>{{ a.category }} · {{ a.read }}</div>
         <div>

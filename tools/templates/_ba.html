@@ -1,0 +1,19 @@
+{# 공사 전후 비교. 쓰는 법: {% import "_ba.html" as ba %} {{ ba.compare(...) }} #}
+{% macro compare(key, alt, w, h, small, large, sizes, eager=False) %}
+<div class="ba-stage" style="aspect-ratio:{{ w }}/{{ h }}">
+  {% for s, t in [('a', '공사 후'), ('b', '공사 전')] %}
+  <img class="ba-{{ s }}" src="/assets/img/ba/{{ key }}-{{ s }}-{{ small }}.webp" srcset="/assets/img/ba/{{ key }}-{{ s }}-{{ small }}.webp {{ small }}w, /assets/img/ba/{{ key }}-{{ s }}-{{ large }}.webp {{ large }}w" sizes="{{ sizes }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }} {{ t }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+  {% endfor %}
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="{{ alt }} 공사 전후 비교">
+</div>
+{% endmacro %}
+{% macro card(b) %}
+<li class="ba-card">
+  {{ compare(b.key, b.place ~ ' ' ~ b.use, 778, 520, 640, 778, '(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px') }}
+  <h3>{{ b.title }}</h3>
+  <p>{{ b.desc }}</p>
+  <p class="ba-meta"><b>{{ b.place }} · {{ b.use }}</b>{{ b.scope }}</p>
+</li>
+{% endmacro %}

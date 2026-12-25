@@ -52,4 +52,23 @@
       if (window.innerWidth > 1240 && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
     });
   }
+
+  // 공사 전후 비교: 손잡이 위치를 0~1 값으로 넘깁니다 (site.css 의 .ba-stage)
+  document.querySelectorAll('.ba-stage input').forEach(function (r) {
+    function set() { r.parentNode.style.setProperty('--v', r.value / 100); }
+    r.addEventListener('input', set);
+    set();
+  });
+
+  // 홈 간단 선택 → 사전진단. 고른 값은 # 뒤에 붙여 서버로 보내지 않습니다.
+  var quick = document.getElementById('quick-form'), go = document.getElementById('quick-go');
+  if (quick && go) {
+    function sync() {
+      var q = [].map.call(quick.querySelectorAll('input:checked'), function (r) { return r.name + '=' + r.value; }).join('&');
+      go.setAttribute('href', '/assessment' + (q ? '#' + q : ''));
+    }
+    quick.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
 })();

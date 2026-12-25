@@ -228,13 +228,9 @@ def jsonld(page_id, page, extra=None):
 
 # ---------------------------------------------------------------- 공통
 def common_ctx():
-    tags = []
-    for c in D.CASES:
-        for t in c["tags"]:
-            if t not in tags: tags.append(t)
-    return dict(site=D.SITE, nav=D.NAV, claims=D.CLAIMS, claims_extra=D.CLAIMS_EXTRA, market=D.MARKET, cases=D.CASES, case_footnote=D.CASE_FOOTNOTE,
-                case_types=D.CASE_TYPES, case_tags=tags, models=D.MODELS, model_notice=D.MODEL_NOTICE, process=D.PROCESS, service_types=D.SERVICE_TYPES,
-                deliverables=D.DELIVERABLES, collab=D.COLLAB, center_features=D.CENTER_FEATURES, judgement=D.JUDGEMENT_ITEMS, simulation=D.SIMULATION, timeline=D.TIMELINE,
+    return dict(site=D.SITE, nav=D.NAV, nav_parent=D.NAV_PARENT, before_after=D.BEFORE_AFTER, claims=D.CLAIMS, claims_extra=D.CLAIMS_EXTRA, market=D.MARKET, cases=D.CASES, case_footnote=D.CASE_FOOTNOTE,
+                case_types=D.CASE_TYPES, case_filters=D.CASE_FILTERS, models=D.MODELS, model_notice=D.MODEL_NOTICE, process=D.PROCESS, service_types=D.SERVICE_TYPES,
+                deliverables=D.DELIVERABLES, collab=D.COLLAB, center_features=D.CENTER_FEATURES, judgement=D.JUDGEMENT_ITEMS, revenue_stages=D.REVENUE_STAGES, revenue_note=D.REVENUE_NOTE, timeline=D.TIMELINE,
                 principles=D.PRINCIPLES, ceo=D.CEO, brands=D.BRANDS, system=D.SYSTEM, partner_types=D.PARTNER_TYPES, partner_fee_notice=D.PARTNER_FEE_NOTICE,
                 faq=D.FAQ, insights=INSIGHTS, categories=C.CATEGORIES, pillar=C.PILLAR, faq_hub=C.FAQ_HUB, glossary=C.GLOSSARY, glossary_groups=C.GLOSSARY_GROUPS,
                 intents=C.INTENTS, faq_updated=C.FAQ_UPDATED, glossary_updated=C.GLOSSARY_UPDATED, build_id=BUILD_ID, today=TODAY,
@@ -441,10 +437,11 @@ def main():
 
     # sitemap / robots / RSS / AI용 요약 / 검색 색인
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-    page_imgs = {a["path"]: a["img"]["src"] for a in INSIGHTS if a.get("img")}
-    if C.PILLAR.get("img"): page_imgs["/guide"] = "/assets/img/diagram/%s.webp" % C.PILLAR["img"]["id"]
+    page_imgs = {a["path"]: [a["img"]["src"]] for a in INSIGHTS if a.get("img")}
+    if C.PILLAR.get("img"): page_imgs["/guide"] = ["/assets/img/diagram/%s.webp" % C.PILLAR["img"]["id"]]
+    page_imgs["/cases"] = ["/assets/img/ba/%s-%s-778.webp" % (b["key"], s) for b in D.BEFORE_AFTER for s in ("b", "a")]
     for u, lastmod, pr in SITEMAP:
-        im = "<image:image><image:loc>%s%s</image:loc></image:image>" % (DOMAIN, page_imgs[u]) if u in page_imgs else ""
+        im = "".join("<image:image><image:loc>%s%s</image:loc></image:image>" % (DOMAIN, x) for x in page_imgs.get(u, []))
         sm.append("  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority>%s</url>" % (DOMAIN, u, lastmod, pr, im))
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")

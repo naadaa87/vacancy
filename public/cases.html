@@ -32,7 +32,7 @@
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612241755">
+<link rel="stylesheet" href="/assets/css/site.css?v=202612251620">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -227,13 +227,11 @@
     <nav class="site-nav" aria-label="주요 메뉴">
       <ul>
         <li><a href="/solution">솔루션</a></li>
-        <li><a href="/process">진행 방식</a></li>
-        <li><a href="/models">개발모델</a></li>
         <li><a href="/cases" aria-current="page">개발사례</a></li>
-        <li><a href="/partners">파트너</a></li>
-        <li><a href="/brands">운영브랜드</a></li>
-        <li><a href="/about">회사소개</a></li>
+        <li><a href="/process">진행 방식</a></li>
         <li><a href="/insights/">인사이트</a></li>
+        <li><a href="/about">회사소개</a></li>
+        <li><a href="/partners">파트너</a></li>
       </ul>
     </nav>
     <div class="header-actions">
@@ -248,13 +246,13 @@
   <div class="mobile-menu" id="mobile-menu" hidden>
     <ul>
       <li><a href="/solution">솔루션</a></li>
-      <li><a href="/process">진행 방식</a></li>
-      <li><a href="/models">개발모델</a></li>
       <li><a href="/cases">개발사례</a></li>
-      <li><a href="/partners">파트너</a></li>
-      <li><a href="/brands">운영브랜드</a></li>
-      <li><a href="/about">회사소개</a></li>
+      <li><a href="/process">진행 방식</a></li>
       <li><a href="/insights/">인사이트</a></li>
+      <li><a href="/about">회사소개</a></li>
+      <li><a href="/partners">파트너</a></li>
+      <li><a href="/models">개발모델</a></li>
+      <li><a href="/brands">운영브랜드</a></li>
       <li><a href="/guide">공실 해결 가이드</a></li>
       <li><a href="/faq">자주 묻는 질문</a></li>
       <li><a href="/assessment">공간 사전진단</a></li>
@@ -275,6 +273,7 @@
     <div class="crumb"><a href="/">홈</a><span>/</span><span>개발사례</span></div>
     <h1>일반 임대로 풀리지 않던 공간의 기록입니다.</h1>
     <p>수익 숫자만 나열하지 않습니다. 공간의 조건, 왜 비어 있었는지, 어떤 모델을 골랐고 다른 모델은 왜 제외했는지, 공백이 맡은 범위와 결과를 같은 틀로 적습니다.</p>
+    <div class="acts"><a class="btn btn-outline" href="#case-list">수치로 보는 사례 6건</a><a class="btn btn-outline" href="#before-after">공사 전후 사진 9곳</a></div>
   </div>
 </section>
 
@@ -282,7 +281,7 @@
   <div class="wrap">
     <div class="case-filter" role="group" aria-label="사례 필터">
       <button type="button" aria-pressed="true" data-filter="all">전체 6건</button>
-<button type="button" aria-pressed="false" data-filter="고층">고층</button><button type="button" aria-pressed="false" data-filter="메인상권">메인상권</button><button type="button" aria-pressed="false" data-filter="공간대여">공간대여</button><button type="button" aria-pressed="false" data-filter="지방 광역상권">지방 광역상권</button><button type="button" aria-pressed="false" data-filter="지방·관광지">지방·관광지</button><button type="button" aria-pressed="false" data-filter="대학가">대학가</button><button type="button" aria-pressed="false" data-filter="대형 모임">대형 모임</button><button type="button" aria-pressed="false" data-filter="지하">지하</button><button type="button" aria-pressed="false" data-filter="리모델링">리모델링</button><button type="button" aria-pressed="false" data-filter="업종전환">업종전환</button><button type="button" aria-pressed="false" data-filter="지방">지방</button>    </div>
+<button type="button" aria-pressed="false" data-filter="고층">고층</button><button type="button" aria-pressed="false" data-filter="지하">지하</button><button type="button" aria-pressed="false" data-filter="지방,지방·관광지,지방 광역상권">지방 상권</button><button type="button" aria-pressed="false" data-filter="대형 모임">대형 면적</button><button type="button" aria-pressed="false" data-filter="리모델링,업종전환">리모델링·업종 전환</button>    </div>
     <h2 class="sr-only">공개 공실개발 사례</h2>
     <div class="case-list" id="case-list">
 <article class="case-row" id="case-hongdae" data-tags="고층,메인상권,공간대여">
@@ -407,11 +406,139 @@
   </div>
 </article>      <p class="case-empty" id="case-empty" hidden>해당 조건의 공개 사례가 아직 없습니다. 비슷한 조건이라면 문의를 남겨주세요.</p>
     </div>
-    <p class="footnote">표기된 사례 성과는 공실 당시 기대임대료 대비 개발 후 월평균 매출 기준입니다. 상세 산정 기간은 상담을 통해 안내해 드립니다. 결과는 입지, 투자비, 상품, 운영조건 및 집계기간에 따라 달라질 수 있습니다. 기대임대료는 당시 인근 유사 매물과 중개 의견을 기준으로 산정했습니다.</p>
+    <p class="footnote">표기된 사례 성과는 공실 당시 기대임대료 대비 개발 후 월평균 매출 기준이며, 운영비를 빼기 전 금액입니다. 상세 산정 기간은 상담을 통해 안내해 드립니다. 결과는 입지, 투자비, 상품, 운영조건 및 집계기간에 따라 달라질 수 있습니다. 기대임대료는 당시 인근 유사 매물과 중개 의견을 기준으로 산정했습니다.</p>
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section section-alt" id="before-after">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>공사 전후 사진</h2>
+      <p>주식회사 블랭크의 공간 브랜딩·인테리어 서비스 Core Mood가 시공한 9곳입니다. 위 매출 사례와는 별도로 정리한 시공 기록이며, 손잡이를 좌우로 움직여 비교할 수 있습니다.</p>
+    </div>
+    <ul class="ba-grid">
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/party-gyeongju-a-640.webp" srcset="/assets/img/ba/party-gyeongju-a-640.webp 640w, /assets/img/ba/party-gyeongju-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="경주 파티룸 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/party-gyeongju-b-640.webp" srcset="/assets/img/ba/party-gyeongju-b-640.webp 640w, /assets/img/ba/party-gyeongju-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="경주 파티룸 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="경주 파티룸 공사 전후 비교">
+</div>
+
+  <h3>골조만 남은 층을 라운지와 다이닝 공간으로</h3>
+  <p>넓은 면적을 라운지, 다이닝, 사진 찍는 자리로 나눴습니다. 코너 창의 빛은 그대로 살렸습니다.</p>
+  <p class="ba-meta"><b>경주 · 파티룸</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 필름 · 싱크</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/salon-a-640.webp" srcset="/assets/img/ba/salon-a-640.webp 640w, /assets/img/ba/salon-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 신촌 미용실 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/salon-b-640.webp" srcset="/assets/img/ba/salon-b-640.webp 640w, /assets/img/ba/salon-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 신촌 미용실 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="서울 신촌 미용실 공사 전후 비교">
+</div>
+
+  <h3>기둥과 배관만 남은 층을 밝은 미용실로</h3>
+  <p>샴푸대 배수 경로를 먼저 정하고 평면을 그렸습니다. 유리 파티션으로 안쪽까지 빛이 들어오게 했습니다.</p>
+  <p class="ba-meta"><b>서울 신촌 · 미용실</b>철거 · 목공 · 전기 · 금속 · 바닥 · 설비 · 도장 · 필름 · 에폭시</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/billiard-a-640.webp" srcset="/assets/img/ba/billiard-a-640.webp 640w, /assets/img/ba/billiard-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="화성 당구장 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/billiard-b-640.webp" srcset="/assets/img/ba/billiard-b-640.webp 640w, /assets/img/ba/billiard-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="화성 당구장 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="화성 당구장 공사 전후 비교">
+</div>
+
+  <h3>흰 벽의 빈 층을 어두운 톤의 당구장으로</h3>
+  <p>테이블 위 조명에 시선이 모이도록 벽과 천장을 어둡게 했습니다. 대기석과 음료 제조실은 한쪽에 모았습니다.</p>
+  <p class="ba-meta"><b>화성 · 당구장</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 흡연실 · 제조실</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/cafe-a-640.webp" srcset="/assets/img/ba/cafe-a-640.webp 640w, /assets/img/ba/cafe-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="인천 카페 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/cafe-b-640.webp" srcset="/assets/img/ba/cafe-b-640.webp 640w, /assets/img/ba/cafe-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="인천 카페 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="인천 카페 공사 전후 비교">
+</div>
+
+  <h3>콘크리트 바닥의 상가를 카페로</h3>
+  <p>원목 구조물로 자리를 나누고 통창 쪽에 바깥을 보는 좌석을 두었습니다. 비어 있던 테라스는 정원으로 만들었습니다.</p>
+  <p class="ba-meta"><b>인천 · 카페</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 필름 · 타일 · 간판</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/party-hongdae-a-640.webp" srcset="/assets/img/ba/party-hongdae-a-640.webp 640w, /assets/img/ba/party-hongdae-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 홍대 파티룸 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/party-hongdae-b-640.webp" srcset="/assets/img/ba/party-hongdae-b-640.webp 640w, /assets/img/ba/party-hongdae-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 홍대 파티룸 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="서울 홍대 파티룸 공사 전후 비교">
+</div>
+
+  <h3>길쭉한 빈 층을 창밖 가로수가 보이는 파티룸으로</h3>
+  <p>사진을 보고 예약하는 공간이라, 창밖 나무가 함께 찍히도록 가구를 놓았습니다.</p>
+  <p class="ba-meta"><b>서울 홍대 · 파티룸</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 조명 · 금속</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/stay-a-640.webp" srcset="/assets/img/ba/stay-a-640.webp 640w, /assets/img/ba/stay-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="천안 숙박시설 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/stay-b-640.webp" srcset="/assets/img/ba/stay-b-640.webp 640w, /assets/img/ba/stay-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="천안 숙박시설 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="천안 숙박시설 공사 전후 비교">
+</div>
+
+  <h3>넓은 사무실 한 층을 객실로 나눈 숙박시설로</h3>
+  <p>사무실로 쓰던 층에 경량 벽체와 방음을 넣고 객실마다 화장실을 만들었습니다.</p>
+  <p class="ba-meta"><b>천안 · 숙박시설</b>철거 · 목공 · ALC · 전기 · 방음 · 바닥 · 설비 · 도장 · 소방 · 샷시 · 화장실</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/dining-a-640.webp" srcset="/assets/img/ba/dining-a-640.webp 640w, /assets/img/ba/dining-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 충무로 음식점 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/dining-b-640.webp" srcset="/assets/img/ba/dining-b-640.webp 640w, /assets/img/ba/dining-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 충무로 음식점 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="서울 충무로 음식점 공사 전후 비교">
+</div>
+
+  <h3>이전 매장의 마감을 걷어 내고 바가 있는 음식점으로</h3>
+  <p>곡선형 바 카운터를 중심에 두고 긴 단체석을 함께 놓았습니다.</p>
+  <p class="ba-meta"><b>서울 충무로 · 음식점</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 필름 · 타일 · 간판</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/study-a-640.webp" srcset="/assets/img/ba/study-a-640.webp 640w, /assets/img/ba/study-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 서대문 스터디카페 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/study-b-640.webp" srcset="/assets/img/ba/study-b-640.webp 640w, /assets/img/ba/study-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 서대문 스터디카페 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="서울 서대문 스터디카페 공사 전후 비교">
+</div>
+
+  <h3>이전 업종의 배관이 남은 공간을 스터디카페로</h3>
+  <p>설비 배관을 정리하고 창가 1인석과 부스석, 라운지를 나눴습니다.</p>
+  <p class="ba-meta"><b>서울 서대문 · 스터디카페</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 필름 · 타일</p>
+</li>
+<li class="ba-card">
+  <div class="ba-stage" style="aspect-ratio:778/520">
+  <img class="ba-a" src="/assets/img/ba/studio-a-640.webp" srcset="/assets/img/ba/studio-a-640.webp 640w, /assets/img/ba/studio-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 강남 스튜디오 공사 후" loading="lazy" decoding="async">
+  <img class="ba-b" src="/assets/img/ba/studio-b-640.webp" srcset="/assets/img/ba/studio-b-640.webp 640w, /assets/img/ba/studio-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 강남 스튜디오 공사 전" loading="lazy" decoding="async">
+  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
+  <span class="ba-line" aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="50" aria-label="서울 강남 스튜디오 공사 전후 비교">
+</div>
+
+  <h3>낡은 바닥과 화장실을 고쳐 화이트 스튜디오로</h3>
+  <p>촬영과 소규모 모임에 함께 쓸 수 있게 흰색으로 정리하고, 싱크와 화장실을 새로 갖췄습니다.</p>
+  <p class="ba-meta"><b>서울 강남 · 스튜디오</b>목공 · 전기 · 바닥 · 설비 · 타일 · 싱크 · 화장실</p>
+</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
   <div class="wrap">
     <div class="section-head">
       <h2>공실 유형별 접근</h2>
@@ -500,12 +627,13 @@
 </footer>
 
 <div class="sticky-cta" aria-hidden="false">
+  <a class="btn btn-outline" href="tel:01023849580" aria-label="전화 걸기 010-2384-9580">전화</a>
   <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
 </div>
 
-<script src="/assets/js/track.js?v=202612241755" defer></script>
-<script src="/assets/js/phone.js?v=202612241755" defer></script>
-<script src="/assets/js/site.js?v=202612241755" defer></script>
+<script src="/assets/js/track.js?v=202612251620" defer></script>
+<script src="/assets/js/phone.js?v=202612251620" defer></script>
+<script src="/assets/js/site.js?v=202612251620" defer></script>
 <script>
 (function(){
   var btns=document.querySelectorAll('.case-filter button');
@@ -514,8 +642,8 @@
   btns.forEach(function(b){b.addEventListener('click',function(){
     btns.forEach(function(x){x.setAttribute('aria-pressed','false')});
     b.setAttribute('aria-pressed','true');
-    var f=b.dataset.filter, n=0;
-    rows.forEach(function(r){var on=(f==='all')||r.dataset.tags.split(',').indexOf(f)>-1; r.hidden=!on; if(on)n++;});
+    var f=b.dataset.filter.split(','), n=0;
+    rows.forEach(function(r){var on=f[0]==='all'||r.dataset.tags.split(',').some(function(t){return f.indexOf(t)>-1}); r.hidden=!on; if(on)n++;});
     empty.hidden=n>0;
   })});
 })();

@@ -228,7 +228,7 @@ def jsonld(page_id, page, extra=None):
 
 # ---------------------------------------------------------------- 공통
 def common_ctx():
-    return dict(site=D.SITE, nav=D.NAV, nav_parent=D.NAV_PARENT, before_after=D.BEFORE_AFTER, claims=D.CLAIMS, claims_extra=D.CLAIMS_EXTRA, market=D.MARKET, cases=D.CASES, case_footnote=D.CASE_FOOTNOTE,
+    return dict(site=D.SITE, nav=D.NAV, nav_parent=D.NAV_PARENT, before_after=D.BEFORE_AFTER, floor_items=D.FLOOR_ITEMS, claims=D.CLAIMS, claims_extra=D.CLAIMS_EXTRA, market=D.MARKET, cases=D.CASES, case_footnote=D.CASE_FOOTNOTE,
                 case_types=D.CASE_TYPES, case_filters=D.CASE_FILTERS, models=D.MODELS, model_notice=D.MODEL_NOTICE, process=D.PROCESS, service_types=D.SERVICE_TYPES,
                 deliverables=D.DELIVERABLES, collab=D.COLLAB, center_features=D.CENTER_FEATURES, judgement=D.JUDGEMENT_ITEMS, revenue_stages=D.REVENUE_STAGES, revenue_note=D.REVENUE_NOTE, timeline=D.TIMELINE,
                 principles=D.PRINCIPLES, ceo=D.CEO, brands=D.BRANDS, system=D.SYSTEM, partner_types=D.PARTNER_TYPES, partner_fee_notice=D.PARTNER_FEE_NOTICE,

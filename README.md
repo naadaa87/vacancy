@@ -358,6 +358,7 @@ python3 tools/serve.py      # 로컬 미리보기 → http://localhost:8787
 | 시장 공실률 통계 | `MARKET` |
 | 개발 사례 6건 | `CASES` (수치 각주는 `CASE_FOOTNOTE`) |
 | 공사 전후 사진 9곳 | `BEFORE_AFTER` |
+| 홈의 층별 업종·아이템 | `FLOOR_ITEMS` (층별 업종 가이드 글을 줄인 내용) |
 | 상단 메뉴 | `NAV` (개발모델·운영브랜드는 `NAV_PARENT`로 솔루션·회사소개에 묶음) |
 | 개발모델 · 프로세스 · 서비스 유형 · 협업 방식 | `MODELS`, `PROCESS`, `SERVICE_TYPES`, `COLLAB` |
 | 연혁 · 대표 소개 · 일하는 원칙 | `TIMELINE`, `CEO`, `PRINCIPLES` |

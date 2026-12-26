@@ -1187,12 +1187,8 @@ form .cw-h:first-child { margin-top: 0; }
 /* ---------- 홈: 모델 ---------- */
 .model-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
 .model-split .section-head { margin-bottom: 28px; }
-.model-list { border-top: 1px solid var(--ink); }
-.model-list li { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.model-list p { font-size: var(--fs-sm); color: var(--ink-2); }
 .process-note { margin-top: 28px; max-width: 46em; color: var(--ink-2); }
 @media (max-width: 960px) { .model-split { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .model-list li { grid-template-columns: 1fr; gap: 2px; } }
 
 /* ---------- 홈: 사례 요약 ---------- */
 .case-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -1215,9 +1211,6 @@ form .cw-h:first-child { margin-top: 0; }
   .page-index .process .n { grid-column: 1; grid-row: 1 / span 3; font-size: 1.9rem; }
   .page-index .process h3 { margin-top: 2px; }
   .page-index .process .out { margin-top: 10px; padding-top: 8px; }
-  .page-index .model-list p { display: none; }
-  .page-index .model-list { display: flex; flex-wrap: wrap; gap: 8px; border: 0; }
-  .page-index .model-list li { padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font-size: var(--fs-sm); }
 }
 @media (max-width: 640px) { .page-index { --sec: 56px; } }
 @media (max-width: 960px) {
@@ -1226,3 +1219,11 @@ form .cw-h:first-child { margin-top: 0; }
   .page-index .hero-visual { order: 1; margin-top: 36px; width: 100%; }
   .page-index .hero-claims { order: 2; }
 }
+
+/* ---------- 홈: 층별 업종·아이템 ---------- */
+.floor-list { border-top: 1px solid var(--ink); }
+.floor-list li { display: grid; grid-template-columns: 6.5em 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.floor-list span { display: block; font-weight: 600; }
+.floor-list p { margin-top: 2px; font-size: var(--fs-sm); color: var(--ink-2); }
+.floor-note { margin-top: 12px; }
+@media (max-width: 480px) { .floor-list li { grid-template-columns: 1fr; gap: 4px; } .floor-list b { color: var(--point-dark); font-size: var(--fs-sm); } }

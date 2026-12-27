@@ -30,9 +30,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612270228">
+
+<link rel="preload" as="font" href="/assets/gb/font.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/gb/img/before.webp">
+<link rel="preload" as="image" href="/assets/gb/img/lounge.webp">
+<link rel="stylesheet" href="/assets/gb/css/design.css?v=202612280006">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -223,11 +225,10 @@
 }
 </script>
 </head>
-<body class="page-index">
+<body id="top" class="page-index">
 <a class="skip" href="#main">본문으로 바로가기</a>
-<header class="site-header" id="top">
-  <div class="wrap header-row">
-    <a class="brand" href="/" aria-label="공백 홈으로">
+<header id="mast" class="gb-header">
+  <div class="mastin"><a class="brand" href="/" aria-label="공백 홈으로">
       <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
         <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
         <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
@@ -238,236 +239,83 @@
       <span class="brand-word">GONG BAEK</span>
       <span class="brand-ko">공백</span>
     </a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <ul>
-        <li><a href="/solution">솔루션</a></li>
-        <li><a href="/cases">개발사례</a></li>
-        <li><a href="/process">진행 방식</a></li>
-        <li><a href="/insights/">인사이트</a></li>
-        <li><a href="/about">회사소개</a></li>
-        <li><a href="/partners">파트너</a></li>
-      </ul>
+    <nav id="desktop" aria-label="주 메뉴">
+      <a href="/solution" >공실 솔루션</a><a href="/cases" >개발 사례</a><a href="/market" >시장 리포트</a><a href="/insights/" >인사이트</a><a href="/about" >공백 소개</a><a href="/partners" >파트너</a>
     </nav>
-    <div class="header-actions">
-      <a class="link-quiet link-center" href="/center"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>임대인센터</a>
-      <a class="link-quiet" href="/login" data-auth-link>로그인</a>
-      <a class="btn btn-primary btn-sm" href="/contact">공간 검토 요청</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
-        <span></span><span></span><span></span>
-      </button>
+    <div class="tools">
+      <a href="/center" class="centerlink"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>임대인센터</a>
+      <a class="toplogin" href="/login" data-auth-link>로그인</a><a class="btn topcontact" href="/contact">공간 검토 요청</a>
+      <button type="button" id="menu" aria-label="메뉴 열기" aria-controls="mobile" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <ul>
-      <li><a href="/solution">솔루션</a></li>
-      <li><a href="/cases">개발사례</a></li>
-      <li><a href="/process">진행 방식</a></li>
-      <li><a href="/insights/">인사이트</a></li>
-      <li><a href="/about">회사소개</a></li>
-      <li><a href="/partners">파트너</a></li>
-      <li><a href="/models">개발모델</a></li>
-      <li><a href="/brands">운영브랜드</a></li>
-      <li><a href="/guide">공실 해결 가이드</a></li>
-      <li><a href="/faq">자주 묻는 질문</a></li>
-      <li><a href="/assessment">공간 사전진단</a></li>
-      <li><a href="/contact">문의하기</a></li>
-      <li><a href="/center">임대인센터</a></li>
-      <li><a href="/login" data-auth-link>로그인</a></li>
-    </ul>
-    <div class="mobile-menu-foot">
-      <a href="tel:01023849580">010-2384-9580</a>
-      <a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a>
+  <nav id="mobile" aria-label="전체 메뉴" hidden><a href="/solution">공실 솔루션<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases">개발 사례<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/market">시장 리포트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/insights/">인사이트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/about">공백 소개<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/partners">파트너<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><div><a href="/assessment">공간 사전진단</a><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/process">진행 방식</a><a href="/demand">수요 분석</a><a href="/cost">공실 비용 계산</a><a href="/report">검토서 예시</a><a href="/guide">공실 해결 가이드</a><a href="/center">임대인센터</a><a href="/login" data-auth-link>로그인</a><a href="/faq">자주 묻는 질문</a><a href="/search">사이트 검색</a></div><div><a href="tel:01023849580">010-2384-9580</a><a href="mailto:spaceblank0100@gmail.com">이메일 문의</a></div></nav>
+</header><main id="main" tabindex="-1">
+<section class="hero" aria-label="공실 활용 전후 비교" style="--split:50%">
+  <div class="h-images">
+    <img src="/assets/gb/img/lounge.webp" class="afterpic current" fetchpriority="high" alt="프라이빗 다이닝 전환 예시" draggable="false"><img src="/assets/gb/img/office.webp" class="afterpic " fetchpriority="low" alt="공유 오피스 전환 예시" draggable="false"><img src="/assets/gb/img/coffee.webp" class="afterpic " fetchpriority="low" alt="카페 전환 예시" draggable="false">
+    <img src="/assets/gb/img/before.webp" alt="공간을 바꾸기 전 비어 있는 상가" class="empty" fetchpriority="high" draggable="false">
+  </div>
+  
+<div class="wrap h-content">
+    <button type="button" class="resetHero">비교 화면으로 돌아가기</button><div class="h-copy">
+      <div class="eyebrow"><i></i>공실개발 솔루션</div>
+      <h1>비어 있는 공간에<br>수익을 설계합니다<span class="endmark">.</span></h1>
+      <p>임대료를 조정할지, 새로운 업종을 들일지.<br>상권을 분석하고 기획부터 운영까지 함께합니다.</p>
+      
+<div class="actions"><a class="btn white" href="/contact">무료 공간 검토 요청</a><a href="/cases" class="btn clear">개발 사례 보기</a></div>
+    </div>
+    <div class="h-foot">
+      <div class="pager"><span class="pageno">01</span><div class="rail"><i></i></div><span class="total">03</span><button data-hero="-1" aria-label="이전 업종"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m15 5-7 7 7 7"/></svg></button><button data-hero="1" aria-label="다음 업종"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      <div class="caption" aria-live="polite"><span>공간 활용 예시</span><b>프라이빗 다이닝</b></div>
     </div>
   </div>
-</header>
-
-<main id="main">
-
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1><span class="hero-kicker">상가·건물 공실개발 솔루션</span>비어 있는 공간을,<br>운영 가능한<br>수익자산으로.</h1>
-      <p class="hero-lead">공백은 건물주·임대인과 시행사의 비어 있는 상가·건물을 진단하고, 층과 조건에 맞는 업종과 아이템을 찾아 브랜딩·인테리어·오픈·운영체계까지 연결합니다. 임차인을 기다리는 대신, 공간이 고객과 매출을 만들 수 있는 구조를 검토합니다.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="/contact">공간 검토 요청하기</a>
-        <a class="btn btn-outline btn-lg" href="/cases">개발 사례 보기</a>
-      </div>
-      <div class="hero-claims">
-        <div class="claim">
-          <span class="claim-v"><b>10</b><small>년+</small></span>
-          <span class="claim-l">공간사업 경험</span>
-        </div>
-        <div class="claim">
-          <span class="claim-v"><b>340</b><small>개+</small></span>
-          <span class="claim-l">직접 기획·개발·운영한 공간</span>
-        </div>
-        <div class="claim">
-          <span class="claim-v"><b>120</b><small>여 개</small></span>
-          <span class="claim-l">쏘플파티룸 전국 운영 공간</span>
-        </div>
-        <p class="claims-note">자사 기준, 2026년 7월 누적. <a href="/about#claims">집계 기준 보기</a></p>
-      </div>
-    </div>
-    <figure class="hero-visual">
-      <div class="ba-stage" style="aspect-ratio:944/856">
-  <img class="ba-a" src="/assets/img/ba/hero-a-640.webp" srcset="/assets/img/ba/hero-a-640.webp 640w, /assets/img/ba/hero-a-944.webp 944w" sizes="(max-width: 960px) 92vw, 560px" width="944" height="856" alt="경주 파티룸 공사 후" fetchpriority="high" decoding="async">
-  <img class="ba-b" src="/assets/img/ba/hero-b-640.webp" srcset="/assets/img/ba/hero-b-640.webp 640w, /assets/img/ba/hero-b-944.webp 944w" sizes="(max-width: 960px) 92vw, 560px" width="944" height="856" alt="경주 파티룸 공사 전" fetchpriority="high" decoding="async">
-  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
-  <span class="ba-line" aria-hidden="true"></span>
-  <input type="range" min="0" max="100" value="50" aria-label="경주 파티룸 공사 전후 비교">
-</div>
-
-      <figcaption>경주 파티룸 시공 현장입니다. 손잡이를 좌우로 움직이면 공사 전후를 비교할 수 있습니다.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="purpose-bar" aria-label="방문 목적">
-  <div class="wrap">
-    <ul class="purpose">
-      <li class="main"><a href="/contact"><span class="k">건물주·임대인·시행사</span><b>공간 검토 요청</b><p>호실 하나부터 건물 전체까지, 지역·층·면적과 고민만 알려주시면 먼저 검토할 방향을 회신드립니다. 1차 의견은 무료입니다.</p></a></li>
-      <li><a href="/partners/apply"><span class="k">브랜드·운영·유통 파트너</span><b>출점·운영 조건 등록</b><p>희망 권역과 운영 조건을 남겨두면 맞는 공간을 검토할 때 연락드립니다.</p></a></li>
-      <li><a href="/center"><span class="k">이미 의뢰하신 분</span><b>진행 상황 확인</b><p>임대인센터에서 지금 단계, 보내주실 자료, 확인할 일을 봅니다.</p></a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section section-first">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>비어 있던 층이<br>이렇게 바뀌었습니다.</h2>
-      <p>주식회사 블랭크의 공간 브랜딩·인테리어 서비스 Core Mood가 시공한 현장입니다. 파티룸, 미용실, 당구장, 카페, 숙박시설, 음식점, 스터디카페, 스튜디오까지, 업종은 공간 조건에 맞춰 정했습니다.</p>
-    </div>
-    <ul class="ba-grid">
-<li class="ba-card">
-  <div class="ba-stage" style="aspect-ratio:778/520">
-  <img class="ba-a" src="/assets/img/ba/salon-a-640.webp" srcset="/assets/img/ba/salon-a-640.webp 640w, /assets/img/ba/salon-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 신촌 미용실 공사 후" loading="lazy" decoding="async">
-  <img class="ba-b" src="/assets/img/ba/salon-b-640.webp" srcset="/assets/img/ba/salon-b-640.webp 640w, /assets/img/ba/salon-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="서울 신촌 미용실 공사 전" loading="lazy" decoding="async">
-  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
-  <span class="ba-line" aria-hidden="true"></span>
-  <input type="range" min="0" max="100" value="50" aria-label="서울 신촌 미용실 공사 전후 비교">
-</div>
-
-  <h3>기둥과 배관만 남은 층을 밝은 미용실로</h3>
-  <p>샴푸대 배수 경로를 먼저 정하고 평면을 그렸습니다. 유리 파티션으로 안쪽까지 빛이 들어오게 했습니다.</p>
-  <p class="ba-meta"><b>서울 신촌 · 미용실</b>철거 · 목공 · 전기 · 금속 · 바닥 · 설비 · 도장 · 필름 · 에폭시</p>
-</li>
-<li class="ba-card">
-  <div class="ba-stage" style="aspect-ratio:778/520">
-  <img class="ba-a" src="/assets/img/ba/billiard-a-640.webp" srcset="/assets/img/ba/billiard-a-640.webp 640w, /assets/img/ba/billiard-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="화성 당구장 공사 후" loading="lazy" decoding="async">
-  <img class="ba-b" src="/assets/img/ba/billiard-b-640.webp" srcset="/assets/img/ba/billiard-b-640.webp 640w, /assets/img/ba/billiard-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="화성 당구장 공사 전" loading="lazy" decoding="async">
-  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
-  <span class="ba-line" aria-hidden="true"></span>
-  <input type="range" min="0" max="100" value="50" aria-label="화성 당구장 공사 전후 비교">
-</div>
-
-  <h3>흰 벽의 빈 층을 어두운 톤의 당구장으로</h3>
-  <p>테이블 위 조명에 시선이 모이도록 벽과 천장을 어둡게 했습니다. 대기석과 음료 제조실은 한쪽에 모았습니다.</p>
-  <p class="ba-meta"><b>화성 · 당구장</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 흡연실 · 제조실</p>
-</li>
-<li class="ba-card">
-  <div class="ba-stage" style="aspect-ratio:778/520">
-  <img class="ba-a" src="/assets/img/ba/cafe-a-640.webp" srcset="/assets/img/ba/cafe-a-640.webp 640w, /assets/img/ba/cafe-a-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="인천 카페 공사 후" loading="lazy" decoding="async">
-  <img class="ba-b" src="/assets/img/ba/cafe-b-640.webp" srcset="/assets/img/ba/cafe-b-640.webp 640w, /assets/img/ba/cafe-b-778.webp 778w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 380px" width="778" height="520" alt="인천 카페 공사 전" loading="lazy" decoding="async">
-  <span class="ba-tag ba-tag-b" aria-hidden="true">공사 전</span><span class="ba-tag ba-tag-a" aria-hidden="true">공사 후</span>
-  <span class="ba-line" aria-hidden="true"></span>
-  <input type="range" min="0" max="100" value="50" aria-label="인천 카페 공사 전후 비교">
-</div>
-
-  <h3>콘크리트 바닥의 상가를 카페로</h3>
-  <p>원목 구조물로 자리를 나누고 통창 쪽에 바깥을 보는 좌석을 두었습니다. 비어 있던 테라스는 정원으로 만들었습니다.</p>
-  <p class="ba-meta"><b>인천 · 카페</b>철거 · 목공 · 전기 · 바닥 · 설비 · 도장 · 필름 · 타일 · 간판</p>
-</li>
-    </ul>
-    <div class="section-foot"><a class="btn btn-outline" href="/cases#before-after">전후 사진 9곳 모두 보기</a></div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>결과보다 먼저, 어떤 문제를<br>어떻게 풀었는지 보여드립니다.</h2>
-      <p>엘리베이터 없는 상층부, 지하, 지방 상권처럼 일반 임대로 풀리지 않던 공간입니다. 조건·문제·판단·결과를 같은 틀로 적습니다.</p>
-    </div>
-    <ul class="case-cards">
-      <li><a href="/cases#case-hongdae">
-        <h3>홍대 메인상권, 엘리베이터 없는 5층</h3>
-        <p class="spec">28평 · 예약형 프라이빗 파티룸</p>
-        <dl>
-          <div><dt>공실 당시 기대임대료</dt><dd class="num">월 180만 원</dd></div>
-          <div class="after"><dt>개발 후 월평균 매출</dt><dd class="num">월 630만 원</dd></div>
-        </dl>
-        <span class="more">문제와 판단 과정 보기</span>
-      </a></li>
-      <li><a href="/cases#case-seomyeon">
-        <h3>부산 서면, 엘리베이터 없는 4층</h3>
-        <p class="spec">30평 · 예약형 모임공간</p>
-        <dl>
-          <div><dt>공실 당시 기대임대료</dt><dd class="num">월 110만 원</dd></div>
-          <div class="after"><dt>개발 후 월평균 매출</dt><dd class="num">월 450만 원</dd></div>
-        </dl>
-        <span class="more">문제와 판단 과정 보기</span>
-      </a></li>
-      <li><a href="/cases#case-tourist">
-        <h3>지방 관광지, 엘리베이터 없는 3층</h3>
-        <p class="spec">24평 · 예약형 파티룸 (관광지형)</p>
-        <dl>
-          <div><dt>공실 당시 기대임대료</dt><dd class="num">월 80만 원</dd></div>
-          <div class="after"><dt>개발 후 월평균 매출</dt><dd class="num">월 460만 원</dd></div>
-        </dl>
-        <span class="more">문제와 판단 과정 보기</span>
-      </a></li>
-    </ul>
-    <p class="footnote">표기된 사례 성과는 공실 당시 기대임대료 대비 개발 후 월평균 매출 기준이며, 운영비를 빼기 전 금액입니다. 상세 산정 기간은 상담을 통해 안내해 드립니다. 결과는 입지, 투자비, 상품, 운영조건 및 집계기간에 따라 달라질 수 있습니다.</p>
-    <div class="section-foot"><a class="btn btn-ink" href="/cases">전체 사례 보기</a></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap stat-split">
-    <div class="big-stat">
-      <span class="v num">14.7<small>%</small></span>
-      <span class="l">전국 중대형 상가 공실률 · 2026년 3분기</span>
-      <span class="s">출처: <a href="https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1049&amp;mi=10335" target="_blank" rel="noopener">한국부동산원 상업용부동산 임대동향조사 (2026년 10월 29일 발표)</a></span>
-      <div class="stat-sub">
-<div><span class="k">소규모 상가</span><span class="n">8.7%</span></div><div><span class="k">집합상가</span><span class="n">11.4%</span></div><div><span class="k">일반상가 1층</span><span class="n">6.9%</span></div>      </div>
-    </div>
-    <div class="stat-copy">
-      <h2>임대조건만 낮춰서는<br>공실의 원인이 바뀌지 않습니다.</h2>
-      <p style="margin-top:20px">공실이 길어질수록 관리비·이자·세금은 그대로 남고, 건물의 첫인상과 임대 경쟁력은 약해집니다. 같은 조사에서 일반상가의 공실률은 건물 전체가 13.7%, 1층만 보면 6.9%였습니다. 비는 곳은 주로 1층이 아닌 층이고, 엘리베이터 없는 상층부와 지하가 그중에서도 가장 오래 비어 있습니다.</p>
-      <p>필요한 것은 월세 조정만이 아닙니다. 이 공간을 누가, 어떤 목적으로, 어떻게 쓰게 할지를 다시 정하는 일입니다. 공백은 그 질문에서 시작합니다.</p>
+  <div class="divline">
+    <div class="compare-titles"><button data-side="0" aria-label="공실 사진 전체 보기">BEFORE</button><button data-side="1" aria-label="전환 예시 전체 보기">AFTER</button></div>
+    <div id="handle" role="slider" aria-label="공실과 전환 예시 비교. 좌우로 드래그하세요" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+      <span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
     </div>
   </div>
 </section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>지금 어떤 상황이신가요?</h2>
-      <p>공실은 층과 건물 유형에 따라 먼저 볼 것이 다릅니다. 가까운 상황을 고르면 확인할 항목과 선택지를 정리한 글로 이어집니다.</p>
-    </div>
-    <ul class="intent-list">
-      <li><a href="/insights/no-elevator-upper-floors"><b>엘리베이터 없는 3층 이상이 오래 비어 있습니다</b><span>고층 상가 검토 기준</span></a></li>
-      <li><a href="/insights/second-floor-vacancy"><b>2층에 문의조차 들어오지 않습니다</b><span>2층 상가 가이드</span></a></li>
-      <li><a href="/insights/basement-vacancy"><b>지하층을 창고로만 쓰고 있습니다</b><span>지하 상가 활용</span></a></li>
-      <li><a href="/insights/new-building-unleased"><b>신축·분양 상가에 임차인이 들어오지 않습니다</b><span>신축·분양 상가</span></a></li>
-      <li><a href="/insights/closed-store-conversion"><b>임차인이 나간 자리를 어떻게 할지 정하지 못했습니다</b><span>폐업 매장 자리</span></a></li>
-      <li><a href="/insights/rent-cut-vs-rent-free"><b>임대료를 내려야 할지 고민입니다</b><span>인하·렌트프리·용도 전환</span></a></li>
-      <li><a href="/insights/sangga-md"><b>건물 전체의 임차 구성을 다시 짜고 싶습니다</b><span>상가 MD 구성</span></a></li>
-      <li><a href="/insights/floor-by-floor-business-guide"><b>우리 건물 층에 맞는 업종이 궁금합니다</b><span>층별 업종 가이드</span></a></li>
-    </ul>
-    <div class="section-foot"><a class="btn btn-outline" href="/guide">공실 해결 가이드 전체 보기</a><a class="link-more" href="/faq">자주 묻는 질문</a></div>
-  </div>
-</section>
-
-<section class="section" id="quick-check">
-  <div class="wrap quick">
+<div class="quick"><div class="wrap"><a href="/assessment"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M3 38V12L20 4l11 6v12M20 4v33M3 38l17 5 9-4M8 16l7-3m-7 9 7-3m-7 9 7-3M25 13l2 1m-2 5 2 1"/><circle cx="33" cy="30" r="8.8" fill="white"/><path d="m39.5 36.5 6 6"/><path stroke="var(--accent)" stroke-width="2.4" d="M29.5 30H36m-3.25-3.25v6.5"/></svg><div><span>건물주 · 임대인</span><b>내 공간 사전진단</b></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/developer"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M13 8h-3a3 3 0 0 0-3 3v30a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2V11a3 3 0 0 0-3-3h-3M18 7a4 4 0 0 1 8 0h4v6H14V7zM14 21h15M14 27h11M14 33h6"/><circle cx="36" cy="34" r="10" fill="white"/><path d="m31 34 3.5 3.5 6.5-7" stroke="var(--accent)" stroke-width="2.3"/></svg><div><span>시행사 · 자산관리사</span><b>여러 호실 함께 검토</b></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/partners"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 22v19h38V22M3 17l5-10h32l5 10v2a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 24 19a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 3 19zM3 17h42M16 7l-2.5 10v2M24 7v12m8-12 2.5 10v2M28 41V28h9v13"/><path stroke="var(--accent)" stroke-width="2" d="M11 29h11v7H11z"/></svg><div><span>브랜드 · 운영사</span><b>입점 및 파트너 제안</b></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
+<section class="band wrap pain">
+<div class="sectiontop"><div>
+<div class="kicker">For property owners</div><h2>어떤 고민이 있으신가요?</h2></div><a href="/cost" class="more">공실 비용 계산 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div><div class="pain-grid"><div role="group" aria-label="건물 상황 선택"><button data-pain="0" aria-pressed="true">3층 이상인데 엘리베이터가 없어요.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="1" aria-pressed="false">한 건물에 빈 호실이 여러 개예요.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="2" aria-pressed="false">월세를 내릴지, 더 기다릴지 고민입니다.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="3" aria-pressed="false">지하층이 오래 비어 있습니다.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="4" aria-pressed="false">폐업한 매장을 전부 철거해야 할까요?<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="5" aria-pressed="false">1층인데도 임차 문의가 없습니다.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-pain="6" aria-pressed="false">매각 전에 빈 층을 채우고 싶습니다.<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="concern" aria-live="polite"><figure><img src="/assets/gb/img/011.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>상층부 공실</h3><p>예약형 모임공간과 촬영 스튜디오의 주변 가격, 이용 시간, 계단을 감수할 만한 채광과 조망을 대조합니다.</p><a class="more" href="/situation/upper">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div></div></div></section>
+<section class="showcase ">
+<div class="wrap band"><div class="block-intro"><div><div>
+<div class="kicker">Field Notes &nbsp; / &nbsp; 서울 광진구 화양동</div><h2>한 건물, 세 브랜드.<br>층마다 다른 고객.</h2><p>건대입구 한아름 건물에서 운영하는 세 브랜드입니다. 같은 주소에서도 층마다 고객이 찾아오는 시간과 머무는 길이가 다릅니다.</p></div>
+ <div class="floorButtons" role="group" aria-label="건대점 층 선택"><button data-block="0" aria-pressed="false"><span>4F</span>소셜팩토리<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-block="1" aria-pressed="true"><span>2F</span>메가스팟<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-block="2" aria-pressed="false"><span>1F</span>플레이션<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <a class="more" href="/building">건대 프로젝트 자세히 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+ <div id="blockLive" aria-live="polite"><figure><img src="/assets/gb/img/megaspot-1.webp" alt="메가스팟 건대 1호점" loading="lazy"><figcaption>2F &nbsp; / &nbsp; 메가스팟 건대 1호점</figcaption></figure><div class="block-desc"><div><h3>정해진 날, 한꺼번에 모이는 층</h3><p>대관을 예약한 단체가 같은 시간에 도착합니다. 무대와 좌석만큼 중요한 건 주차장에서 행사장까지 이동하는 길과 등록 대기 공간입니다.</p></div><a class="external" target="_blank" rel="noopener noreferrer" href="https://megaspot.kr/" aria-label="메가스팟 홈페이지 (새 창)">메가스팟 홈페이지</a></div></div></div></div></section>
+<section class="band wrap projectsStrip">
+<div class="sectiontop"><div>
+<div class="kicker">Selected projects</div><h2>공간이 바뀐 현장</h2></div><a href="/cases" class="more">시공 사례 9곳 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div><div class="trio"><a class="casecard" href="/cases/cafe">
+  <div class="thumb"><img src="/assets/img/ba/cafe-a-778.webp" alt="인천 카페 시공 후" loading="lazy"><img src="/assets/img/ba/cafe-b-778.webp" alt="" loading="lazy"><span>시공 전</span></div>
+  <div class="ptitle"><div><span>인천 &nbsp; / &nbsp; 카페</span><h3>콘크리트 바닥의 상가를 카페로</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></div></a><a class="casecard" href="/cases/party-hongdae">
+  <div class="thumb"><img src="/assets/img/ba/party-hongdae-a-778.webp" alt="서울 홍대 파티룸 시공 후" loading="lazy"><img src="/assets/img/ba/party-hongdae-b-778.webp" alt="" loading="lazy"><span>시공 전</span></div>
+  <div class="ptitle"><div><span>서울 홍대 &nbsp; / &nbsp; 파티룸</span><h3>길쭉한 빈 층을 창밖 가로수가 보이는 파티룸으로</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></div></a><a class="casecard" href="/cases/study">
+  <div class="thumb"><img src="/assets/img/ba/study-a-778.webp" alt="서울 서대문 스터디카페 시공 후" loading="lazy"><img src="/assets/img/ba/study-b-778.webp" alt="" loading="lazy"><span>시공 전</span></div>
+  <div class="ptitle"><div><span>서울 서대문 &nbsp; / &nbsp; 스터디카페</span><h3>이전 업종의 배관이 남은 공간을 스터디카페로</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></div></a></div><div class="opsStrip"><span>운영 기록</span><a href="/cases#case-hongdae">홍대 5층, 계단을 올라오는 예약 손님<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases#case-daejeon">대전 2층, 카페에서 모임공간으로<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
+<section class="founderPanel"><div class="wrap"><div><img src="/assets/gb/img/choi.jpg" alt="최시준 대표" loading="lazy"></div><div>
+<div class="kicker">Our story</div><h2>예약을 받고, 청소를 하고,<br>매달 정산까지 해봤습니다.</h2><p>2015년 홍대 모임공간부터 건대 대형 행사장까지. 운영하면서 겪었던 일들이 지금 공백이 빈 상가를 검토하는 기준이 됐습니다.</p><b>주식회사 블랭크 대표 &nbsp; 최시준</b><div><a class="more" href="/about">대표의 경험과 이력 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a><a class="more" href="/brands">운영 브랜드 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div></div><aside><span>누적 공간 경험</span><strong>340<small>곳 이상</small></strong><p>2015년부터 대표와 팀이 기획·개발·운영에 참여한 공간의 누적 수입니다. 블랭크 자체 집계, 2026년 7월 기준입니다.</p></aside></div></section>
+<section class="wrap band approach"><div class="approachPhoto"><img src="/assets/gb/img/006.webp" alt="공간 검토 회의 연출 이미지" loading="lazy"></div><div>
+<div class="kicker">Our approach</div><h2>공사를 시작하기 전에<br>운영할 하루를 그려봅니다.</h2><p>누가, 언제 찾아와 얼마를 쓸까요? 비수기에도 운영비를 감당할 수 있을까요? 임대 조건을 조정하는 편이 낫다면, 그 이유까지 설명합니다.</p><div class="direct"><a href="/demand">업종별 수요를 확인하는 방법<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/solution">임대·입점·직접 운영·복합 개발 비교<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/process">사전검토부터 오픈 이후까지 5단계<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/report">4층 32평 상가 검토서 예시<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></div></section>
+<section class="band fog"><div class="wrap">
+<div class="sectiontop"><div>
+<div class="kicker">Market report</div><h2>공실이 바꾼 거리의 풍경</h2></div><a href="/market" class="more">통계와 기사 전체 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div><div class="market-grid"><div class="marketFigure"><span>전국 일반상가 공실률 &nbsp;·&nbsp; 2026년 3분기</span><strong>13.7<small>%</small></strong><b>전 분기 13.4% &nbsp; / &nbsp; 0.3%p 상승</b><p>조사 대상 상가의 전체 임대 가능 면적에서 빈 면적이 차지하는 비율입니다.</p><a class="external" target="_blank" rel="noopener noreferrer" href="https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?bbsId=1154&mi=9565&nttSn=118007" aria-label="한국부동산원 임대동향조사 (새 창)">한국부동산원 임대동향조사</a></div><div class="dispatches"><a href="/market#story-0"><div><small>세계일보 &nbsp; · &nbsp; 2026.12.23</small><h3>세종 한솔동, 1층에 손님이 있어도 2층은 비는 이유</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/market#story-4"><div><small>파이낸셜뉴스 &nbsp; · &nbsp; 2026.08.24</small><h3>방산시장 인쇄소가 문을 닫자, 점심 손님도 줄었습니다</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/market#story-5"><div><small>매일신문 &nbsp; · &nbsp; 2026.08.23</small><h3>대구 주상복합, 미분양 61실을 둘러싼 가격 갈등</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></div></div></section>
+<section class="band wrap">
+<div class="sectiontop"><div>
+<div class="kicker">Insights</div><h2>임대인이 알아두면 좋은 것들</h2></div><a href="/insights/" class="more">인사이트 전체 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+<div class="trio postgrid"><a href="/insights/no-elevator-upper-floors"><img loading="lazy" src="/assets/gb/img/007.webp" alt=""><span>유형별 가이드&ensp; · &ensp;4분</span><h3>엘리베이터 없는 고층 상가를 검토할 때 보는 7가지</h3></a><a href="/insights/rent-cut-vs-rent-free"><img loading="lazy" src="/assets/gb/img/005.webp" alt=""><span>선택·계약&ensp; · &ensp;3분</span><h3>임대료 인하, 렌트프리, 용도 전환: 공실이 길어질 때 고르는 순서</h3></a><a href="/insights/closed-store-conversion"><img loading="lazy" src="/assets/gb/img/002.webp" alt=""><span>유형별 가이드&ensp; · &ensp;3분</span><h3>폐업한 매장 자리: 원상복구 전에 검토할 업종 전환</h3></a></div></section>
+ 
+<section class="fog" id="quick-check">
+  
+<div class="wrap band twocol quickForm">
     <div>
       <h2>세 가지만 고르고<br>사전진단을 시작하세요.</h2>
       <p class="muted">고른 조건은 다음 화면에 그대로 채워집니다. 나머지 질문까지 답하면 다섯 가지 모델의 적합도와 먼저 확인할 일을 볼 수 있습니다.</p>
       <p class="tiny">3분 정도 걸립니다. 입력값은 브라우저 안에서만 계산하며 서버로 보내지 않습니다. 결과는 참고용이고, 최종 판단은 현장·인허가·수지 검토 후에 합니다.</p>
     </div>
-    <form class="quick-form" id="quick-form" data-notrack onsubmit="return false">
+    <div><form class="quick-form" id="quick-form" data-notrack >
       <fieldset>
         <legend>이 공간으로 원하는 것</legend>
         <div class="quick-opts"><label><input type="radio" name="goal" value="rent"><span>고정 임대료</span></label><label><input type="radio" name="goal" value="operate"><span>운영수익</span></label><label><input type="radio" name="goal" value="valueup"><span>매각 전 밸류업</span></label><label><input type="radio" name="goal" value="own"><span>직접 창업</span></label></div>
@@ -481,332 +329,65 @@
         <div class="quick-opts"><label><input type="radio" name="size" value="s"><span>15평 미만</span></label><label><input type="radio" name="size" value="m"><span>15~30평</span></label><label><input type="radio" name="size" value="l"><span>30~60평</span></label><label><input type="radio" name="size" value="xl"><span>60평 이상</span></label></div>
       </fieldset>
     </form>
-    <a class="btn btn-primary btn-lg quick-go" id="quick-go" href="/assessment">이 조건으로 사전진단 시작</a>
+    <a class="btn quick-go" id="quick-go" href="/assessment">이 조건으로 사전진단 시작</a></div>
   </div>
 </section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="grid-2" style="align-items:start">
-      <div>
-        <div class="section-head" style="margin-bottom:28px">
-          <h2>모든 공실에 같은 업종을<br>넣지 않습니다.</h2>
-          <p>입지와 면적만으로 결정하지 않습니다. 아래 여섯 가지를 함께 보고, 가능한 모델과 피해야 할 모델을 먼저 나눕니다.</p>
-        </div>
-        <p class="chips criteria-chips"><span>건축물 용도</span><span>층수와 동선</span><span>소음·주차</span><span>투자 가능 금액</span><span>계약기간</span><span>운영주체</span></p>
-      </div>
-      <div class="doc-sample" aria-label="공간진단 리포트 요약 예시">
-        <div class="doc-h"><b>공간진단 리포트 · 요약</b><span>예시 · 서울 ○○구 ○○동 / 4층 / 32평</span></div>
-        <table>
-          <tr><td>건축물 용도</td><td>제2종 근린생활시설 <span class="tag tag-ok">가능</span></td></tr>
-          <tr><td>층수·동선</td><td>4층 · EV 없음 · 독립 출입 가능 <span class="tag tag-ok">예약형 적합</span></td></tr>
-          <tr><td>소음</td><td>하층 사무실 · 야간 공실 <span class="tag tag-ok">허용</span></td></tr>
-          <tr><td>주차</td><td>건물 내 없음 · 공영주차장 180m <span class="tag tag-warn">확인</span></td></tr>
-          <tr><td>급배수</td><td>층 내 화장실 1개 · 급수 이설 필요 <span class="tag tag-warn">공사비 반영</span></td></tr>
-          <tr><td>계약기간</td><td>5년 가능 <span class="tag tag-ok">회수 가능</span></td></tr>
-          <tr><td>운영주체</td><td>임대인 비참여 희망 <span class="tag tag-neutral">운영위탁형</span></td></tr>
-          <tr><td>1차 판단</td><td><b>예약형 공간대여 검토 권장</b> · 무인 F&amp;B 제외(가시성 부족)</td></tr>
-        </table>
-        <p class="doc-foot">실제 리포트는 현장진단 후 작성되며, 수익이나 인허가 가능성을 보장하지 않습니다.</p>
-      </div>
-    </div>
+<section class="band wrap twocol faqsection"><div>
+<div class="kicker">FAQ</div><h2>자주 묻는 질문</h2><a class="more" href="/faq">질문 전체 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div><div class="accordion"><details><summary>상담 비용이 있나요?</summary><div class="a">1차 검토(영업일 2~3일 내 회신)는 비용이 없습니다. 현장진단과 모델·수지 비교부터는 범위에 따라 별도 제안서를 드립니다.</div></details><details><summary>어떤 자료를 보내면 되나요?</summary><div class="a">주소, 층수, 전용면적, 현재 상태와 목표만 있으면 1차 검토가 가능합니다. 건축물대장, 도면, 사진이 있으면 정확도가 올라갑니다.</div></details><details><summary>어떤 공간이든 개발이 가능한가요?</summary><div class="a">아닙니다. 건축물 용도, 층수와 동선, 소음·주차, 투자 가능 금액, 계약기간, 운영주체를 함께 보고 가능한 모델과 피해야 할 모델을 나눕니다. 조건이 맞지 않으면 보류 이유와 다른 선택지를 안내합니다.</div></details><details><summary>운영은 누가 맡나요?</summary><div class="a">소유주가 직접 운영하거나, 일부 업무를 맡기거나, 입점 파트너가 운영할 수 있습니다. 고객 응대와 청소, 시설 수리, 정산을 누가 맡을지 계약 전에 정합니다.</div></details><details><summary>수익이 보장되나요?</summary><div class="a">아니요. 비수기 수요와 월 고정비를 함께 검토합니다. 실제 운영 사례의 매출도 투자비와 운영비를 빼기 전의 금액으로, 이익이나 예상 수익을 뜻하지 않습니다.</div></details></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
+<template id="pain-0"><figure><img src="/assets/gb/img/011.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>상층부 공실</h3><p>예약형 모임공간과 촬영 스튜디오의 주변 가격, 이용 시간, 계단을 감수할 만한 채광과 조망을 대조합니다.</p><a class="more" href="/situation/upper">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-1"><figure><img src="/assets/gb/img/012.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>신축·분양 상가</h3><p>미분양과 미임대 호실을 구분한 뒤, 먼저 영업을 시작할 구역과 후속 입점 구역을 나눕니다.</p><a class="more" href="/situation/new">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-2"><figure><img src="/assets/gb/img/031.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>임대 조건 조정</h3><p>공실 유지비와 임대 뒤에도 남을 고정비를 구분합니다. 월세 조정과 수개월 대기의 차이를 확인해 보세요.</p><a class="more" href="/situation/cost">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-3"><figure><img src="/assets/gb/img/018.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>지하층 활용</h3><p>연습실·모임 공간·보관시설을 후보로 두고 층고와 환기, 습기, 출입 동선을 차례로 살핍니다.</p><a class="more" href="/situation/basement">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-4"><figure><img src="/assets/gb/img/013.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>폐업·업종 전환</h3><p>기존 시설을 유지할 때와 철거할 때의 공사 범위, 오픈까지 걸리는 시간, 다음 운영자의 요구 조건을 비교합니다.</p><a class="more" href="/situation/closed">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-5"><figure><img src="/assets/gb/img/009.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>1층 장기 공실</h3><p>평일과 주말, 점심과 저녁의 보행 방향을 나눠 봅니다. 짧게 방문하는 업종과 목적을 갖고 찾아오는 업종을 비교합니다.</p><a class="more" href="/situation/ground">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="pain-6"><figure><img src="/assets/gb/img/030.webp" alt="" loading="lazy"><figcaption>상황 예시</figcaption></figure><div><h3>매각 준비</h3><p>매각 시점, 투자비와 인수인계 범위를 먼저 정합니다. 실제로 받은 임대료와 직접 운영한 매출은 분리해 정리합니다.</p><a class="more" href="/situation/sale">검토 순서 보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div>
+</template>
+<template id="block-0"><figure><img src="/assets/gb/img/socialfactory-5.webp" alt="소셜팩토리 건대 모임룸 5" loading="lazy"><figcaption>4F &nbsp; / &nbsp; 소셜팩토리 건대 모임룸 5</figcaption></figure><div class="block-desc"><div><h3>일과 공부를 위해 다시 찾는 층</h3><p>모임룸 5개와 코워킹, 독립사무실을 운영합니다. 수업 한 번을 위한 시간제 이용과 매일 출근하는 사람의 월 단위 이용이 한 층에서 만납니다.</p></div><a class="external" target="_blank" rel="noopener noreferrer" href="https://socialfactory.co.kr/" aria-label="소셜팩토리 홈페이지 (새 창)">소셜팩토리 홈페이지</a></div>
+</template>
+<template id="block-1"><figure><img src="/assets/gb/img/megaspot-1.webp" alt="메가스팟 건대 1호점" loading="lazy"><figcaption>2F &nbsp; / &nbsp; 메가스팟 건대 1호점</figcaption></figure><div class="block-desc"><div><h3>정해진 날, 한꺼번에 모이는 층</h3><p>대관을 예약한 단체가 같은 시간에 도착합니다. 무대와 좌석만큼 중요한 건 주차장에서 행사장까지 이동하는 길과 등록 대기 공간입니다.</p></div><a class="external" target="_blank" rel="noopener noreferrer" href="https://megaspot.kr/" aria-label="메가스팟 홈페이지 (새 창)">메가스팟 홈페이지</a></div>
+</template>
+<template id="block-2"><figure><img src="/assets/gb/img/playtion.webp" alt="플레이션 건대 · 가챠샵 오픈 준비 현장" loading="lazy"><figcaption>1F &nbsp; / &nbsp; 플레이션 건대 · 가챠샵 오픈 준비 현장</figcaption></figure><div class="block-desc"><div><h3>걷다가 잠시 멈추는 층</h3><p>캡슐토이 매장은 지나가던 사람이 진열을 보고 잠깐 들릅니다. 밖에서 상품이 보이는지, 기계 앞에서 멈춰도 다른 사람이 지나갈 수 있는지 살핍니다.</p></div><a class="external" target="_blank" rel="noopener noreferrer" href="https://playtion.kr/" aria-label="플레이션 홈페이지 (새 창)">플레이션 홈페이지</a></div>
+</template>
+</main>
+<footer class="site-footer" id="gb-foot"><div class="wrap">
+  <div class="footnav">
+    <div><a class="brand" href="/" aria-label="공백 홈으로">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
+        <rect x="18" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="7" y="18" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="18" y="18" width="9" height="9" fill="var(--point)"/>
+      </svg>
+      <span class="brand-word">GONG BAEK</span>
+      <span class="brand-ko">공백</span>
+    </a>
+    <p>주식회사 블랭크 &nbsp;·&nbsp; 대표 최시준<br>서울특별시 강남구 영동대로 602, 6층<br>사업자등록번호 161-86-03494</p>
+    <a href="tel:01023849580">010-2384-9580</a><br><a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a></div>
+    <div><strong>공실개발</strong><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/solution">솔루션</a><a href="/models">개발 모델</a><a href="/cases">시공 사례</a><a href="/cases#case-list">운영 사례</a><a href="/process">진행 방식</a></div>
+    <div><strong>자료실</strong><a href="/search">사이트 검색</a><a href="/demand">업종별 수요 분석</a><a href="/market">시장 리포트</a><a href="/report">검토서 예시</a><a href="/insights/">인사이트</a><a href="/guide">공실 해결 가이드</a><a href="/faq">자주 묻는 질문</a><a href="/glossary">용어 사전</a><a href="/editorial">편집 원칙</a></div>
+    <div><strong>공백</strong><a href="/building">건대 복합 개발</a><a href="/about">공백 소개</a><a href="/brands">운영 브랜드</a><a href="/partners">파트너 안내</a><a href="/partners/apply">출점·운영 조건 등록</a><a href="/partners/refer">프로젝트 제안</a></div>
+    <div><strong>고객 지원</strong><a href="/cost">공실 비용 계산</a><a href="/assessment">공간 사전진단</a><a href="/contact">공간 검토 요청</a><a href="/center">임대인센터</a><a href="/center/guide">센터 이용 안내</a><a href="/login" data-auth-link>로그인</a></div>
   </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>진단에서 운영개선까지,<br>다섯 단계로 진행합니다.</h2>
-      <p>필요한 단계만 선택할 수 있습니다. 마스터리스·공동개발은 공간 조건과 투자구조를 검토한 뒤 제안합니다.</p>
-    </div>
-    <ol class="process">
-      <li>
-        <span class="n num">1</span>
-        <h3>사전검토</h3>
-        <p>주소, 건축물대장, 임대조건, 공실기간을 받아 개발 가능성을 먼저 봅니다.</p>
-        <div class="out">받으시는 것<b>1차 검토 의견 (영업일 2~3일)</b></div>
-      </li>
-      <li>
-        <span class="n num">2</span>
-        <h3>현장진단</h3>
-        <p>동선, 설비, 소음, 주차, 주변 수요를 현장에서 확인합니다.</p>
-        <div class="out">받으시는 것<b>공간진단 리포트</b></div>
-      </li>
-      <li>
-        <span class="n num">3</span>
-        <h3>모델·수지 비교</h3>
-        <p>가능한 모델별로 고객, 상품, 가격, 매출 가정, 손익분기점을 비교합니다.</p>
-        <div class="out">받으시는 것<b>수익모델 비교표 · 예상 손익계산서</b></div>
-      </li>
-      <li>
-        <span class="n num">4</span>
-        <h3>구축·오픈</h3>
-        <p>디자인, 시공 PM, 구매, 촬영, 예약채널 등록까지 오픈 준비를 맡습니다.</p>
-        <div class="out">받으시는 것<b>공간구성·디자인안 · 오픈 체크리스트</b></div>
-      </li>
-      <li>
-        <span class="n num">5</span>
-        <h3>운영·개선</h3>
-        <p>예약, CS, 청소, 정산, 가격, 리뷰, 콘텐츠를 운영하며 매출을 개선합니다.</p>
-        <div class="out">받으시는 것<b>운영 매뉴얼 · 월간 운영 리포트</b></div>
-      </li>
-    </ol>
-    <p class="process-note">임대인과 공백, 협력 파트너는 임대인센터에서 같은 기록을 봅니다. 지금 누구 차례인지, 어떤 금액과 범위를 승인했는지가 날짜와 함께 남습니다.</p>
-    <div class="section-foot"><a class="btn btn-outline" href="/process">진행 방식 자세히 보기</a><a class="link-more" href="/solution">솔루션 자세히 보기</a></div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap model-split">
-    <div>
-      <div class="section-head">
-        <h2>층과 조건에 따라<br>맞는 업종과 아이템이 달라집니다.</h2>
-        <p>공백은 후보 업종을 400개가 넘는 목록에서 층별로 추립니다. 손님이 그 층까지 오는 방식, 고정비, 온라인에서 알릴 수 있는 정도를 함께 봅니다.</p>
-      </div>
-      <ul class="floor-list">
-<li><b>옥상·외벽</b><div><span>따로 임대하기 어려운 자리의 부가 수입</span><p>옥상 코트 · 건물 앞 팝업 부스 · 로비 팝업</p></div></li><li><b>4층 이상</b><div><span>예약과 계약으로 오는 쓰임</span><p>파티룸 · 모임공간 · 촬영 스튜디오 · 공유 오피스 · 상담센터</p></div></li><li><b>2~3층</b><div><span>알고 찾아오는 목적형 업종</span><p>피부관리·헤드스파 · 1인 교습소 · 원데이 클래스 · 예약제 운동 공간 · 반려동물 유치원</p></div></li><li><b>1층</b><div><span>짧게 들르는 판매와 생활 서비스</span><p>캐릭터 굿즈·취미 편집 매장 · 수선·수리 · 반려동물 미용 · 팝업스토어</p></div></li><li><b>지하층</b><div><span>방음과 넓은 면적이 장점이 되는 쓰임</span><p>연습실 · 댄스·운동 수업 · 모임·파티 공간 · 셀프 스토리지 · 전시·팝업 대관</p></div></li>      </ul>
-      <p class="tiny floor-note">일반적인 방향입니다. 같은 층이라도 상권과 건물 조건, 건축물 용도에 따라 달라집니다.</p>
-      <div class="section-foot"><a class="btn btn-outline" href="/insights/floor-by-floor-business-guide">층별 업종 가이드 보기</a><a class="link-more" href="/models">개발모델 자세히 보기</a></div>
-    </div>
-<figure class="hero-visual" aria-labelledby="bld-title">
-<svg class="building" viewBox="0 0 480 400" data-mobile-viewbox="22 14 340 380" role="img" aria-labelledby="bld-title bld-desc">
-  <title id="bld-title">공실 건물의 층별 전환 예시</title>
-  <desc id="bld-desc">엘리베이터가 없는 6개 층 건물에서 지하 1층은 체험형 게임룸, 1층은 무인 디저트카페, 3층은 촬영 스튜디오, 5층은 프라이빗 파티룸으로 전환하고, 4층은 사전검토 중, 2층은 기존 임차가 유지되는 예시 단면도.</desc>
-  <defs>
-    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="7" stroke="#e5501c" stroke-width="1.4" stroke-opacity=".35"/>
-    </pattern>
-  </defs>
-
-  <!-- 계단실 -->
-  <g class="stairs">
-    <rect x="44" y="40" width="26" height="260"/>
-    <path d="M48 62h18M48 84h18M48 106h18M48 128h18M48 150h18M48 172h18M48 194h18M48 216h18M48 238h18M48 260h18M48 282h18"/>
-  </g>
-  <text class="t t-blank" x="30" y="30" font-size="11">계단 · EV 없음</text>
-
-  <!-- 건물 외곽 -->
-  <rect class="frame" x="70" y="40" width="230" height="260"/>
-  <line class="ground" x1="20" y1="300" x2="330" y2="300"/>
-  <rect x="70" y="300" width="230" height="56" fill="none" stroke="#141619" stroke-width="2.4" stroke-dasharray="5 4"/>
-
-  <!-- 5F 개발 -->
-  <g class="fill-anim d4">
-    <rect class="floor-dev" x="72" y="42" width="226" height="48"/>
-    <rect class="floor-dev-hatch" x="72" y="42" width="226" height="48"/>
-    <text class="t t-floor" x="80" y="70">5F</text>
-    <text class="t t-label" x="112" y="70">프라이빗 파티룸</text>
-    <line class="leader anno" x1="298" y1="66" x2="318" y2="66"/>
-    <text class="t anno" x="324" y="63">예약형 공간대여</text>
-    <text class="t t-blank anno" x="324" y="78" font-size="11">야간·주말 수요</text>
-  </g>
-
-  <!-- 4F 검토 중 -->
-  <g>
-    <rect class="floor-blank" x="72" y="94" width="226" height="48"/>
-    <text class="t t-floor" x="80" y="122">4F</text>
-    <text class="t t-blank" x="112" y="122">공실 · 사전검토 중</text>
-  </g>
-
-  <!-- 3F 개발 -->
-  <g class="fill-anim d3">
-    <rect class="floor-dev" x="72" y="146" width="226" height="48"/>
-    <rect class="floor-dev-hatch" x="72" y="146" width="226" height="48"/>
-    <text class="t t-floor" x="80" y="174">3F</text>
-    <text class="t t-label" x="112" y="174">촬영 스튜디오</text>
-    <line class="leader anno" x1="298" y1="170" x2="318" y2="170"/>
-    <text class="t anno" x="324" y="167">예약형 공간대여</text>
-    <text class="t t-blank anno" x="324" y="182" font-size="11">주간 수요</text>
-  </g>
-
-  <!-- 2F 기존 임차 -->
-  <g>
-    <rect x="72" y="198" width="226" height="48" fill="#f4f5f3" stroke="#cfd3d0"/>
-    <text class="t t-floor" x="80" y="226">2F</text>
-    <text class="t t-blank" x="112" y="226">기존 임차 유지 · 사무실</text>
-  </g>
-
-  <!-- 1F 개발 -->
-  <g class="fill-anim d2">
-    <rect class="floor-dev" x="72" y="250" width="226" height="48"/>
-    <rect class="floor-dev-hatch" x="72" y="250" width="226" height="48"/>
-    <text class="t t-floor" x="80" y="278">1F</text>
-    <text class="t t-label" x="112" y="278">무인 디저트카페</text>
-    <line class="leader anno" x1="298" y1="274" x2="318" y2="274"/>
-    <text class="t anno" x="324" y="271">무인 F&amp;B</text>
-    <text class="t t-blank anno" x="324" y="286" font-size="11">24시간 · 배후 수요</text>
-  </g>
-
-  <!-- B1 개발 -->
-  <g class="fill-anim d1">
-    <rect class="floor-dev" x="72" y="302" width="226" height="52"/>
-    <rect class="floor-dev-hatch" x="72" y="302" width="226" height="52"/>
-    <text class="t t-floor" x="80" y="332">B1</text>
-    <text class="t t-label" x="112" y="332">체험형 게임룸</text>
-    <line class="leader anno" x1="298" y1="328" x2="318" y2="328"/>
-    <text class="t anno" x="324" y="325">체험형 공간</text>
-    <text class="t t-blank anno" x="324" y="340" font-size="11">방음 · 독립 출입</text>
-  </g>
-
-  <!-- 범례 -->
-  <g>
-    <rect x="70" y="372" width="14" height="10" class="floor-dev"/>
-    <rect x="70" y="372" width="14" height="10" class="floor-dev-hatch"/>
-    <text class="t" x="90" y="381" font-size="11">공백이 개발·운영</text>
-    <rect x="208" y="372" width="14" height="10" class="floor-blank"/>
-    <text class="t" x="228" y="381" font-size="11">공실</text>
-    <rect x="276" y="372" width="14" height="10" fill="#f4f5f3" stroke="#cfd3d0"/>
-    <text class="t" x="296" y="381" font-size="11">기존 임차</text>
-  </g>
-</svg>
-<figcaption class="tiny" style="margin-top:10px">전환 예시 단면도. 층별 모델은 건물 조건과 수요에 따라 달라집니다.</figcaption>
-</figure>  </div>
-</section>
-
-<section class="section">
-  <div class="wrap why">
-    <div class="why-copy">
-      <h2>공간을 만든 경험과<br>운영한 경험이 함께 있습니다.</h2>
-      <p style="margin-top:20px">블랭크는 공간을 제안만 해 온 회사가 아닙니다. 2015년 모임공간 운영을 시작해 쏘플파티룸, 무인 디저트카페 등 예약형·무인형 공간을 직접 기획하고 운영해 왔습니다.</p>
-      <p>어떤 기능이 매출을 만들고 어떤 운영비가 반복해서 발생하는지를 현장에서 확인했고, 그 기준을 개발안에 그대로 반영합니다. 그래서 모든 공간을 개발하지는 않습니다. 구조가 맞지 않으면 보류 이유와 다른 선택지를 함께 드립니다.</p>
-      <div class="section-foot"><a class="btn btn-outline" href="/about">회사소개</a><a class="link-more" href="/brands">운영 브랜드와 시스템</a></div>
-    </div>
-    <div class="brand-stack">
-      <div class="brand-item active">
-        <div class="nm">쏘플파티룸<small>SSOPLE</small></div>
-        <div><p>전국 120여 개 공간으로 확장한 프라이빗 공간대여 브랜드. 예약·가격·정산·현장운영 데이터를 축적해 새로운 공간의 상품구성과 운영계획에 반영합니다.</p><span class="st">2018년 홍대 1호점 · 전국 120여 개 공간 (2026.07 기준)</span></div>
-      </div>
-      <div class="brand-item active">
-        <div class="nm">밍글<small>MINGLE</small></div>
-        <div><p>무인 디저트카페 운영 브랜드. 매장운영, 상품보충, 청소, 위생, 고객응대를 실제로 시험하고 개선합니다.</p><span class="st">무인 F&amp;B 운영 브랜드</span></div>
-      </div>
-      <div class="brand-item active">
-        <div class="nm">플레이션<small>PLATION</small></div>
-        <div><p>게임과 파티를 결합한 프라이빗 공간대여 브랜드. 2030 세대의 모임 수요에 맞춘 상품 구성을 운영합니다.</p><span class="st">게임·파티 공간대여</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>공실을 두고 자주 받는 질문을<br>글로 정리했습니다.</h2>
-      <p>유형별 가이드와 임대·계약·운영 실무 글 27편, 용어 42개를 공개하고 있습니다.</p>
-    </div>
-    <div class="post-list">
-      <article class="post-item">
-        <div class="meta"><time datetime="2026-12-24">2026.12.24</time><br>유형별 가이드 · 7분</div>
-        <div>
-          <h3><a href="/insights/floor-by-floor-business-guide">층별 상가 업종 가이드: 지하부터 옥상까지 층마다 맞는 쓰임</a></h3>
-          <p>같은 건물이라도 층마다 손님이 오는 방식이 다릅니다. 층별로 맞는 업종의 방향과 예시, 먼저 확인할 조건을 한곳에 정리했습니다.</p>
-        </div>
-      </article>
-      <article class="post-item">
-        <div class="meta"><time datetime="2026-12-24">2026.12.24</time><br>기초·확인 · 5분</div>
-        <div>
-          <h3><a href="/insights/why-shop-not-leasing">상가가 안 나가는 이유 8가지: 임대료를 내리기 전에 하는 자가 점검</a></h3>
-          <p>임대가 안 나가는 이유는 가격 하나가 아닙니다. 가격, 공간, 설비, 법규, 상권, 계약, 노출, 관리 여덟 가지로 나눠 스스로 점검하는 방법입니다.</p>
-        </div>
-      </article>
-      <article class="post-item">
-        <div class="meta"><time datetime="2026-12-24">2026.12.24</time><br>기초·확인 · 5분</div>
-        <div>
-          <h3><a href="/insights/neighborhood-facility-types">제1종·제2종 근린생활시설 차이: 내 상가에 들어올 수 있는 업종</a></h3>
-          <p>건축물대장에 적힌 ‘제1종’, ‘제2종’ 근린생활시설이 무엇을 뜻하는지, 업종별 면적 기준과 공실을 채울 때 확인할 점을 정리했습니다.</p>
-        </div>
-      </article>
-    </div>
-    <div class="section-foot"><a class="btn btn-outline" href="/insights/">인사이트 모두 보기</a><a class="link-more" href="/glossary">용어 사전</a></div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap inner">
-    <div>
-      <h2>공간 정보를 보내주시면,<br>개발 가능성부터 검토하겠습니다.</h2>
-      <p>지역·층·면적과 지금 고민을 남겨주세요. 영업일 기준 2~3일 안에 먼저 검토할 방향을 회신드립니다. 1차 의견은 비용이 없습니다. 모든 공간을 개발하는 것은 아니며, 조건이 맞지 않으면 보류 이유와 다른 선택지를 함께 안내합니다.</p>
-    </div>
-    <div class="acts">
-      <a class="btn btn-primary btn-lg" href="/contact">공간 검토 요청하기</a>
-      <a class="btn btn-outline btn-lg" href="/assessment">먼저 사전진단</a>
-    </div>
-  </div>
-</section></main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="brand brand-footer"><span class="brand-word">GONG BAEK</span><span class="brand-ko">공백</span></div>
-        <p>비어 있는 공간을, 운영 가능한 수익자산으로.</p>
-      </div>
-      <nav class="footer-nav" aria-label="바닥글 메뉴">
-        <div>
-          <strong>서비스</strong>
-          <a href="/solution">공실개발 솔루션</a>
-          <a href="/process">진행 방식</a>
-          <a href="/models">개발모델</a>
-          <a href="/cases">개발사례</a>
-          <a href="/assessment">공간 사전진단</a>
-          <a href="/center">임대인센터</a>
-        </div>
-        <div>
-          <strong>자료</strong>
-          <a href="/guide">공실 해결 가이드</a>
-          <a href="/insights/">인사이트</a>
-          <a href="/faq">자주 묻는 질문</a>
-          <a href="/glossary">용어 사전</a>
-          <a href="/editorial">편집 원칙</a>
-          <a href="/search">사이트 검색</a>
-        </div>
-        <div>
-          <strong>회사</strong>
-          <a href="/about">회사소개</a>
-          <a href="/brands">운영브랜드</a>
-          <a href="/partners">파트너</a>
-        </div>
-        <div>
-          <strong>문의</strong>
-          <a href="/contact">공간 검토 요청</a>
-          <a href="/partners/apply">출점·운영 조건 등록</a>
-          <a href="/partners/refer">공간·프로젝트 소개</a>
-          <a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a>
-          <a href="tel:01023849580">010-2384-9580</a>
-        </div>
-      </nav>
-    </div>
-    <nav class="footer-family" aria-label="패밀리 사이트">
+  <nav class="gb-family" aria-label="패밀리 사이트">
       <strong>패밀리 사이트</strong>
       <a href="https://blankgroup.kr" title="주식회사 블랭크 공식 홈페이지">블랭크 공식 홈페이지</a>
 <a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
 <a href="https://blankpartners.kr" title="블랭크와 함께할 사업·운영 파트너 모집">블랭크 파트너스</a>
 <a href="https://choisijun.com" title="주식회사 블랭크 대표 최시준 홈페이지">최시준 대표</a>
-</nav>
-    <div class="footer-bottom">
-      <p class="footer-legal">
-        <span>주식회사 블랭크</span>
-        <span>대표 최시준</span>
-        <span>서울특별시 강남구 영동대로 602, 6층</span>
-        <span>사업자등록번호 161-86-03494</span>
-      </p>
-      <p class="footer-links">
-        <a href="/privacy"><b>개인정보처리방침</b></a>
-        <a href="/terms">이용약관</a>
-        <span>© 2026 BLANK Co., Ltd.</span>
-      </p>
-    </div>
-  </div>
-</footer>
-
-<div class="sticky-cta" aria-hidden="false">
-  <a class="btn btn-outline" href="tel:01023849580" aria-label="전화 걸기 010-2384-9580">전화</a>
-  <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
-</div>
-
-<script src="/assets/js/track.js?v=202612270228" defer></script>
-<script src="/assets/js/phone.js?v=202612270228" defer></script>
-<script src="/assets/js/site.js?v=202612270228" defer></script>
+</nav><div class="copyright"><span>© 2026 BLANK Co., Ltd.</span><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><button type="button" id="topback">맨 위로</button></div>
+</div></footer><script src="/assets/js/track.js?v=202612280006" defer></script>
+<script src="/assets/js/phone.js?v=202612280006" defer></script>
+<script src="/assets/js/site.js?v=202612280006" defer></script>
+<script defer src="/assets/gb/js/site.js?v=202612280006"></script>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
 </html>

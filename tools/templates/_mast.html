@@ -1,0 +1,23 @@
+<header id="mast" class="gb-header">
+  <div class="mastin"><a class="brand" href="/" aria-label="공백 홈으로">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
+        <rect x="18" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="7" y="18" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="18" y="18" width="9" height="9" fill="var(--point)"/>
+      </svg>
+      <span class="brand-word">GONG BAEK</span>
+      <span class="brand-ko">공백</span>
+    </a>
+    <nav id="desktop" aria-label="주 메뉴">
+      <a href="/solution" {% if active=="solution" %}aria-current="page"{% endif %}>공실 솔루션</a><a href="/cases" {% if active=="cases" %}aria-current="page"{% endif %}>개발 사례</a><a href="/market" {% if active=="market" %}aria-current="page"{% endif %}>시장 리포트</a><a href="/insights/" {% if active=="insights" %}aria-current="page"{% endif %}>인사이트</a><a href="/about" {% if active=="about" %}aria-current="page"{% endif %}>공백 소개</a><a href="/partners" {% if active=="partners" %}aria-current="page"{% endif %}>파트너</a>
+    </nav>
+    <div class="tools">
+      <a href="/center" class="centerlink"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>임대인센터</a>
+      <a class="toplogin" href="/login" data-auth-link>로그인</a><a class="btn topcontact" href="/contact">공간 검토 요청</a>
+      <button type="button" id="menu" aria-label="메뉴 열기" aria-controls="mobile" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav id="mobile" aria-label="전체 메뉴" hidden><a href="/solution">공실 솔루션<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases">개발 사례<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/market">시장 리포트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/insights/">인사이트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/about">공백 소개<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/partners">파트너<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><div><a href="/assessment">공간 사전진단</a><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/process">진행 방식</a><a href="/demand">수요 분석</a><a href="/cost">공실 비용 계산</a><a href="/report">검토서 예시</a><a href="/guide">공실 해결 가이드</a><a href="/center">임대인센터</a><a href="/login" data-auth-link>로그인</a><a href="/faq">자주 묻는 질문</a><a href="/search">사이트 검색</a></div><div><a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a><a href="mailto:{{ site.email }}">이메일 문의</a></div></nav>
+</header>

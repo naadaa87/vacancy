@@ -18,6 +18,7 @@
 </section>
 <section class="section-tight" style="padding-top:0">
   <div class="wrap">
+    <details class="gbGuide"><summary>주제별 인사이트 바로 가기</summary><div>{% for a in insights %}<a href="{{ a.path }}">{{ a.title }}</a>{% endfor %}</div></details>
     <article class="article">
       <div class="answer-box"><b>핵심 요약</b><p>{{ pillar.answer|rich }}</p></div>
       {% if pillar.img %}

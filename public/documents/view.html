@@ -29,10 +29,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=202612270228">
-<script type="application/ld+json">
+
+<link rel="preload" as="font" href="/assets/gb/font.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=202612280006"><link rel="stylesheet" href="/assets/gb/css/shell.css?v=202612280006">
+<link rel="stylesheet" href="/assets/gb/css/center.css?v=202612280006"><script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@graph": [
@@ -175,11 +175,10 @@
 }
 </script>
 </head>
-<body class="page-docview">
+<body id="top" class="page-docview">
 <a class="skip" href="#main">본문으로 바로가기</a>
-<header class="site-header" id="top">
-  <div class="wrap header-row">
-    <a class="brand" href="/" aria-label="공백 홈으로">
+<header id="mast" class="gb-header">
+  <div class="mastin"><a class="brand" href="/" aria-label="공백 홈으로">
       <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
         <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
         <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
@@ -190,50 +189,17 @@
       <span class="brand-word">GONG BAEK</span>
       <span class="brand-ko">공백</span>
     </a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <ul>
-        <li><a href="/solution">솔루션</a></li>
-        <li><a href="/cases">개발사례</a></li>
-        <li><a href="/process">진행 방식</a></li>
-        <li><a href="/insights/">인사이트</a></li>
-        <li><a href="/about">회사소개</a></li>
-        <li><a href="/partners">파트너</a></li>
-      </ul>
+    <nav id="desktop" aria-label="주 메뉴">
+      <a href="/solution" >공실 솔루션</a><a href="/cases" >개발 사례</a><a href="/market" >시장 리포트</a><a href="/insights/" >인사이트</a><a href="/about" >공백 소개</a><a href="/partners" >파트너</a>
     </nav>
-    <div class="header-actions">
-      <a class="link-quiet link-center" href="/center"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>임대인센터</a>
-      <a class="link-quiet" href="/login" data-auth-link>로그인</a>
-      <a class="btn btn-primary btn-sm" href="/contact">공간 검토 요청</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
-        <span></span><span></span><span></span>
-      </button>
+    <div class="tools">
+      <a href="/center" class="centerlink"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>임대인센터</a>
+      <a class="toplogin" href="/login" data-auth-link>로그인</a><a class="btn topcontact" href="/contact">공간 검토 요청</a>
+      <button type="button" id="menu" aria-label="메뉴 열기" aria-controls="mobile" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <ul>
-      <li><a href="/solution">솔루션</a></li>
-      <li><a href="/cases">개발사례</a></li>
-      <li><a href="/process">진행 방식</a></li>
-      <li><a href="/insights/">인사이트</a></li>
-      <li><a href="/about">회사소개</a></li>
-      <li><a href="/partners">파트너</a></li>
-      <li><a href="/models">개발모델</a></li>
-      <li><a href="/brands">운영브랜드</a></li>
-      <li><a href="/guide">공실 해결 가이드</a></li>
-      <li><a href="/faq">자주 묻는 질문</a></li>
-      <li><a href="/assessment">공간 사전진단</a></li>
-      <li><a href="/contact">문의하기</a></li>
-      <li><a href="/center">임대인센터</a></li>
-      <li><a href="/login" data-auth-link>로그인</a></li>
-    </ul>
-    <div class="mobile-menu-foot">
-      <a href="tel:01023849580">010-2384-9580</a>
-      <a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a>
-    </div>
-  </div>
-</header>
-
-<main id="main">
+  <nav id="mobile" aria-label="전체 메뉴" hidden><a href="/solution">공실 솔루션<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases">개발 사례<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/market">시장 리포트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/insights/">인사이트<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/about">공백 소개<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/partners">파트너<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><div><a href="/assessment">공간 사전진단</a><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/process">진행 방식</a><a href="/demand">수요 분석</a><a href="/cost">공실 비용 계산</a><a href="/report">검토서 예시</a><a href="/guide">공실 해결 가이드</a><a href="/center">임대인센터</a><a href="/login" data-auth-link>로그인</a><a href="/faq">자주 묻는 질문</a><a href="/search">사이트 검색</a></div><div><a href="tel:01023849580">010-2384-9580</a><a href="mailto:spaceblank0100@gmail.com">이메일 문의</a></div></nav>
+</header><main id="main" tabindex="-1">
 <section class="page-head">
   <div class="wrap">
     <div class="crumb"><a href="/">홈</a><span>/</span><span>받은 자료</span></div>
@@ -266,80 +232,37 @@
   </div>
 </section>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="brand brand-footer"><span class="brand-word">GONG BAEK</span><span class="brand-ko">공백</span></div>
-        <p>비어 있는 공간을, 운영 가능한 수익자산으로.</p>
-      </div>
-      <nav class="footer-nav" aria-label="바닥글 메뉴">
-        <div>
-          <strong>서비스</strong>
-          <a href="/solution">공실개발 솔루션</a>
-          <a href="/process">진행 방식</a>
-          <a href="/models">개발모델</a>
-          <a href="/cases">개발사례</a>
-          <a href="/assessment">공간 사전진단</a>
-          <a href="/center">임대인센터</a>
-        </div>
-        <div>
-          <strong>자료</strong>
-          <a href="/guide">공실 해결 가이드</a>
-          <a href="/insights/">인사이트</a>
-          <a href="/faq">자주 묻는 질문</a>
-          <a href="/glossary">용어 사전</a>
-          <a href="/editorial">편집 원칙</a>
-          <a href="/search">사이트 검색</a>
-        </div>
-        <div>
-          <strong>회사</strong>
-          <a href="/about">회사소개</a>
-          <a href="/brands">운영브랜드</a>
-          <a href="/partners">파트너</a>
-        </div>
-        <div>
-          <strong>문의</strong>
-          <a href="/contact">공간 검토 요청</a>
-          <a href="/partners/apply">출점·운영 조건 등록</a>
-          <a href="/partners/refer">공간·프로젝트 소개</a>
-          <a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a>
-          <a href="tel:01023849580">010-2384-9580</a>
-        </div>
-      </nav>
-    </div>
-    <nav class="footer-family" aria-label="패밀리 사이트">
+<footer class="site-footer" id="gb-foot"><div class="wrap">
+  <div class="footnav">
+    <div><a class="brand" href="/" aria-label="공백 홈으로">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
+        <rect x="18" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="7" y="18" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="18" y="18" width="9" height="9" fill="var(--point)"/>
+      </svg>
+      <span class="brand-word">GONG BAEK</span>
+      <span class="brand-ko">공백</span>
+    </a>
+    <p>주식회사 블랭크 &nbsp;·&nbsp; 대표 최시준<br>서울특별시 강남구 영동대로 602, 6층<br>사업자등록번호 161-86-03494</p>
+    <a href="tel:01023849580">010-2384-9580</a><br><a href="mailto:spaceblank0100@gmail.com">spaceblank0100@gmail.com</a></div>
+    <div><strong>공실개발</strong><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/solution">솔루션</a><a href="/models">개발 모델</a><a href="/cases">시공 사례</a><a href="/cases#case-list">운영 사례</a><a href="/process">진행 방식</a></div>
+    <div><strong>자료실</strong><a href="/search">사이트 검색</a><a href="/demand">업종별 수요 분석</a><a href="/market">시장 리포트</a><a href="/report">검토서 예시</a><a href="/insights/">인사이트</a><a href="/guide">공실 해결 가이드</a><a href="/faq">자주 묻는 질문</a><a href="/glossary">용어 사전</a><a href="/editorial">편집 원칙</a></div>
+    <div><strong>공백</strong><a href="/building">건대 복합 개발</a><a href="/about">공백 소개</a><a href="/brands">운영 브랜드</a><a href="/partners">파트너 안내</a><a href="/partners/apply">출점·운영 조건 등록</a><a href="/partners/refer">프로젝트 제안</a></div>
+    <div><strong>고객 지원</strong><a href="/cost">공실 비용 계산</a><a href="/assessment">공간 사전진단</a><a href="/contact">공간 검토 요청</a><a href="/center">임대인센터</a><a href="/center/guide">센터 이용 안내</a><a href="/login" data-auth-link>로그인</a></div>
+  </div>
+  <nav class="gb-family" aria-label="패밀리 사이트">
       <strong>패밀리 사이트</strong>
       <a href="https://blankgroup.kr" title="주식회사 블랭크 공식 홈페이지">블랭크 공식 홈페이지</a>
 <a href="https://blankspaceindex.com" title="공간의 가치를 데이터로 진단하는 평가 서비스">BLANK SPACE INDEX</a>
 <a href="https://blankpartners.kr" title="블랭크와 함께할 사업·운영 파트너 모집">블랭크 파트너스</a>
 <a href="https://choisijun.com" title="주식회사 블랭크 대표 최시준 홈페이지">최시준 대표</a>
-</nav>
-    <div class="footer-bottom">
-      <p class="footer-legal">
-        <span>주식회사 블랭크</span>
-        <span>대표 최시준</span>
-        <span>서울특별시 강남구 영동대로 602, 6층</span>
-        <span>사업자등록번호 161-86-03494</span>
-      </p>
-      <p class="footer-links">
-        <a href="/privacy"><b>개인정보처리방침</b></a>
-        <a href="/terms">이용약관</a>
-        <span>© 2026 BLANK Co., Ltd.</span>
-      </p>
-    </div>
-  </div>
-</footer>
-
-<div class="sticky-cta" aria-hidden="false">
-  <a class="btn btn-outline" href="tel:01023849580" aria-label="전화 걸기 010-2384-9580">전화</a>
-  <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
-</div>
-
-<script src="/assets/js/track.js?v=202612270228" defer></script>
-<script src="/assets/js/phone.js?v=202612270228" defer></script>
-<script src="/assets/js/site.js?v=202612270228" defer></script>
+</nav><div class="copyright"><span>© 2026 BLANK Co., Ltd.</span><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><button type="button" id="topback">맨 위로</button></div>
+</div></footer><script src="/assets/js/track.js?v=202612280006" defer></script>
+<script src="/assets/js/phone.js?v=202612280006" defer></script>
+<script src="/assets/js/site.js?v=202612280006" defer></script>
+<script defer src="/assets/gb/js/site.js?v=202612280006"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search), t=q.get('t'), d=q.get('d');

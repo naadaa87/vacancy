@@ -1,0 +1,27 @@
+<footer class="site-footer" id="gb-foot"><div class="wrap">
+  <div class="footnav">
+    <div><a class="brand" href="/" aria-label="공백 홈으로">
+      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
+        <rect x="18" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="7" y="18" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="18" y="18" width="9" height="9" fill="var(--point)"/>
+      </svg>
+      <span class="brand-word">GONG BAEK</span>
+      <span class="brand-ko">공백</span>
+    </a>
+    <p>{{ site.company }} &nbsp;·&nbsp; 대표 {{ site.ceo }}<br>{{ site.address }}<br>사업자등록번호 {{ site.biz_no }}</p>
+    <a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a><br><a href="mailto:{{ site.email }}">{{ site.email }}</a></div>
+    <div><strong>공실개발</strong><a href="/developer">시행사·법인</a><a href="/business">의뢰 범위·비용</a><a href="/solution">솔루션</a><a href="/models">개발 모델</a><a href="/cases">시공 사례</a><a href="/cases#case-list">운영 사례</a><a href="/process">진행 방식</a></div>
+    <div><strong>자료실</strong><a href="/search">사이트 검색</a><a href="/demand">업종별 수요 분석</a><a href="/market">시장 리포트</a><a href="/report">검토서 예시</a><a href="/insights/">인사이트</a><a href="/guide">공실 해결 가이드</a><a href="/faq">자주 묻는 질문</a><a href="/glossary">용어 사전</a><a href="/editorial">편집 원칙</a></div>
+    <div><strong>공백</strong><a href="/building">건대 복합 개발</a><a href="/about">공백 소개</a><a href="/brands">운영 브랜드</a><a href="/partners">파트너 안내</a><a href="/partners/apply">출점·운영 조건 등록</a><a href="/partners/refer">프로젝트 제안</a></div>
+    <div><strong>고객 지원</strong><a href="/cost">공실 비용 계산</a><a href="/assessment">공간 사전진단</a><a href="/contact">공간 검토 요청</a><a href="/center">임대인센터</a><a href="/center/guide">센터 이용 안내</a><a href="/login" data-auth-link>로그인</a></div>
+  </div>
+  <nav class="gb-family" aria-label="패밀리 사이트">
+      <strong>패밀리 사이트</strong>
+      <a href="{{ site.company_url }}" title="{{ site.company }} 공식 홈페이지">블랭크 공식 홈페이지</a>
+      {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
+      {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}" title="{{ site.company }} 대표 {{ site.ceo }} 홈페이지">{{ site.ceo }} 대표</a>
+      {% endfor %}</nav><div class="copyright"><span>© {{ site.year }} {{ site.company_en }}</span><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><button type="button" id="topback">맨 위로</button></div>
+</div></footer>

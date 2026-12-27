@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="wrap reportpage bottom">
+<div class="wrap intro">
+<div class="kicker">Sample report</div><h1>공간 검토서 예시</h1><p>가상의 4층 상가를 두고 어떤 질문을 하는지 보여드립니다. 현장진단 이후 작성하는 요약본입니다. 무료 사전검토에서는 검토 방향과 추가로 확인할 항목을 안내합니다.</p></div>
+  
+<article class="reportpaper"><header><span>공백 &nbsp; / &nbsp; 공간 진단</span><span>가상 사례 · 요약본</span></header>
+  <div class="reportlead"><div><small>검토 의견 &nbsp;·&nbsp; 조건부</small><h2>예약제 모임공간을<br>우선 검토합니다.</h2><p>거리에서 잘 보이지 않는 4층입니다. 손님이 시간을 정해 찾아올 만한 수요가 있는지, 소음과 운영비를 감당할 수 있는지부터 확인합니다.</p></div><figure class="samplePlan"><svg viewBox="0 0 380 315" role="img" aria-label="4층 32평 상가 가상 배치안. 입구 가까이에 화장실과 준비 공간을 두고 창가에 큰 모임 테이블을 배치한 예시입니다."><defs>
+  <g id="planSeat" fill="white" stroke="#8b918e" stroke-width="1.3"><rect width="22" height="21" rx="4"/><path d="M3 4H19"/></g>
+  <g id="fourSeats"><use href="#planSeat" x="0"/><use href="#planSeat" x="34"/><use href="#planSeat" x="68"/><use href="#planSeat" x="102"/></g></defs>
+  <rect width="380" height="315" fill="#f2f4f1"/><path d="M29 28H238V270H29Z" fill="#fff"/><rect x="240" y="28" width="112" height="139" fill="#e6e9e5"/>
+  <g fill="none" stroke="#353934" stroke-width="4"><path d="M260 270H29V28H352V270H304M240 28V95M240 131V170H352"/></g>
+  <g fill="none" stroke="#9baba9"><path d="M57 28H196M29 68V220" stroke="#deebeb" stroke-width="6"/><path d="M57 28H196M29 68V220M127 24V32M25 144H33" stroke-width="2"/><path d="M260 270V226Q304 226 304 270M240 95H276Q276 131 240 131"/>
+  <rect x="75" y="117" width="144" height="61" fill="#ecedeb"/><rect x="46" y="73" width="6" height="148" fill="#dbdfdc"/>
+  <rect x="328" y="180" width="21" height="78" fill="#fff"/><rect x="331" y="184" width="15" height="18" rx="3"/><path d="M328 222H349"/>
+  <rect x="249" y="34" width="44" height="15" rx="3" fill="#fff"/><ellipse cx="271" cy="58" rx="14" ry="13" fill="#fff"/>
+  <rect x="302" y="35" width="40" height="23" rx="3" fill="white"/><ellipse cx="322" cy="47" rx="12" ry="7"/></g>
+  <use href="#fourSeats" x="85" y="94"/><use href="#fourSeats" transform="translate(209 201) rotate(180)"/>
+  <path d="M282 287V249m-7 7 7-8 7 8" fill="none" stroke="#de5029" stroke-width="2.5"/>
+  <g fill="#343a35" font-size="16" font-weight="590" text-anchor="middle"><text x="146" y="153">모임 공간</text><text x="298" y="110">화장실</text><text x="280" y="210">준비 공간</text><text x="282" y="304" fill="#a63913">입구</text><text x="126" y="50" font-size="14" fill="#616e68">창가</text></g>
+  </svg><figcaption>4층 32평 · 가상 배치안, 축척 없음</figcaption></figure></div>
+  <h3>현장 확인표</h3><div class="reportrows"><div><b>공간 조건</b><span>4층 · 32평</span><span>승강기 없음, 독립 출입 가능</span></div><div><b>인접 호실</b><span>아래층 사무실</span><span>저녁 이용 가능 시간과 방음 확인</span></div><div><b>설비</b><span>층 안에 화장실 1개</span><span>급수 이설이 필요한 업종은 별도 견적</span></div><div><b>교통</b><span>건물 내 주차 불가</span><span>가까운 공영주차장과 짐 하차 경로 확인</span></div><div><b>운영</b><span>소유주 상주 어려움</span><span>현장 관리자의 이동 시간과 청소비 확인</span></div></div>
+  <h3>후보와 보류 사유</h3>
+<div class="rows"><div><h3>우선 검토</h3><p>예약제 모임공간. 근처에 같은 인원을 받는 공간의 평일 저녁과 주말 가격을 조사하고 실제 문의량으로 교차 확인합니다.</p></div><div><h3>조건부 검토</h3><p>촬영 스튜디오. 채광과 배경은 장점이지만 대형 장비 반입이 어렵습니다. 소형 촬영 수요와 짐 운반 경로를 먼저 확인합니다.</p></div><div><h3>이번 검토에서 보류</h3><p>즉흥 구매에 의존하는 무인 소매점. 출입구 노출이 약하고, 매일 보충하러 4층까지 오가는 비용이 발생합니다.</p></div></div>
+  <h3>얼마나 예약돼야 운영비를 감당할까요?</h3><p>가령 월 고정비를 240만 원, 팀당 이용료를 15만 원, 청소·소모품·결제 비용을 팀당 3만 원으로 가정해 보겠습니다.</p>
+  <div class="mathline"><span>240만 원</span> ÷ <span>(15만 원 − 3만 원)</span> = <strong>월 20팀</strong></div>
+  <p>20팀 예약 시 매출 300만 원에서 변동비 60만 원과 고정비 240만 원을 빼면 0원입니다. 이 예시에는 시설투자비 회수와 세금이 포함되지 않았습니다. 실제 매출 전망이 아닙니다.</p>
+  <h3>투자 결정 전 남은 일</h3><p>계획한 시간에 영업할 수 있는지, 건물 용도와 소방 조건에 문제가 없는지 확인합니다. 비수기에도 월 20팀을 받을 근거가 부족하면 공사를 보류하고 운영 규모나 비용을 다시 조정합니다.</p></article>
+  <div class="between"><button class="btn outline" data-print>검토서 인쇄</button><a class="btn " href="/contact">내 공간 검토 요청</a></div></section>
+{% endblock %}

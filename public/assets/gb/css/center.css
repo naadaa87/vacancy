@@ -1,0 +1,287 @@
+/* 공백 2026 · 회원, 검색, 임대인센터, 발송 문서
+   Load last on the nine public utility pages. Keep their original forms and listeners. */
+@media screen {
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main {
+    --ink:#202220;--ink-2:#494e49;--ink-3:#60645f;--line:#dddfdb;--line-2:#bbc0ba;
+    --paper:#fff;--paper-2:#f5f6f4;--paper-3:#ebede9;
+    --navy:#202b27;--navy-2:#32423b;--navy-tint:#e8eeeb;
+    --point:#c34418;--point-dark:#ac3711;--point-tint:#fff2eb;--point-line:#eda88c;
+    --ok:#146438;--warn:#805414;--gb-accent:#fb5a2e;
+    --radius:7px;--radius-lg:9px;--fs-sm:.97rem;--fs-xs:.89rem;
+    --sec:clamp(72px,7.3vw,128px);--sec-sm:clamp(42px,4.8vw,74px);
+    --gb-width:min(86%,1400px);
+    background:var(--paper);color:var(--ink);line-height:1.63;letter-spacing:-.025em;
+    font-size:1.025rem;word-break:keep-all;overflow-wrap:anywhere;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    min-height:60vh;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main>.auth>.wrap,
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main>section>.wrap {
+    width:var(--gb-width);max-width:none;margin-inline:auto;padding-inline:0;
+  }
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main>.page-head {
+    padding:clamp(58px,5.85vw,100px) 0 clamp(34px,4vw,64px);border-bottom:1px solid var(--line);
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset) main .auth .crumb,
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head .crumb {
+    display:flex;gap:9px;align-items:center;color:var(--ink-3);font-size:.94rem;line-height:1.6;
+    padding:0;margin:0 0 18px;font-weight:550;letter-spacing:-.016em;flex-wrap:wrap;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset) main .auth .crumb::before,
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head .crumb::before {
+    content:"";display:inline-block;flex:none;width:8px;height:8px;background:var(--gb-accent);margin-inline-end:3px;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset) main .auth .auth-intro h1,
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head h1 {
+    margin:0;font-size:clamp(2.4rem,4.15vw,4.25rem);letter-spacing:-.055em;
+    line-height:1.2;font-weight:695;max-width:24em;text-wrap:balance;
+  }
+  :where(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head p:not(.search-hint),
+  :where(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-intro>p:not(.tiny) {
+    font-size:clamp(1.09rem,1.38vw,1.37rem);color:var(--ink-3);margin-top:20px;line-height:1.7;text-wrap:pretty;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .btn:is(.btn-primary,.btn-ink,.btn-outline) {
+    border-radius:var(--radius);letter-spacing:-.023em;line-height:1.35;font-weight:640;
+    max-width:100%;white-space:normal;cursor:pointer;min-height:50px;
+    padding:12px 24px;font-size:1rem;text-align:center;text-decoration:none;
+    background:var(--ink);border:1px solid var(--ink);color:white;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .btn:is(.btn-outline) {
+    color:var(--ink);background:transparent;border-color:var(--line-2);
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .btn:is(.btn-primary,.btn-ink):hover:not(:disabled) {
+    background:#40433f;border-color:#40433f;
+  }
+  :where(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .btn.btn-outline:hover:not(:disabled) {
+    background:var(--paper-2);color:var(--ink);border-color:var(--ink);
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .btn:disabled {cursor:not-allowed;opacity:.55}
+  .page-center main .btn:is(.btn-sm) {min-height:42px;padding:9px 14px;font-size:.94rem}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main :is(a,button,summary):focus-visible {
+    outline:3px solid #cf542c;outline-offset:3px;
+  }
+
+  /* Account forms and confirmation states */
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main>.auth {
+    padding:clamp(60px,7.25vw,120px) 0 var(--sec);
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-grid {
+    grid-template-columns:minmax(0,40fr) minmax(0,50fr);gap:10%;max-width:1240px;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-intro>.tiny:not(.crumb) {
+    font-size:1rem;margin-top:30px;line-height:1.72;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card {
+    background:var(--paper-2);padding:clamp(26px,3vw,50px);border-radius:var(--radius-lg);
+    border:0;border-top:2px solid var(--ink);border-start-start-radius:0;border-start-end-radius:0;
+  }
+  .page-signup main .auth-benefits {margin-block:32px 22px}
+  .page-signup main .auth-benefits li {padding-block:15px}
+  .page-signup main .auth-benefits li:before {background:var(--gb-accent);width:7px;height:7px;top:1.45em;border-radius:0}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card .auth-off {padding:0}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card .form-grid,
+  .page-account main .acc-block .form-grid {gap:22px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .form .field {min-width:0}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .form .field:not(.consent)>label {
+    font-weight:630;color:var(--ink);margin-bottom:8px;font-size:1rem;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .field :is(input:not([type=checkbox],[type=radio]),select),
+  .page-search main #search-form input {
+    min-width:0;width:100%;padding:13px 16px;min-height:52px;border-radius:var(--radius);
+    border:1px solid var(--line-2);background-color:#fff;font:inherit;line-height:1.45;
+    color:var(--ink);font-size:1rem;letter-spacing:-.02em;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .field select {
+    padding-right:26px;overflow:hidden;text-overflow:ellipsis;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .field :is(input,select):focus,
+  .page-search main #search-form input:focus {
+    border-color:var(--ink);box-shadow:0 0 0 3px #ffded2;outline:1px solid var(--ink);outline-offset:0;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account) main .field.is-invalid :is(input,select) {
+    border-color:var(--point-dark);box-shadow:0 0 0 1px var(--point-dark);
+  }
+  .page-account main .form .field input:disabled {color:var(--ink-3);background:var(--paper-2)}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card .btn-block {
+    min-height:54px;margin-top:25px;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card .auth-links {
+    margin-top:20px;font-size:.965rem;
+  }
+  :is(.page-signup,.page-account) main .field input[type=checkbox] {
+    width:19px;height:19px;flex:none;accent-color:var(--ink);
+  }
+  :is(.page-signup,.page-account) main .field.consent label {font-size:.95rem}
+  .page-account main .acc-center {
+    padding:24px clamp(18px,2.4vw,38px);border:1px solid var(--line);
+    background:var(--paper-2);margin-bottom:40px;text-decoration:none;
+  }
+  .page-account main .acc-center:hover {border-color:var(--ink)}
+  .page-account main .acc-center b {font-size:1.22rem;letter-spacing:-.03em}
+  .page-account main .acc-center em {font-style:normal}
+  .page-account main .acc-block h2 {
+    font-size:clamp(1.35rem,1.85vw,1.75rem);font-weight:680;letter-spacing:-.035em;
+    padding-bottom:18px;margin-bottom:24px;
+  }
+  .page-account main .inq-list li {padding:23px 0}
+  .page-account main .inq-list .inq-top {flex-wrap:wrap}
+  .page-account main .acc-block .empty {clip-path:none;transition:none}
+  .page-account main .acc-danger summary {padding:12px 0;color:var(--point-dark)}
+  .page-account main #delete-form .btn {border-color:var(--point-dark);color:var(--point-dark)}
+  .page-docview main .dv-side .box {padding:24px;background:var(--paper-2);border:0}
+  .page-docview main .dv-text p {font-size:1.12rem;line-height:1.82;max-width:43em}
+  .page-docview main .dv-grid>* {min-width:0}
+
+  /* Search */
+  .page-search main .page-head {background:var(--paper-2);border:0}
+  .page-search main .page-head .wrap,.page-search main .section-tight>.wrap {max-width:1060px}
+  .page-search main #search-form {max-width:none;gap:10px;margin-top:34px}
+  .page-search main #search-form :is(input,.btn) {height:60px;font-size:1.08rem}
+  .page-search main #search-form input {padding-left:20px}
+  .page-search main #search-form .btn {padding-inline:36px;flex:none}
+  .page-search main .search-hint {font-size:1rem;color:var(--ink-3);max-width:none}
+  .page-search main .search-suggest,.page-search main .search-results {max-width:none}
+  .page-search main .search-suggest>b {font-size:1.35rem;letter-spacing:-.04em}
+  .page-search main .search-suggest .chips {display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+  .page-search main .chips a {border-color:var(--line);padding:9px 17px;line-height:1.5;color:var(--ink)}
+  .page-search main .chips a:hover {color:#fff;border-color:var(--ink);background-color:var(--ink)}
+  .page-search main .ref-links a {padding:22px 0;border:0;border-top:1px solid var(--ink);border-radius:0}
+  .page-search main .ref-links a:hover b {color:var(--point-dark)}
+  .page-search main .ref-links b {font-size:1.14rem;letter-spacing:-.025em}
+  .page-search main .search-results a {padding:26px 0}
+  .page-search main .search-results b {font-size:1.28rem;line-height:1.4;font-weight:655}
+  .page-search main .search-results p {font-size:1.025rem;margin-top:7px}
+  .page-search main .search-results .kind {font-size:.92rem;background:none;padding:0;color:var(--point-dark)}
+
+  /* Owner workspace. Keep role-specific, hidden and loading state logic intact. */
+  .page-center main .page-head.ct-head {padding:clamp(46px,4.4vw,72px) 0 clamp(28px,3.4vw,48px)}
+  .page-center main .page-head.ct-head h1 {font-size:clamp(2.2rem,3.6vw,3.5rem)}
+  .page-center main #ct-sub {max-width:42em;font-size:clamp(1.04rem,1.2vw,1.16rem)}
+  .page-center main .ct-shell {padding-top:clamp(32px,4vw,64px)}
+  .page-center main .ct-landing {grid-template-columns:minmax(0,43fr) minmax(0,51fr);gap:36px 6%}
+  .page-center main .ct-landing .ct-login {
+    padding:clamp(28px,3.1vw,46px);background:var(--paper-2);
+    border:0;border-top:2px solid var(--ink);border-radius:0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .page-center main .ct-lock {background:none;width:32px;height:32px;color:var(--ink);justify-items:start}
+  .page-center main .ct-lock svg {width:27px;height:27px}
+  .page-center main .ct-login h2,.page-center main .ct-gate h2 {
+    font-size:clamp(1.48rem,2.05vw,2rem);font-weight:670;line-height:1.3;letter-spacing:-.045em;
+  }
+  .page-center main .ct-login .acts .btn {flex:1 1 auto}
+  .page-center main .ct-login .ct-hint {margin:24px 0 0;padding-top:20px}
+  .page-center main .ct-guide-cta {background:#fff;border:1px solid var(--line);padding:18px;gap:5px 10px}
+  .page-center main .ct-guide-cta:hover {border-color:var(--line-2);filter:none}
+  .page-center main .ct-who {gap:30px}
+  .page-center main .ct-who .card {
+    border:0;border-radius:0;border-top:1px solid var(--ink);padding:22px 0 0;margin:0;
+  }
+  .page-center main .ct-who h3 {font-size:1.38rem;letter-spacing:-.038em;font-weight:670}
+  .page-center main .ct-who .card>p {margin-top:6px}
+  .page-center main .ct-checks {margin-top:17px;gap:9px}
+  .page-center main .ct-checks li {font-size:1rem}
+  .page-center main .ct-checks li:before {border-radius:0;background:var(--gb-accent)}
+  .page-center main .ct-landing>.ct-feats {grid-column:1/-1;gap:18px}
+  .page-center main .ct-feats div {padding:22px 24px}
+  .page-center main .ct-feats b {font-size:1.1rem;letter-spacing:-.024em}
+  .page-center main .ct-feats span {font-size:.97rem}
+  .page-center main .ct-note {font-size:.94rem}
+  .page-center main .ct-nav {gap:12px;margin-bottom:28px}
+  .page-center main .ct-nav a {font-size:1rem;min-height:48px;padding-inline:9px}
+  .page-center main .ct-nav a[aria-current=page] {border-bottom-color:var(--gb-accent);border-bottom-width:3px}
+  .page-center main .ct-nav a:focus-visible,.page-center main .pj-tabs :focus-visible {outline-offset:-3px}
+  .page-center main .ct-tile {padding:18px 20px}
+  .page-center main .ct-tile b {font-size:clamp(1.65rem,2.7vw,2.22rem);margin-block:6px}
+  .page-center main .ct-tile:hover,.page-center main .ct-card:hover {text-decoration:none;border-color:var(--ink)}
+  .page-center main .ct-card {padding:22px;min-width:0}
+  .page-center main .ct-card h3 {font-size:1.24rem}
+  .page-center main .pj-progress {background:var(--paper-3)}
+  .page-center main .ct-nav .n,.page-center main .ct-card .new {font-size:.8rem;line-height:1.4;min-height:20px;background:var(--point-dark)}
+  .page-center main .pj-tabs,.page-center main .ct-nav {scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .page-center main .pj-tabs::-webkit-scrollbar,.page-center main .ct-nav::-webkit-scrollbar {display:block;height:4px}
+  .page-center main .pj-tabs::-webkit-scrollbar-thumb,.page-center main .ct-nav::-webkit-scrollbar-thumb {background:var(--line-2)}
+
+  /* Center guide */
+  .page-centerguide main .cg-pick-t {font-size:1.25rem;letter-spacing:-.03em;margin-bottom:22px}
+  .page-centerguide main .cg-pick {gap:clamp(16px,2vw,30px)}
+  .page-centerguide main .cg-pick a {padding:20px 0 0;border-radius:0;border:0;border-top:1px solid var(--ink)}
+  .page-centerguide main .cg-pick .k {margin-bottom:6px}
+  .page-centerguide main .cg-pick b {font-size:1.32rem;line-height:1.4;font-weight:660;letter-spacing:-.03em}
+  .page-centerguide main .cg-pick a:hover b {color:var(--point-dark)}
+  .page-centerguide main .cg-pick a:after {content:none}
+  .page-centerguide main .cg-body {padding-top:clamp(46px,5.7vw,90px)}
+  .page-centerguide main .cg-main {max-width:920px;min-width:0}
+  .page-centerguide main .cg-toc ol ol a {font-size:.95rem;padding-block:5px}
+  .page-centerguide main .cg-part-h {padding-bottom:24px}
+  .page-centerguide main .cg-part-h h2 {font-weight:680;letter-spacing:-.044em}
+  .page-centerguide main .cg-main h3 {font-size:1.34rem;letter-spacing:-.032em}
+  .page-centerguide main .cg-fig {margin:24px 0 34px}
+  .page-centerguide main .cg-fig img {object-fit:contain}
+  .page-centerguide main .cg-note {padding:20px 22px}
+}
+@media screen and (max-width:1200px) {
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main {--gb-width:89%}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-grid {grid-template-columns:minmax(0,39fr) minmax(0,55fr);gap:6%}
+  .page-center main .ct-landing {gap:30px 4%}
+}
+@media screen and (max-width:940px) {
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-grid {grid-template-columns:1fr;gap:34px;max-width:700px}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-intro>p {max-width:38em}
+  .page-center main .ct-landing {grid-template-columns:1fr;gap:30px}
+  .page-center main .ct-guide-cta {grid-template-columns:1fr}
+  .page-center main .ct-guide-cta em {grid-column:1;grid-row:auto;white-space:normal}
+  .page-center main .ct-tile {padding:15px}
+  .page-center main .ct-todo {gap:10px}
+}
+@media screen and (max-width:700px) {
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main {
+    --gb-width:90%;--sec:58px;--sec-sm:34px;--fs-sm:.96rem;--fs-xs:.875rem;font-size:1rem;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main>.auth {padding:40px 0 58px}
+  :is(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main>.page-head {padding:40px 0 32px}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth .auth-intro h1,
+  :is(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head h1 {
+    font-size:clamp(1.92rem,7.5vw,2.52rem);line-height:1.25;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-intro>p:not(.tiny),
+  :is(.page-account,.page-docview,.page-centerguide,.page-search,.page-center) main .page-head p:not(.search-hint) {
+    font-size:1.045rem;margin-top:15px;
+  }
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-intro>.tiny:not(.crumb) {margin-top:20px;font-size:.95rem}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card {padding:24px 0 0;background:white}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset) main .auth-card .form-grid,
+  .page-account main .acc-block .form-grid {grid-template-columns:minmax(0,1fr);gap:18px}
+  :is(.page-login,.page-signup,.page-forgot,.page-reset,.page-account,.page-docview,.page-centerguide,.page-search) main .btn:is(.btn-primary,.btn-ink,.btn-outline) {
+    font-size:.97rem;min-height:48px;padding:12px 17px;
+  }
+  .page-account main .acc-grid,.page-docview main .dv-grid {grid-template-columns:minmax(0,1fr);gap:34px}
+  .page-account main .acc-center {padding:20px;margin-bottom:26px}
+  .page-account main .acc-block .empty {padding:22px}
+  .page-search main #search-form {margin-top:24px;gap:8px}
+  .page-search main #search-form :is(input,.btn) {min-height:52px;height:52px;font-size:1rem}
+  .page-search main #search-form input {padding-inline:12px}
+  .page-search main #search-form .btn {padding-inline:17px}
+  .page-search main .search-results b {font-size:1.18rem}
+  .page-search main .search-hint {font-size:.945rem}
+  .page-search main .chips a {padding:9px 14px}
+  .page-search main .ref-links {gap:22px}
+  .page-search main .ref-links a {padding:16px 0 0}
+  .page-center main .ct-nav {gap:4px}
+  .page-center main .ct-nav a {padding:9px 8px;font-size:.955rem}
+  .page-center main .ct-landing .ct-login {padding:22px 20px}
+  .page-center main .ct-login .acts {gap:9px}
+  .page-center main .ct-login .acts .btn {padding-inline:12px;min-height:48px}
+  .page-center main .ct-landing>.ct-feats {gap:12px;grid-template-columns:1fr}
+  .page-center main .ct-feats div {padding:18px 20px}
+  .page-center main .ct-shell {padding-top:28px}
+  .page-center main .ct-card {padding:18px}
+  .page-center main .ct-tile {padding:12px}
+  .page-center main .ct-who h3 {font-size:1.24rem}
+  .page-center main .ct-tile .s {white-space:normal}
+  .page-center main .pj-head-r select {max-width:min(100%,260px)}
+  .page-centerguide main .cg-pick {gap:21px}
+  .page-centerguide main .cg-pick b {font-size:1.19rem}
+  .page-centerguide main .cg-pick a {padding-top:14px}
+  .page-centerguide main .cg-main h3 {font-size:1.18rem}
+  .page-centerguide main .cg-note {padding:17px}
+}

@@ -1,62 +1,11 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>인사이트</span></div>
-    <h1>상가·건물 공실, 실무에서 확인한 기준을 적습니다.</h1>
-    <p>2층과 지하, 엘리베이터 없는 상층부, 신축·분양 상가처럼 유형별로 다른 접근부터 렌트프리, 상가 MD, 공실 비용, 건축물대장까지. 상담에서 자주 나오는 질문을 글로 정리했습니다.</p>
-    <form class="search-form" action="/search" method="get" role="search">
-      <label class="sr-only" for="ins-q">글·질문·용어 검색</label>
-      <input id="ins-q" type="search" name="q" placeholder="예: 렌트프리, 지하 상가, 환산보증금" autocomplete="off">
-      <button class="btn btn-ink" type="submit">검색</button>
-    </form>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    <a class="guide-banner" href="/guide">
-      <span class="k">처음이라면</span>
-      <b>{{ pillar.h1 }}</b>
-      <p>{{ pillar.lead }}</p>
-      <span class="go">가이드 읽기</span>
-    </a>
-    <div class="case-filter cat-filter" role="group" aria-label="분류">
-      <button type="button" aria-pressed="true" data-cat="all">전체 {{ insights|length }}편</button>
-      {% for c in categories %}<button type="button" aria-pressed="false" data-cat="{{ c.name }}">{{ c.name }}</button>{% endfor %}
-    </div>
-    <p class="cat-desc" id="cat-desc" hidden></p>
-    <div class="post-list" id="post-list">
-      {% for a in insights %}
-      <article class="post-item" data-cat="{{ a.category }}">
-        <div class="meta"><time datetime="{{ a.date }}">{{ a.date|replace('-', '.') }}</time><br>{{ a.category }} · {{ a.read }}</div>
-        <div>
-          <h2><a href="{{ a.path }}">{{ a.title }}</a></h2>
-          <p>{{ a.summary }}</p>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-    <ul class="ref-links">
-      <li><a href="/faq"><b>자주 묻는 질문</b><span>비용, 기간, 운영, 계약에 대한 {{ faq_hub|map(attribute='items')|map('length')|sum }}개 질문과 답</span></a></li>
-      <li><a href="/glossary"><b>용어 사전</b><span>환산보증금, 렌트프리, 마스터리스 등 {{ glossary|length }}개 용어</span></a></li>
-      <li><a href="/cases"><b>개발사례</b><span>조건·문제·판단·결과를 같은 틀로 적은 {{ cases|length }}건</span></a></li>
-    </ul>
-  </div>
-</section>
-{% include "_cta.html" %}
-{% endblock %}
-{% block scripts %}
-<script>
-(function(){
-  var desc={ {% for c in categories %}{{ c.name|tojson }}:{{ c.desc|tojson }}{% if not loop.last %},{% endif %}{% endfor %} };
-  var btns=document.querySelectorAll('.cat-filter button'), rows=document.querySelectorAll('#post-list .post-item'), box=document.getElementById('cat-desc');
-  function pick(cat){
-    btns.forEach(function(x){x.setAttribute('aria-pressed', x.dataset.cat===cat ? 'true' : 'false')});
-    rows.forEach(function(r){r.hidden=!(cat==='all'||r.dataset.cat===cat)});
-    if(desc[cat]){box.textContent=desc[cat];box.hidden=false}else{box.hidden=true}
-  }
-  btns.forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.cat); try{history.replaceState(null,'',b.dataset.cat==='all'?location.pathname:'?c='+encodeURIComponent(b.dataset.cat))}catch(e){} })});
-  var c=new URLSearchParams(location.search).get('c'); if(c&&desc[c])pick(c);
-})();
-</script>
+<div class="wrap intro">
+<div class="kicker">Insights</div><h1>공실 인사이트</h1><p>공간을 검토하면서 자주 받는 질문과 건물주가 미리 살펴볼 기준을 모았습니다.</p></div>
+<section class="wrap bottom"><div class="searchbox"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="지하 상가, 임대료, 용도변경" aria-label="인사이트 검색" autocomplete="off"><a href="/search" class="allSearch">사이트 전체 검색</a></div>
+  
+<div class="filters"><button aria-pressed="true" data-cat="전체">전체</button><button aria-pressed="false" data-cat="유형별 가이드">유형별 가이드</button><button aria-pressed="false" data-cat="기초·확인">기초·확인</button><button aria-pressed="false" data-cat="운영·수익">운영·수익</button><button aria-pressed="false" data-cat="선택·계약">선택·계약</button></div><span id="hits" aria-live="polite"></span><div id="matches">{% for a in insights %}
+<a href="{{ a.path }}" data-type="{{ a.category }}" data-keywords="{{ a.keywords|join(' ') }}"><span>{{ a.category }}</span><div><h3>{{ a.title }}</h3><p>{{ a.summary }}</p></div><small>{{ a.read }} 읽기</small><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a>{% endfor %}</div><div id="noHits" class="notice" hidden>조건에 맞는 글이 없습니다. <button class="more" id="reset">전체 글 보기</button></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
 {% endblock %}

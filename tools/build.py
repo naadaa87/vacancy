@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import data as D
+import design
 import content_seo as C
 import content_articles2 as CA2
 import content_articles as CA
@@ -258,6 +259,7 @@ def render(page_id, template, out_name, extra=None, index=True, lastmod=None, pr
     page = D.PAGES[page_id] if page_id in D.PAGES else extra["page"]
     ctx = common_ctx()
     ctx.update(page_id=page_id, page=page, jsonld=jsonld(page_id, page, extra), og_image=page.get("og"))
+    ctx.update(design.frame(page_id, page))
     if extra: ctx.update(extra)
     html = env.get_template(template).render(**ctx)
     html = re.sub(r"\n{3,}", "\n\n", html)
@@ -387,6 +389,8 @@ def build_search_index():
             add("질문", plain(f["q"]), "/faq#" + f["id"], plain(f["a"]), g["name"])
     for t in C.GLOSSARY:
         add("용어", t["term"], "/glossary#" + t["id"], plain(t["def"]), t.get("aka", ""))
+    for p in design.PAGES.values():
+        add("페이지", p["crumb"], p["path"], p["desc"])
     return json.dumps(idx, ensure_ascii=False, separators=(",", ":"))
 
 def build_og_images():
@@ -436,6 +440,14 @@ def main():
                  "prev": INSIGHTS[i - 1] if i > 0 else None, "next": INSIGHTS[i + 1] if i < len(INSIGHTS) - 1 else None}
         render("insight", "insight.html", "insights/" + a["slug"] + ".html", extra, lastmod=a["updated"], priority="0.6")
 
+    for key, page in design.PAGES.items():
+        extra = {"page": page}
+        if key.startswith("cases/"):
+            b = next(b for b in design.PHOTOS if "cases/"+b["key"] == key)
+            extra.update(b=b, following=design.PHOTOS[(design.PHOTOS.index(b)+1)%len(design.PHOTOS)], name=b["title"], parent=("개발 사례", "/cases"))
+            render("project", "project.html", key+".html", extra, priority="0.6")
+        else:
+            render("situation" if key.startswith("situation/") else key, key+".html", key+".html", extra, priority="0.7")
     # sitemap / robots / RSS / AI용 요약 / 검색 색인
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     page_imgs = {a["path"]: [a["img"]["src"]] for a in INSIGHTS if a.get("img")}

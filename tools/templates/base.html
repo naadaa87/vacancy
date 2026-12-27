@@ -35,145 +35,44 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="공백 인사이트" href="/rss.xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/site.css?v={{ build_id }}">
+
+{% set forms = page_id in ['contact','partners_apply','partners_refer'] %}
+{% set personal = page_id in ['login','signup','forgot','reset','account','center','centerguide','docview','search'] %}
+{% set reading = page_id in ['insight','guide','faq','glossary','editorial','privacy','terms','404'] %}
+{% set legacy = personal or forms or reading or page_id in ['assessment','setup'] %}
+<link rel="preload" as="font" href="/assets/gb/font.woff2" type="font/woff2" crossorigin>
+{% if page_id == 'index' %}
+<link rel="preload" as="image" href="/assets/gb/img/before.webp">
+<link rel="preload" as="image" href="/assets/gb/img/lounge.webp">
+{% endif %}
+{% if legacy %}<link rel="stylesheet" href="/assets/css/site.css?v={{ build_id }}">{% endif %}
 {% block head %}{% endblock %}
+<link rel="stylesheet" href="/assets/gb/css/{{ 'shell' if legacy else 'design' }}.css?v={{ build_id }}">
+{% if reading %}<link rel="stylesheet" href="/assets/gb/css/reading.css?v={{ build_id }}">{% endif %}
+{% if personal %}<link rel="stylesheet" href="/assets/gb/css/center.css?v={{ build_id }}">{% endif %}
+{% if forms %}<link rel="stylesheet" href="/assets/gb/css/intake.css?v={{ build_id }}">{% endif %}
+{% if page_id=='assessment' %}<link rel="stylesheet" href="/assets/gb/css/assessment.css?v={{ build_id }}">{% endif %}
+{% if page_id=='cost' %}<link rel="stylesheet" href="/assets/gb/css/cost.css?v={{ build_id }}">{% endif %}
 <script type="application/ld+json">
 {{ jsonld|safe }}
 </script>
 </head>
-<body class="page-{{ page_id }}">
+<body id="top" class="page-{{ page_id }}{% if reading %} gb-reading{% endif %}">
 <a class="skip" href="#main">본문으로 바로가기</a>
-<header class="site-header" id="top">
-  <div class="wrap header-row">
-    <a class="brand" href="/" aria-label="공백 홈으로">
-      <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <rect x="7" y="7" width="9" height="9" fill="currentColor"/>
-        <rect x="18" y="7" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
-        <rect x="7" y="18" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/>
-        <rect x="18" y="18" width="9" height="9" fill="var(--point)"/>
-      </svg>
-      <span class="brand-word">GONG BAEK</span>
-      <span class="brand-ko">공백</span>
-    </a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <ul>
-        {% for key, label, href in nav %}
-        <li><a href="{{ href }}"{% if key == nav_parent.get(page_id, page_id) %} aria-current="page"{% endif %}>{{ label }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    <div class="header-actions">
-      <a class="link-quiet link-center" href="/center"{% if page_id == 'center' %} aria-current="page"{% endif %}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>임대인센터</a>
-      <a class="link-quiet" href="/login" data-auth-link>로그인</a>
-      <a class="btn btn-primary btn-sm" href="/contact">공간 검토 요청</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <ul>
-      {% for key, label, href in nav %}
-      <li><a href="{{ href }}">{{ label }}</a></li>
-      {% endfor %}
-      <li><a href="/models">개발모델</a></li>
-      <li><a href="/brands">운영브랜드</a></li>
-      <li><a href="/guide">공실 해결 가이드</a></li>
-      <li><a href="/faq">자주 묻는 질문</a></li>
-      <li><a href="/assessment">공간 사전진단</a></li>
-      <li><a href="/contact">문의하기</a></li>
-      <li><a href="/center">임대인센터</a></li>
-      <li><a href="/login" data-auth-link>로그인</a></li>
-    </ul>
-    <div class="mobile-menu-foot">
-      <a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a>
-      <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-    </div>
-  </div>
-</header>
-
-<main id="main">
+{% include '_mast.html' %}
+<main id="main" tabindex="-1">
+{% include '_section.html' %}
 {% block main %}{% endblock %}
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="brand brand-footer"><span class="brand-word">GONG BAEK</span><span class="brand-ko">공백</span></div>
-        <p>{{ site.tagline }}</p>
-      </div>
-      <nav class="footer-nav" aria-label="바닥글 메뉴">
-        <div>
-          <strong>서비스</strong>
-          <a href="/solution">공실개발 솔루션</a>
-          <a href="/process">진행 방식</a>
-          <a href="/models">개발모델</a>
-          <a href="/cases">개발사례</a>
-          <a href="/assessment">공간 사전진단</a>
-          <a href="/center">임대인센터</a>
-        </div>
-        <div>
-          <strong>자료</strong>
-          <a href="/guide">공실 해결 가이드</a>
-          <a href="/insights/">인사이트</a>
-          <a href="/faq">자주 묻는 질문</a>
-          <a href="/glossary">용어 사전</a>
-          <a href="/editorial">편집 원칙</a>
-          <a href="/search">사이트 검색</a>
-        </div>
-        <div>
-          <strong>회사</strong>
-          <a href="/about">회사소개</a>
-          <a href="/brands">운영브랜드</a>
-          <a href="/partners">파트너</a>
-        </div>
-        <div>
-          <strong>문의</strong>
-          <a href="/contact">공간 검토 요청</a>
-          <a href="/partners/apply">출점·운영 조건 등록</a>
-          <a href="/partners/refer">공간·프로젝트 소개</a>
-          <a href="mailto:{{ site.email }}">{{ site.email }}</a>
-          <a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a>
-        </div>
-      </nav>
-    </div>
-    <nav class="footer-family" aria-label="패밀리 사이트">
-      <strong>패밀리 사이트</strong>
-      <a href="{{ site.company_url }}" title="{{ site.company }} 공식 홈페이지">블랭크 공식 홈페이지</a>
-      {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
-      {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}" title="{{ site.company }} 대표 {{ site.ceo }} 홈페이지">{{ site.ceo }} 대표</a>
-      {% endfor %}</nav>
-    <div class="footer-bottom">
-      <p class="footer-legal">
-        <span>{{ site.company }}</span>
-        <span>대표 {{ site.ceo }}</span>
-        <span>{{ site.address }}</span>
-        <span>사업자등록번호 {{ site.biz_no }}</span>
-      </p>
-      <p class="footer-links">
-        <a href="/privacy"><b>개인정보처리방침</b></a>
-        <a href="/terms">이용약관</a>
-        <span>© {{ site.year }} {{ site.company_en }}</span>
-      </p>
-    </div>
-  </div>
-</footer>
-
-{% if page_id not in ['contact', 'center'] %}
-<div class="sticky-cta" aria-hidden="false">
-  <a class="btn btn-outline" href="tel:{{ site.phone|replace('-','') }}" aria-label="전화 걸기 {{ site.phone }}">전화</a>
-  <a class="btn btn-primary" href="/contact">공간 검토 요청하기</a>
-</div>
-{% endif %}
-
+{% include '_foot.html' %}
+{% if page_id=='project' %}<dialog id="viewer" aria-labelledby="viewtitle"></dialog>{% endif %}
 <script src="/assets/js/track.js?v={{ build_id }}" defer></script>
 <script src="/assets/js/phone.js?v={{ build_id }}" defer></script>
 <script src="/assets/js/site.js?v={{ build_id }}" defer></script>
+<script defer src="/assets/gb/js/site.js?v={{ build_id }}"></script>
+{% if forms %}<script defer src="/assets/gb/js/intake.js?v={{ build_id }}"></script>{% endif %}
 {% block scripts %}{% endblock %}
+{% if page_id=='assessment' %}<script defer src="/assets/gb/js/assessment-look.js?v={{ build_id }}"></script>{% endif %}
 {% if site.cf_analytics_token %}
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ site.cf_analytics_token }}"}'></script>
 {% endif %}

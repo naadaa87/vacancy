@@ -1,95 +1,18 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>회사소개</span></div>
-    <h1>공간을 꾸미는 회사가 아니라, 공간이 작동하는 구조를 만드는 회사.</h1>
-    <p>공백은 주식회사 블랭크의 공실개발 솔루션입니다. 공간의 물리적 조건과 시장 수요, 투자비, 운영주체를 함께 검토하고 실제 오픈과 운영까지 이어지는 개발안을 만듭니다.</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap grid-2" style="align-items:start">
-    <div>
-      <h2>우리가 시작한 이유</h2>
-      <p class="muted" style="margin-top:20px">공실은 단순히 임차인이 없는 상태가 아닙니다. 목적, 고객, 상품, 운영주체가 정해지지 않은 상태일 때가 많습니다. 블랭크는 10년 넘게 공간대여와 무인공간을 운영하며 쌓은 기준을 공실개발 서비스로 정리했습니다.</p>
-      <p class="muted" style="margin-top:14px">회사 이름 블랭크와 서비스 이름 공백(空白)은 같은 뜻입니다. 비어 있다는 것은 문제가 아니라 아직 정해지지 않았다는 뜻이고, 정해지면 채워진다는 믿음으로 일합니다.</p>
-      <div id="claims" class="hero-claims cols-4" style="margin-top:36px">
-        {% for c in claims + claims_extra %}
-        <div class="claim">
-          <span class="claim-v"><b>{{ c.value }}</b><small>{{ c.unit }}</small></span>
-          <span class="claim-l">{{ c.label }}</span>
-          <span class="tiny">{{ c.note }}</span>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    <ol class="timeline">
-      {% for t in timeline %}
-      <li><span class="y num">{{ t.year }}</span><b>{{ t.title }}</b><p>{{ t.desc }}</p></li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap ceo">
-    <div class="ceo-card">
-      <div class="nm">{{ ceo.name }}</div>
-      <div class="ttl">{{ ceo.title }}</div>
-      <ul>{% for r in ceo.roles %}<li>{{ r }}</li>{% endfor %}</ul>
-      <p class="lec">{{ ceo.lectures }}</p>
-    </div>
-    <div>
-      <p class="ceo-quote">“누가 왜 찾아오고, 어떤 비용구조에서 지속 가능하며, 누가 관리할 수 있는지. 공간을 보는 기준은 이 세 가지입니다.”</p>
-      <div class="ceo-body">
-        <p>현대엔지니어링 자산관리 업무에서 시작했습니다. 비어 있는 공간에 콘셉트를 입히고 사람들이 찾아오는 모습을 보면서 공간이 하나의 오프라인 플랫폼이 될 수 있다고 느꼈고, 2015년 스터디룸과 세미나실로 공간 사업을 시작했습니다.</p>
-        <p>그 뒤로 파티룸, 스터디카페, 쉐어하우스, 소호사무실, 스튜디오, 코워킹스페이스까지 다양한 공간대여 업종을 직접 운영했습니다. 1,500개가 넘는 매물을 직접 돌아보고 340개가 넘는 공간을 기획·개발·운영하면서, 어떤 공간이 왜 되고 왜 안 되는지를 현장에서 배웠습니다.</p>
-        <p>공백은 그 경험을 공실을 가진 분들께 돌려드리는 서비스입니다. 가능한 것과 가능하지 않은 것을 솔직하게 말씀드리겠습니다.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>일하는 원칙</h2>
-    </div>
-    <ol class="principles">
-      {% for p in principles %}<li><div><b>{{ p.title }}</b><p>{{ p.desc }}</p></div></li>{% endfor %}
-    </ol>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap grid-2" style="align-items:start">
-    <div>
-      <h2>회사 정보</h2>
-      <table class="info-table" style="margin-top:20px">
-        <tr><td>회사명</td><td>{{ site.company }} ({{ site.company_en }})</td></tr>
-        <tr><td>회사 홈페이지</td><td><a href="{{ site.company_url }}">{{ site.company_url|replace('https://','') }}</a></td></tr>
-        <tr><td>서비스 브랜드</td><td>공백 (GONG BAEK, 空白)</td></tr>
-        <tr><td>대표이사</td><td>{{ site.ceo }}</td></tr>
-        <tr><td>주소</td><td>{{ site.address }}</td></tr>
-        <tr><td>사업자등록번호</td><td>{{ site.biz_no }}</td></tr>
-        <tr><td>전화</td><td><a href="tel:{{ site.phone|replace('-','') }}">{{ site.phone }}</a></td></tr>
-        <tr><td>이메일</td><td><a href="mailto:{{ site.email }}">{{ site.email }}</a></td></tr>
-      </table>
-    </div>
-    <div>
-      <h2>함께 운영하는 것</h2>
-      <p class="muted" style="margin-top:20px">공백은 실행 사업입니다. 그 옆에서 공간의 조건을 숫자로 진단하는 평가 서비스 <b>BLANK SPACE INDEX</b>를 함께 운영합니다. 공실 원인, 적정 임대료, 영업 가능성, 공간수익화 적합성을 기준에 따라 판정하고, 판정 근거와 한계를 함께 공개하는 것이 목표입니다.</p>
-      {% if site.index_url %}
-      <div class="section-foot"><a class="btn btn-outline" href="{{ site.index_url }}">BLANK SPACE INDEX 바로가기</a></div>
-      <p class="muted" style="margin-top:20px">회사 전체 소개와 포트폴리오는 <a href="{{ site.company_url }}">블랭크 공식 홈페이지</a>에서, 함께 사업할 파트너 모집은 <a href="https://blankpartners.kr">블랭크 파트너스</a>에서 볼 수 있습니다.</p>
-      {% else %}
-      <p class="tiny" style="margin-top:14px">평가 플랫폼은 오픈 준비 중입니다. 그 전까지는 공간 사전진단과 상담으로 같은 질문에 답해 드립니다.</p>
-      <div class="section-foot"><a class="btn btn-outline" href="/assessment">공간 사전진단</a></div>
-      {% endif %}
-    </div>
-  </div>
-</section>
-
-{% include "_cta.html" %}
+<section class="wrap band bio" id="ceo"><div>
+<div class="kicker">Founder & CEO</div><h1>문을 열고 나서야<br>보이는 것들이 있습니다.</h1><div class="essay"><p>2015년 홍대에서 모임공간을 열었습니다. 공간을 꾸밀 때는 눈에 들어오지 않던 것들이 손님을 받으면서 보이기 시작했습니다. 수업이 끝나고 다음 팀이 오기까지 몇 분이면 정리를 마칠 수 있을까. 평일 낮에 비는 방은 누가 쓸까.</p><p>그래서 지금도 빈 상가에 들어서면 그곳에서 보낼 하루를 먼저 그려 봅니다. 첫 손님이 어떻게 찾아오고, 마지막 손님이 돌아간 뒤 누가 관리를 맡을지까지요. 그 답을 건물주와 함께 찾는 일이 공백이 하는 일입니다.</p></div><b>주식회사 블랭크 대표 &nbsp; 최시준</b></div><div><img src="/assets/gb/img/choi.jpg" alt="주식회사 블랭크 최시준 대표" ><div class="bioLinks"><a class="external" target="_blank" rel="noopener noreferrer" href="https://choisijun.com/about" aria-label="대표 소개 (새 창)">대표 소개</a><a class="external" target="_blank" rel="noopener noreferrer" href="https://choisijun.com/portfolio" aria-label="포트폴리오 (새 창)">포트폴리오</a></div></div></section>
+ 
+<section class="statsBand" id="claims"><div class="wrap"><div><span>공간사업을 시작한 해</span><strong>2015<small>년</small></strong></div><div><span>누적 공간 경험</span><strong>340<small>곳 이상</small></strong></div><p>2015년부터 대표와 팀이 기획·개발·운영에 참여한 공간의 누적 수입니다. 블랭크 자체 집계, 2026년 7월 기준입니다. 현재 영업 중인 매장 수와는 집계 범위가 다릅니다.</p></div></section>
+<section class="wrap band twocol pair"><div>
+<div class="kicker">Experience</div><h2>기업 부동산 관리에서<br>공간 운영과 개발까지</h2><div class="bioLinks"><a class="external" target="_blank" rel="noopener noreferrer" href="https://choisijun.com/portfolio" aria-label="프로젝트 모음 (새 창)">프로젝트 모음</a><a class="external" target="_blank" rel="noopener noreferrer" href="https://choisijun.com/media" aria-label="언론 보도 (새 창)">언론 보도</a></div></div><div>
+<div class="rows"><div><h3>기업 자산관리</h3><p>현대엔지니어링·현대엠코 자산관리팀에서 기업 부동산 운영과 시설관리를 담당했습니다.</p></div><div><h3>2015</h3><p>홍대에서 복합모임공간 소셜팩토리를 시작했습니다. 스터디와 세미나 손님을 직접 맞았습니다.</p></div><div><h3>2018</h3><p>홍대에 쏘플파티룸 1호점을 열고 모임 공간을 예약 단위로 판매했습니다.</p></div><div><h3>2019</h3><p>주식회사 소셜패밀리를 설립하고 프라이머 15기에 참여했습니다.</p></div><div><h3>2020</h3><p>쏘플파티룸 직영 50호점 돌파 소식이 보도됐습니다.<br><a class="external" target="_blank" rel="noopener noreferrer" href="https://www.sisa-news.com/news/article.html?no=125421" aria-label="시사뉴스 · 2020.05.12 (새 창)">시사뉴스 · 2020.05.12</a></p></div><div><h3>2022</h3><p>쏘플파티룸이 100호점을 넘어섰습니다. 여러 공간의 예약, 응대와 현장 관리를 통합하는 운영 시스템을 발전시켰습니다.</p></div><div><h3>현재</h3><p>주식회사 블랭크 대표로서 공백의 공실 검토와 공간 개발, 운영사업을 이끌고 있습니다.</p></div></div></div></section><div class="fog">
+<section class="wrap band keynote"><div><img src="/assets/gb/img/tedx.jpg" alt="최시준 대표의 TEDxCAU 강연 현장" loading="lazy"><p class="source">제5회 TEDxCAU 강연 현장</p></div><div>
+<div class="kicker">Outside the office</div><h2>현장에서 배운 것을<br>다른 기획자와 나눕니다.</h2><p>중앙대학교 경영학과를 졸업한 최시준 대표는 TEDxCAU에서 공간사업 경험을 나눴습니다. 서울시 청년허브 공간지원 심사와 로컬크리에이터 평가에도 참여했습니다.</p><a class="external" target="_blank" rel="noopener noreferrer" href="https://choisijun.com/references" aria-label="강연·심사 이력 (새 창)">강연·심사 이력</a></div></section></div>
+<section class="wrap band twocol pair"><div>
+<div class="kicker">Gong Baek</div><h2>공백이 검토하는 기준</h2>
+<div class="actions"><a class="btn " href="/solution">공백의 솔루션</a><a class="btn outline" href="/brands">사업과 브랜드</a></div></div><div>
+<div class="rows"><div><h3>찾아올 고객</h3><p>상권과 경쟁 매장, 시간대별 이용 목적을 비교합니다. 주변이 붐비더라도 상가 입구까지 오는 사람이 적으면 다른 고객을 찾습니다.</p></div><div><h3>남는 금액</h3><p>예상 매출에서 고객을 받는 데 드는 비용과 매달 빠져나가는 돈을 뺍니다. 초기 투자금을 회수할 수 있는 기간도 따로 계산합니다.</p></div><div><h3>계속 운영할 사람</h3><p>건물주와 파트너가 맡을 수 있는 일, 현장 담당자가 와야 하는 일, 위탁이 필요한 일을 구분합니다.</p></div></div></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
 {% endblock %}

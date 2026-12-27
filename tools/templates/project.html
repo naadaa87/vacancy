@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="wrap detail bottom"><div class="crumb"><a href="/cases">시공 사례</a> / {{ b.place }} {{ b.use }}</div><h1>{{ b.title }}</h1><p class="lead">{{ b.desc }}</p>
+{% import "_ba.html" as ba %}
+<div class="revealWork">{{ ba.compare(b.key,b.place ~ ' ' ~ b.use,778,520,640,778,'(max-width: 840px) 92vw, 778px',true) }}</div>
+<div class="duo">{% for side,t in [('b','시공 전'),('a','시공 후')] %}
+<button data-large="/assets/img/ba/{{ b.key }}-{{ side }}-778.webp" aria-label="{{ t }} 사진 확대"><img src="/assets/img/ba/{{ b.key }}-{{ side }}-778.webp" alt="{{ b.place }} {{ b.use }} {{ t }}"><span>{{ t }}</span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></button>{% endfor %}</div>
+<dl class="spec"><div><dt>위치</dt><dd>{{ b.place }}</dd></div><div><dt>업종</dt><dd>{{ b.use }}</dd></div><div><dt>시공</dt><dd>블랭크 코어무드</dd></div><div><dt>공사 범위</dt><dd>{{ b.scope }}</dd></div></dl>
+<div class="between"><a class="more" href="/cases#before-after">목록 보기</a><a class="more" href="/cases/{{ following.key }}">다음 현장 · {{ following.place }} {{ following.use }}</a></div></div>
+<section class="wrap morework"><h2>함께 살펴볼 자료</h2><div><a href="/situation/closed">기존 설비, 어디까지 남길까요?<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/report">사업성 검토서 예시<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases#case-list">운영 사례와 수치<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
+{% endblock %}

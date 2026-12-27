@@ -1,0 +1,37 @@
+{% if section=="solution" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/solution" {% if section_path=="/solution" %}aria-current="page"{% endif %}>공실 솔루션</a>
+<a href="/developer" {% if section_path=="/developer" %}aria-current="page"{% endif %}>시행사·법인</a>
+<a href="/demand" {% if section_path=="/demand" %}aria-current="page"{% endif %}>수요 분석</a>
+<a href="/models" {% if section_path=="/models" %}aria-current="page"{% endif %}>개발 모델</a>
+<a href="/business" {% if section_path=="/business" %}aria-current="page"{% endif %}>의뢰 범위·비용</a>
+<a href="/process" {% if section_path=="/process" %}aria-current="page"{% endif %}>진행 방식</a>
+<a href="/report" {% if section_path=="/report" %}aria-current="page"{% endif %}>검토서 예시</a>
+<a href="/cost" {% if section_path=="/cost" %}aria-current="page"{% endif %}>공실 비용 계산</a>
+<a href="/assessment" {% if section_path=="/assessment" %}aria-current="page"{% endif %}>공간 사전진단</a>
+</div></nav>{% endif %}
+{% if section=="cases" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/cases" {% if section_path=="/cases" %}aria-current="page"{% endif %}>시공 전후 9곳</a>
+<a href="/cases#case-list" {% if section_path=="/cases#case-list" %}aria-current="page"{% endif %}>운영 사례 6곳</a>
+<a href="/building" {% if section_path=="/building" %}aria-current="page"{% endif %}>건대 복합 개발</a>
+<a href="/brands" {% if section_path=="/brands" %}aria-current="page"{% endif %}>운영 브랜드</a>
+</div></nav>{% endif %}
+{% if section=="about" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/about" {% if section_path=="/about" %}aria-current="page"{% endif %}>대표 소개와 이력</a>
+<a href="/brands" {% if section_path=="/brands" %}aria-current="page"{% endif %}>사업과 브랜드</a>
+<a href="/building" {% if section_path=="/building" %}aria-current="page"{% endif %}>대표 프로젝트</a>
+<a href="/partners" {% if section_path=="/partners" %}aria-current="page"{% endif %}>제휴 안내</a>
+</div></nav>{% endif %}
+{% if section=="insights" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/insights/" {% if section_path=="/insights/" %}aria-current="page"{% endif %}>인사이트</a>
+<a href="/market" {% if section_path=="/market" %}aria-current="page"{% endif %}>시장 리포트</a>
+<a href="/guide" {% if section_path=="/guide" %}aria-current="page"{% endif %}>공실 해결 가이드</a>
+<a href="/faq" {% if section_path=="/faq" %}aria-current="page"{% endif %}>자주 묻는 질문</a>
+<a href="/glossary" {% if section_path=="/glossary" %}aria-current="page"{% endif %}>용어 사전</a>
+<a href="/editorial" {% if section_path=="/editorial" %}aria-current="page"{% endif %}>편집 원칙</a>
+</div></nav>{% endif %}
+{% if section=="partners" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/partners" {% if section_path=="/partners" %}aria-current="page"{% endif %}>협력 안내</a>
+<a href="/partners/apply" {% if section_path=="/partners/apply" %}aria-current="page"{% endif %}>브랜드 입점</a>
+<a href="/partners/refer" {% if section_path=="/partners/refer" %}aria-current="page"{% endif %}>프로젝트 제안</a>
+<a href="/developer" {% if section_path=="/developer" %}aria-current="page"{% endif %}>시행사·법인</a>
+<a href="/brands" {% if section_path=="/brands" %}aria-current="page"{% endif %}>관련 사업</a>
+</div></nav>{% endif %}
+{% if section=="center" %}<nav class="relatedBar" aria-label="연관 페이지"><div class="wrap"><a href="/center" {% if section_path=="/center" %}aria-current="page"{% endif %}>임대인센터</a>
+<a href="/center/guide" {% if section_path=="/center/guide" %}aria-current="page"{% endif %}>이용 방법</a>
+<a href="/login" {% if section_path=="/login" %}aria-current="page"{% endif %}>로그인</a>
+</div></nav>{% endif %}

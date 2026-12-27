@@ -1,63 +1,9 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>개발모델</span></div>
-    <h1>공간 조건에 따라 모델을 조합합니다.</h1>
-    <p>유동이 적은 상층부와 지하에는 예약으로 찾아오는 수요를, 가시성 좋은 저층에는 무인 운영을 붙입니다. 모델마다 유리한 조건과 반드시 확인할 조건이 다릅니다.</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2 class="sr-only">공실 수익모델 여섯 가지</h2>
-    <div class="models">
-      {% for m in models %}
-      <article class="model{% if m.id == 'stay' %} is-stay{% endif %}" id="model-{{ m.id }}">
-        <div>
-          <h3>{{ m.name }}</h3>
-          <p class="ex">{{ m.examples }}</p>
-        </div>
-        <p class="pt">{{ m.point }}</p>
-        <div class="col"><b>유리한 조건</b><ul>{% for g in m.good %}<li>{{ g }}</li>{% endfor %}</ul></div>
-        <div class="col chk"><b>먼저 확인할 것</b><ul>{% for k in m.check %}<li>{{ k }}</li>{% endfor %}</ul></div>
-      </article>
-      {% endfor %}
-    </div>
-    <div class="notice" style="margin-top:28px">{{ model_notice }}</div>
-    <p class="chips" style="margin-top:22px">
-      <a href="/insights/partyroom-space-conditions">파티룸·모임공간으로 쓸 수 있는 상가의 조건</a>
-      <a href="/insights/unmanned-is-not-unmanaged">무인 운영에서 실제로 생기는 일</a>
-      <a href="/insights/rental-vs-lodging">공간대여와 숙박업의 차이</a>
-      <a href="/insights/sublease-masterlease-management">전대·마스터리스·운영위탁의 차이</a>
-      <a href="/insights/sangga-md">상가 MD 구성 순서</a>
-      <a href="/guide">공실 해결 가이드</a>
-    </p>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>왜 예약형 모델이 비선호층에 강한가</h2>
-      <p>2015년부터 지금까지 유행 없이 꾸준히 확인되는 수요가 있습니다. ‘우리끼리 사용 목적에 맞는 단독 공간’을 원하는 사람들입니다.</p>
-    </div>
-    <div class="grid-3">
-      <div>
-        <h3>층수에 덜 민감합니다</h3>
-        <p class="muted" style="margin-top:10px">검색하고 예약한 뒤 찾아오는 고객에게 4층, 5층, 지하는 결정적인 장벽이 아닙니다. 방음과 독립 출입이 더 중요합니다.</p>
-      </div>
-      <div>
-        <h3>대로변일 필요가 없습니다</h3>
-        <p class="muted" style="margin-top:10px">모임 공간은 간판을 보고 들어오는 업종이 아닙니다. 이면도로나 역에서 떨어진 입지도 상품력이 있으면 운영됩니다.</p>
-      </div>
-      <div>
-        <h3>단가가 높게 형성됩니다</h3>
-        <p class="muted" style="margin-top:10px">함께 놀고 모이는 공간의 고객은 무조건 저렴한 곳을 찾지 않습니다. 시설과 분위기가 좋으면 그만큼 지불합니다.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-{% include "_cta.html" %}
+<div class="wrap intro">
+<div class="kicker">Business Models</div><h1>개발 모델</h1><p>손님이 찾아오는 방식과 운영에 필요한 조건을 비교해 보세요. 실제 적용 여부는 현장과 건물 용도, 관련 허가, 계약 조건을 확인한 뒤 결정합니다.</p></div>
+<section class="wrap bottom modelList"><div id="model-rental"><img loading="lazy" src="/assets/gb/img/042.webp" alt=""><div><h2>예약형 공간대여</h2><p>검색과 예약으로 찾아오는 목적형 수요입니다. 층수보다 방음·동선·상품력이 결과를 가릅니다.</p><div class="source">파티룸 · 모임공간 · 촬영스튜디오 · 클래스룸 · 기업 오프사이트</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">3층 이상·지하 등 비선호층 / 이면도로·역에서 떨어진 입지 / 독립 출입이 가능한 구조</div></details><details><summary>우선 확인할 사항</summary><div class="a">옆 호실·상하층 소음 민원 가능성 / 주차 또는 대중교통 접근 / 심야 운영 시 건물 보안 체계</div></details></div></div></div><div id="model-unmanned"><img loading="lazy" src="/assets/gb/img/046.webp" alt=""><div><h2>무인 F&B · 리테일</h2><p>인건비를 줄일 수 있지만 보충·청소·위생·CS 비용은 계속 발생합니다. ‘사람이 없는 것’이 아니라 ‘관리가 시스템으로 옮겨진 것’입니다.</p><div class="source">무인 디저트카페 · 소형 쇼룸 · 셀프 리테일</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">1층 또는 가시성 높은 저층 / 주거·오피스 배후 수요 / 24시간 출입 통제가 가능한 구조</div></details><details><summary>우선 확인할 사항</summary><div class="a">식품위생·영업신고 요건 / 도난·파손 대응 체계 / 보충 동선과 재고 관리</div></details></div></div></div><div id="model-experience"><img loading="lazy" src="/assets/gb/img/069.webp" alt=""><div><h2>체험형 공간</h2><p>체류시간이 길고 객단가가 높은 대신, 안전·민원·보험 조건을 먼저 확인해야 합니다.</p><div class="source">키즈 · 게임 · 브랜드 체험 · 웰니스</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">주거 배후가 두터운 상권 / 면적 40평 이상 / 층고와 설비 여유</div></details><details><summary>우선 확인할 사항</summary><div class="a">연령별 안전 기준 / 소음·진동 민원 / 보험 및 안전관리 인력</div></details></div></div></div><div id="model-sublease"><img loading="lazy" src="/assets/gb/img/087.webp" alt=""><div><h2>입점 · 전대형</h2><p>임대인 동의와 전대차 구조, 운영주체와 계약기간을 먼저 확정해야 합니다. 구조가 정리되지 않으면 진행하지 않습니다.</p><div class="source">외부 브랜드 · 오피스 · 리테일 · F&B 입점</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">임대인이 직접 운영을 원치 않는 경우 / 외부 브랜드가 확정된 경우 / 중장기 계약이 가능한 경우</div></details><details><summary>우선 확인할 사항</summary><div class="a">전대 동의와 계약 구조 / 원상복구 범위 / 운영주체의 신용과 이력</div></details></div></div></div><div id="model-hybrid"><img loading="lazy" src="/assets/gb/img/050.webp" alt=""><div><h2>복합형</h2><p>시간대 또는 층별로 다른 수요를 배치해 공간 가동률을 높이는 방식입니다. 운영 복잡도가 올라가므로 관리 체계가 함께 설계돼야 합니다.</p><div class="source">쇼룸 + 클래스 · 카페 + 브랜드 체험 · 층별 복합</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">2개 층 이상 또는 60평 이상 / 낮·밤 수요가 뚜렷이 다른 상권 / 운영 파트너가 있는 경우</div></details><details><summary>우선 확인할 사항</summary><div class="a">용도 혼합에 따른 인허가 / 시간대별 출입·보안 / 수익 배분 구조</div></details></div></div></div><div id="model-stay"><img loading="lazy" src="/assets/gb/img/096.webp" alt=""><div><h2>숙박시설 활용</h2><p>숙박 제공은 숙박업 신고, 시설기준, 건축·소방 요건 등 적법성 확인이 전제입니다. 일반 공간대여와 혼용하지 않습니다.</p><div class="source">적법한 숙박시설의 유휴 객실 · 유휴층</div><div class="accordion"><details><summary>잘 맞는 조건</summary><div class="a">이미 숙박업 신고가 된 시설 / 객실 가동률이 낮은 층 / 운영 인력이 상주하는 경우</div></details><details><summary>우선 확인할 사항</summary><div class="a">숙박업 신고 및 시설기준 / 소방·건축 적합성 / 기존 운영과의 동선 분리</div></details></div></div></div><p class="source">{{ model_notice }}<br>이미지는 각 모델의 이해를 돕기 위한 연출 예시입니다.</p></section>
+<section class="wrap morework"><h2>함께 살펴볼 자료</h2><div><a href="/demand">업종별 수요와 매출 산식<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/business">운영 주체와 비용<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/report">검토서 예시<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
 {% endblock %}

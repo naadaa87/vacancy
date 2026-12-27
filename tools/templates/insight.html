@@ -59,6 +59,16 @@
       <p class="related-more"><a class="link-more" href="/guide">공실 해결 가이드 전체 보기</a><a class="link-more" href="/faq">자주 묻는 질문</a><a class="link-more" href="/glossary">용어 사전</a></p>
     </aside>
     {% endif %}
+    <nav class="nextTopic" aria-label="내 공간에 적용하기">
+    <strong>내 공간에 적용하기</strong>
+    {% if a.slug in ['vacancy-holding-cost','vacancy-development-pnl','rent-cut-vs-rent-free'] %}
+    <a href="/cost">공실 비용 계산</a><a href="/report">검토서 예시</a>
+    {% elif a.slug in ['strata-mall-vacancy','new-building-unleased','sangga-md'] %}
+    <a href="/developer">시행사·법인 검토</a><a href="/building">건대 복합개발 사례</a>
+    {% elif a.slug in ['vacancy-rate-statistics','local-market-vacancy'] %}
+    <a href="/market">시장 리포트</a><a href="/demand">수요 분석</a>
+    {% else %}<a href="/solution">공실 솔루션</a><a href="/demand">수요 분석</a><a href="/report">검토서 예시</a>{% endif %}
+    </nav>
     <nav class="article-nav" aria-label="이전·다음 글">
       {% if prev %}<a href="{{ prev.path }}">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
       {% if next %}<a href="{{ next.path }}">{{ next.title }} →</a>{% else %}<span></span>{% endif %}

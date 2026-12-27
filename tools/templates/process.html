@@ -1,108 +1,40 @@
 {% extends "base.html" %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>진행 방식</span></div>
-    <h1>누가 무엇을 언제 정하는지,<br>먼저 정하고 시작합니다.</h1>
-    <p>한 건물의 공실을 풀려면 임대인, 공백, 그리고 중개·세무·설계·운영 같은 협력 파트너가 함께 움직여야 합니다. 공백은 세 주체가 같은 기록을 보면서 일하도록 단계와 문서, 확인 절차를 정해 두었습니다.</p>
-    <div class="acts"><a class="btn btn-primary" href="/contact">건물주 공간 검토 요청</a><a class="btn btn-outline" href="/center/guide">임대인센터 이용가이드</a></div>
-  </div>
-</section>
+<div class="wrap intro">
+<div class="kicker">Process</div><h1>처음 문의부터 운영까지</h1><p>1차 검토는 무료입니다. 이후 현장진단과 개발은 업무 범위와 비용을 제안드리고, 동의하신 단계부터 진행합니다.</p>
+<div class="actions"><a class="btn " href="/report">검토서 예시</a><a class="btn outline" href="/business">업무 범위와 비용</a></div></div>
+<section class="wrap workflow bottom"><nav aria-label="진행 단계"><button data-phase="0" aria-pressed="true"><span>01</span>사전검토<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-phase="1" aria-pressed="false"><span>02</span>현장진단<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-phase="2" aria-pressed="false"><span>03</span>모델·수지 비교<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-phase="3" aria-pressed="false"><span>04</span>구축·오픈<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button><button data-phase="4" aria-pressed="false"><span>05</span>운영·개선<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></nav>
+<article id="phase" aria-live="polite"><img src="/assets/gb/img/030.webp" alt=""><h2>공간 정보를 보내 주세요.</h2>
+<div class="rows"><div><h3>건물주</h3><p>주소와 층, 면적, 현재 임대 조건을 알려주세요. 사진과 도면은 있으면 좋습니다.</p></div><div><h3>공백</h3><p>어떤 방향을 더 검토할지 정합니다. 가능성이 낮다면 그 이유를 함께 설명합니다.</p></div><div><h3>받는 자료</h3><p>1차 검토 의견 (영업일 2~3일)</p></div></div><div class="between"><span></span><button class="more" data-change="1">다음 단계 · 현장진단</button></div></article></section>
+  <div class="fog">
+<section class="wrap band twocol pair"><div>
+<div class="kicker">Owner Center</div><h2>의뢰하신 뒤에는</h2><a class="more" href="/center">임대인센터 둘러보기 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></a></div><div>
+<div class="rows"><div><h3>진행 현황</h3><p>지금 어느 단계인지, 무엇이 끝났고 무엇이 남았는지 항목별로 봅니다. 단계가 바뀌면 알림으로 알려 드립니다.</p></div><div><h3>확인 요청과 기록</h3><p>임대 조건이나 공사 견적처럼 결정이 필요한 사항은 화면에서 승인·수정 요청·보류로 응답하고, 응답은 날짜와 함께 남습니다.</p></div><div><h3>일정과 알림</h3><p>미팅·현장 방문·계약 일정을 확인하고 참석 여부를 알립니다. 기한과 일정은 전날 아침에 한 번 더 안내합니다.</p></div><div><h3>자료·문의·정산</h3><p>요청받은 자료를 바로 올리고 궁금한 점을 남깁니다. 청구·납부 내역과 진행 기록은 프로젝트가 끝난 뒤에도 다시 볼 수 있습니다.</p></div></div></div></section></div>
+<div class="wrap ownersline nextStep"><div><h3>검토를 맡기면 무엇을 받을 수 있나요?</h3><p>상층부 32평을 가정해 후보 업종과 보류 이유를 정리한 검토서를 준비했습니다.</p></div><a class="btn " href="/report">검토서 예시 보기</a></div>
+<section class="wrap band twocol pair processRules"><div>
+<div class="kicker">Project management</div><h2>함께 결정할 일과<br>남겨야 할 기록</h2></div><div class="accordion">
+{% for step in pp.steps %}<details><summary>{{ loop.index }}. {{ step.label }}</summary><div class="a"><p>{{ step.do }}</p><p>{{ step.you }}</p><p><b>결과물</b> &nbsp; {{ step.out }}</p><p>{{ step.partner }}</p></div></details>{% endfor %}
+<details><summary>참여자별 책임과 권한</summary><div class="a">{% for role in pp.roles %}<p><b>{{ role.who }}</b> · {{ role.lead }}</p><p>{{ role.see }}</p>{% endfor %}</div></details>
+<details><summary>필요한 단계에 작성하는 문서 8종</summary><div class="a">{% for name,who,purpose in pp.docs %}<p><b>{{ name }}</b> · {{ who }}<br>{{ purpose }}</p>{% endfor %}</div></details>
+</div></section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>세 주체의 역할</h2>
-      <p>준비하고 추천하는 사람과 결정하는 사람을 나눕니다. 역할이 적히지 않은 일은 아무도 하지 않게 되기 때문입니다.</p>
-    </div>
-    <div class="pp-roles">
-      {% for r in pp.roles %}
-      <div class="pp-role{% if r.me %} me{% endif %}">
-        <b>{{ r.who }}</b>
-        <p>{{ r.lead }}</p>
-        <h3>결정하는 것</h3>
-        <ul>{% for d in r.decide %}<li>{{ d }}</li>{% endfor %}</ul>
-        <h3>보는 것</h3>
-        <p class="see">{{ r.see }}</p>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>모두가 같은 다섯 단계를 봅니다</h2>
-      <p>임대인, 협력 파트너, 공백이 같은 다섯 단계를 봅니다. 임대인센터에는 단계마다 꼭 필요한 일과 지금 하실 일만 보이고, 세부 기준과 양식은 필요한 프로젝트에서만 따로 공유합니다. 「자료 보완」「답변 대기」는 단계와 따로 표시합니다.</p>
-    </div>
-    <ol class="pp-steps">
-      {% for s in pp.steps %}
-      <li>
-        <div class="pp-step-h"><span class="n num">{{ loop.index }}</span><div><h3>{{ s.label }}</h3><span class="g">{{ s.gates }}</span></div></div>
-        <dl>
-          <dt>공백이 하는 일</dt><dd>{{ s.do }}</dd>
-          <dt>임대인이 하실 일</dt><dd>{{ s.you }}</dd>
-          <dt>받으시는 것</dt><dd><b>{{ s.out }}</b></dd>
-          {% if s.partner %}<dt>함께하는 파트너</dt><dd>{{ s.partner }}</dd>{% endif %}
-        </dl>
-      </li>
-      {% endfor %}
-    </ol>
-    <p class="footnote">1차 검토 의견은 비용이 없습니다. 현장진단과 상세 기획은 범위와 비용을 먼저 안내하고 동의를 받은 뒤 시작합니다. 모든 공간이 다섯 단계를 다 거치지는 않습니다. 진단 결과 보류나 다른 선택지가 낫다면 그 이유와 함께 안내합니다.</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>함께 일하는 방식</h2>
-      <p>전화와 메신저로 흩어지던 보고·결정·자료를 프로젝트 하나에 모읍니다.</p>
-    </div>
-    <ul class="pp-principles">
-      {% for p in pp.principles %}<li><b>{{ p.t }}</b><p>{{ p.d }}</p></li>{% endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap grid-2 pp-split">
-    <div>
-      <h2>후보를 고를 때는<br>점수보다 확인이 먼저입니다</h2>
-      <p class="muted" style="margin-top:18px">운영사나 임차 후보가 아무리 좋아 보여도, 아래 다섯 가지 중 하나라도 확인되지 않으면 점수를 매기지 않고 보류합니다. 확인된 충돌이 있으면 그 조건으로는 제안하지 않습니다. 다섯 가지를 모두 통과한 뒤에야 입지·수요, 물리 적합, 비용·계약, 실행·일정, 근거를 비교합니다.</p>
-      <p class="muted">점수가 높아도 자료 공개, 자금 집행, 서명은 각각 따로 승인합니다.</p>
-    </div>
-    <ol class="pp-checks">
-      {% for c in pp.checks %}<li><b>{{ c[0] }}</b><span>{{ c[1] }}</span></li>{% endfor %}
-    </ol>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>필요할 때 문서로 남기는 여덟 가지</h2>
-      <p>모든 프로젝트가 여덟 가지를 다 쓰는 것은 아닙니다. 그 프로젝트에 필요한 문서만 골라 임대인센터에서 작성하고 공유합니다. 확인을 요청한 문서는 승인·수정 요청·보류로 응답할 수 있고, 승인된 버전은 고칠 수 없어 새 버전으로 남습니다.</p>
-    </div>
-    <ul class="pp-docs">
-      {% for d in pp.docs %}<li><span class="num">{{ '%02d'|format(loop.index) }}</span><b>{{ d[0] }}</b><em>{{ d[1] }} 작성</em><p>{{ d[2] }}</p></li>{% endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>자주 묻는 질문</h2>
-    </div>
-    <div class="faq">
-      {% for f in pp.faq %}
-      <details><summary>{{ f.q }}</summary><div class="a">{{ f.a }}</div></details>
-      {% endfor %}
-    </div>
-    <div class="section-foot"><a class="link-more" href="/solution">솔루션과 산출물</a><a class="link-more" href="/partners">협력 파트너 참여 방식</a><a class="link-more" href="/faq">질문 더 보기</a></div>
-  </div>
-</section>
-
-{% include "_cta.html" %}
+<section class="wrap band twocol faqsection"><div>
+<div class="kicker">FAQ</div><h2>진행 전 자주 묻는 질문</h2></div><div class="accordion">{% for f in pp.faq %}<details><summary>{{ f.q }}</summary><div class="a">{{ f.a|rich }}</div></details>{% endfor %}</div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
+<template id="stage-0"><img src="/assets/gb/img/030.webp" alt=""><h2>공간 정보를 보내 주세요.</h2>
+<div class="rows"><div><h3>건물주</h3><p>주소와 층, 면적, 현재 임대 조건을 알려주세요. 사진과 도면은 있으면 좋습니다.</p></div><div><h3>공백</h3><p>어떤 방향을 더 검토할지 정합니다. 가능성이 낮다면 그 이유를 함께 설명합니다.</p></div><div><h3>받는 자료</h3><p>1차 검토 의견 (영업일 2~3일)</p></div></div><div class="between"><span></span><button class="more" data-change="1">다음 단계 · 현장진단</button></div>
+</template>
+<template id="stage-1"><img src="/assets/gb/img/022.webp" alt=""><h2>현장에서 동선과 설비를 살핍니다.</h2>
+<div class="rows"><div><h3>건물주</h3><p>현장 방문이 가능한 일정과 출입 방법을 조율합니다.</p></div><div><h3>공백</h3><p>계단과 출입구, 급배수, 전력, 소음, 주차 여건을 확인하고 후보 업종을 좁힙니다.</p></div><div><h3>받는 자료</h3><p>공간진단 리포트</p></div></div><div class="between"><button class="more" data-change="-1">이전 단계</button><button class="more" data-change="1">다음 단계 · 모델·수지 비교</button></div>
+</template>
+<template id="stage-2"><img src="/assets/gb/img/031.webp" alt=""><h2>후보 업종별로 손익을 비교합니다.</h2>
+<div class="rows"><div><h3>건물주</h3><p>쓸 수 있는 예산과 운영에 직접 참여할 수 있는 범위를 알려주세요.</p></div><div><h3>공백</h3><p>예상 단가와 이용률, 초기 투자비, 고정비를 놓고 어떤 조건에서 손익분기점을 넘을지 계산합니다.</p></div><div><h3>받는 자료</h3><p>수익모델 비교표 · 예상 손익계산서</p></div></div><div class="between"><button class="more" data-change="-1">이전 단계</button><button class="more" data-change="1">다음 단계 · 구축·오픈</button></div>
+</template>
+<template id="stage-3"><img src="/assets/gb/img/040.webp" alt=""><h2>공사부터 첫 손님을 맞을 준비까지 맡습니다.</h2>
+<div class="rows"><div><h3>건물주</h3><p>평면도와 견적, 일정을 검토하고 진행 범위를 확정합니다.</p></div><div><h3>공백</h3><p>공간 디자인, 공사 관리와 집기 구매를 진행하고 촬영과 예약 채널 등록을 마칩니다.</p></div><div><h3>받는 자료</h3><p>공간구성·디자인안 · 오픈 체크리스트</p></div></div><div class="between"><button class="more" data-change="-1">이전 단계</button><button class="more" data-change="1">다음 단계 · 운영·개선</button></div>
+</template>
+<template id="stage-4"><img src="/assets/gb/img/112.webp" alt=""><h2>오픈한 뒤에는 운영비와 이용률을 함께 봅니다.</h2>
+<div class="rows"><div><h3>건물주</h3><p>운영 리포트를 보고 가격과 상품을 조정할지 결정합니다.</p></div><div><h3>공백</h3><p>예약과 고객 응대, 청소, 정산을 관리하고 시간대별 이용률과 후기를 바탕으로 개선안을 냅니다.</p></div><div><h3>받는 자료</h3><p>운영 매뉴얼 · 월간 운영 리포트</p></div></div><div class="between"><button class="more" data-change="-1">이전 단계</button><a class="btn " href="/contact">공간 검토 요청</a></div>
+</template>
 {% endblock %}

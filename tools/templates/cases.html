@@ -1,73 +1,24 @@
 {% extends "base.html" %}
-{% import "_ba.html" as ba %}
 {% block main %}
-<section class="page-head">
-  <div class="wrap">
-    <div class="crumb"><a href="/">홈</a><span>/</span><span>개발사례</span></div>
-    <h1>일반 임대로 풀리지 않던 공간의 기록입니다.</h1>
-    <p>수익 숫자만 나열하지 않습니다. 공간의 조건, 왜 비어 있었는지, 어떤 모델을 골랐고 다른 모델은 왜 제외했는지, 공백이 맡은 범위와 결과를 같은 틀로 적습니다.</p>
-    <div class="acts"><a class="btn btn-outline" href="#case-list">수치로 보는 사례 {{ cases|length }}건</a><a class="btn btn-outline" href="#before-after">공사 전후 사진 {{ before_after|length }}곳</a></div>
-  </div>
-</section>
+<div class="wrap intro">
+<div class="kicker">Projects</div><h1>개발 사례</h1><p>블랭크의 공간 디자인·시공 브랜드 코어무드가 맡은 현장입니다. 사진을 선택하면 공사 전 모습과 달라진 점을 볼 수 있습니다.</p>
+<div class="actions"><a class="btn" href="#case-list">운영 사례 {{ cases|length }}곳</a><a class="btn outline" href="/building">건대 복합 개발</a></div></div>
+<section class="wrap bottom" id="before-after">
+<div class="filters" id="projects-filter"><button aria-pressed="true" data-filter="0">전체</button><button aria-pressed="false" data-filter="1">식음료</button><button aria-pressed="false" data-filter="2">파티룸</button><button aria-pressed="false" data-filter="3">미용·여가</button><button aria-pressed="false" data-filter="4">학습·촬영</button><button aria-pressed="false" data-filter="5">숙박</button></div><div class="trio" id="projects">{% for b in case_photos %}<a class="casecard" data-key="{{ b.key }}" href="/cases/{{ b.key }}">
+<div class="thumb"><img src="/assets/img/ba/{{ b.key }}-a-778.webp" alt="{{ b.place }} {{ b.use }} 시공 후" loading="lazy"><img src="/assets/img/ba/{{ b.key }}-b-778.webp" alt="" loading="lazy"><span>시공 전</span></div>
+<div class="ptitle"><div><span>{{ b.place }} &nbsp; / &nbsp; {{ b.use }}</span><h3>{{ b.title }}</h3></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 12h14M12 5v14"/></svg></div></a>{% endfor %}</div><p class="source">시공 기록과 매출을 공개한 운영 사례는 서로 다른 자료입니다.</p></section>
+<section id="case-list" class="wrap bottom">
+<div class="intro">
+<div class="kicker">Operating results</div><h2>운영 사례와 매출</h2></div>
+<div class="notice"><b>숫자를 읽는 기준</b>기대 월세는 공실 당시 받고자 했던 임대료입니다. 운영 후 월평균 매출은 운영비를 빼기 전의 금액입니다. 두 숫자의 차이는 이익이 아닙니다. 공개 자료에는 사례별 집계 기간이 명시돼 있지 않습니다. 실제 결과는 입지와 투자비, 운영 조건에 따라 달라집니다.</div>
 
-<section class="section">
-  <div class="wrap">
-    <div class="case-filter" role="group" aria-label="사례 필터">
-      <button type="button" aria-pressed="true" data-filter="all">전체 {{ cases|length }}건</button>
-      {% for name, tags in case_filters %}<button type="button" aria-pressed="false" data-filter="{{ tags|join(',') }}">{{ name }}</button>{% endfor %}
-    </div>
-    <h2 class="sr-only">공개 공실개발 사례</h2>
-    <div class="case-list" id="case-list">
-      {% for c in cases %}{% include "_case_row.html" %}{% endfor %}
-      <p class="case-empty" id="case-empty" hidden>해당 조건의 공개 사례가 아직 없습니다. 비슷한 조건이라면 문의를 남겨주세요.</p>
-    </div>
-    <p class="footnote">{{ case_footnote }} 기대임대료는 당시 인근 유사 매물과 중개 의견을 기준으로 산정했습니다.</p>
-  </div>
-</section>
-
-<section class="section section-alt" id="before-after">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>공사 전후 사진</h2>
-      <p>주식회사 블랭크의 공간 브랜딩·인테리어 서비스 Core Mood가 시공한 {{ before_after|length }}곳입니다. 위 매출 사례와는 별도로 정리한 시공 기록이며, 손잡이를 좌우로 움직여 비교할 수 있습니다.</p>
-    </div>
-    <ul class="ba-grid">
-      {% for b in before_after %}{{ ba.card(b) }}{% endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>공실 유형별 접근</h2>
-      <p>340개가 넘는 공간을 다루며 반복해서 만난 유형입니다. 같은 유형이라도 건물 조건에 따라 판단은 달라집니다.</p>
-    </div>
-    <ul class="type-grid">
-      {% for t in case_types %}<li><b>{{ t.name }}</b><p>{{ t.desc }}</p></li>{% endfor %}
-    </ul>
-    <div class="section-head" style="margin-top:clamp(40px,5vw,64px);margin-bottom:24px">
-      <h3>내 공간과 가까운 유형의 가이드</h3>
-    </div>
-    <p class="chips">{% for t in pillar.types %}<a href="{{ t.href }}">{{ t.name }}</a>{% endfor %}<a href="/guide">공실 해결 가이드</a></p>
-  </div>
-</section>
-
-{% include "_cta.html" %}
-{% endblock %}
-{% block scripts %}
-<script>
-(function(){
-  var btns=document.querySelectorAll('.case-filter button');
-  var rows=document.querySelectorAll('#case-list .case-row');
-  var empty=document.getElementById('case-empty');
-  btns.forEach(function(b){b.addEventListener('click',function(){
-    btns.forEach(function(x){x.setAttribute('aria-pressed','false')});
-    b.setAttribute('aria-pressed','true');
-    var f=b.dataset.filter.split(','), n=0;
-    rows.forEach(function(r){var on=f[0]==='all'||r.dataset.tags.split(',').some(function(t){return f.indexOf(t)>-1}); r.hidden=!on; if(on)n++;});
-    empty.hidden=n>0;
-  })});
-})();
-</script>
+<div class="filters" id="record-filters"><button data-tags="" aria-pressed="true">전체</button>{% for name,tags in case_filters %}<button data-tags="{{ tags|join(',') }}" aria-pressed="false">{{ name }}</button>{% endfor %}</div>
+<div class="ops">{% for c in cases %}
+<details id="case-{{ c.id }}" data-tags="{{ c.tags|join(',') }}"{% if loop.first %} open{% endif %}><summary><div><small>{{ c.model }}</small>{{ c.title }}</div></summary>
+<div class="opcontent"><div><h3>공실 당시</h3><p>{{ c.problem }}</p><h3>선택한 이유</h3><p>{{ c.judgement }}</p><div class="source">{{ c.area_label }} · {{ c.floor }} · {{ c.pyeong }}평<br>{{ c.scope }}</div></div>
+<div class="opnums"><div>공실 당시 기대 월세<b>{{ c.rent_before }}만 원</b></div><div>운영 후 월평균 매출<b>{{ c.sales_after }}만 원</b><small>운영비 차감 전</small></div></div></div>
+</details>{% endfor %}</div></section>
+<section class="wrap morework"><h2>함께 살펴볼 자료</h2><div><a href="/building">건대 한 건물의 세 브랜드<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/cases#case-list">운영 사례 6곳<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a><a href="/about">대표의 공간사업 이력<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
+<section class="closing"><div class="wrap"><div><h2>비어 있는 공간을 알려주세요.</h2><p>지역과 층, 면적을 알려주시면 영업일 2~3일 안에 무료로 1차 검토 의견을 드립니다.</p></div>
+<div class="actions"><a href="/contact" class="btn white">공간 검토 요청</a><a href="/assessment" class="btn clear">3분 사전진단</a></div></div></section>
 {% endblock %}

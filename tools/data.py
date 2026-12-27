@@ -27,10 +27,13 @@ SITE = {
     "year": "2026",
     "claims_asof": "2026년 7월",
     # 공식 채널 주소 (네이버 블로그·플레이스, 인스타그램, 유튜브 등). 넣으면 검색엔진에 ‘같은 회사’로 알려 줍니다. 실제로 운영하는 주소만 적으세요.
-    "same_as": [],
+    "same_as": ["https://blankgroup.kr/"],
+    # 회사 공식 홈페이지 (바닥글 · 회사소개 · llms.txt 에 표시)
+    "company_url": "https://blankgroup.kr",
     # 회사가 운영하는 다른 서비스 (바닥글과 검색엔진용 정보에 함께 표시)
     "family": [
         {"name": "BLANK SPACE INDEX", "url": "https://blankspaceindex.com", "desc": "공간의 가치를 데이터로 진단하는 평가 서비스"},
+        {"name": "블랭크 파트너스", "url": "https://blankpartners.kr", "desc": "블랭크와 함께할 사업·운영 파트너 모집"},
     ],
     # 대표 개인 홈페이지 (검색엔진에 같은 사람임을 알려 줍니다)
     "ceo_same_as": ["https://choisijun.com"],

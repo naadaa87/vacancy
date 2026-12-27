@@ -580,6 +580,8 @@ body.menu-open .mobile-menu { display: block; position: fixed; top: 72px; left: 
 .footer-nav div { display: grid; gap: 8px; align-content: start; }
 .footer-nav strong { color: var(--ink); margin-bottom: 4px; }
 .footer-bottom { padding-top: 24px; display: grid; gap: 10px; }
+.footer-family { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding-top: 24px; font-size: var(--fs-sm, 14px); }
+.footer-family strong { color: var(--ink); }
 .footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-xs); color: var(--ink-3); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-xs); color: var(--ink-3); }
 .footer-links b { color: var(--ink); }

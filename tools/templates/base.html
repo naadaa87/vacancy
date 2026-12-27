@@ -130,9 +130,7 @@
           <a href="/about">회사소개</a>
           <a href="/brands">운영브랜드</a>
           <a href="/partners">파트너</a>
-          {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
-          {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}">대표 {{ site.ceo }}</a>
-          {% endfor %}</div>
+        </div>
         <div>
           <strong>문의</strong>
           <a href="/contact">공간 검토 요청</a>
@@ -143,6 +141,12 @@
         </div>
       </nav>
     </div>
+    <nav class="footer-family" aria-label="패밀리 사이트">
+      <strong>패밀리 사이트</strong>
+      <a href="{{ site.company_url }}" title="{{ site.company }} 공식 홈페이지">블랭크 공식 홈페이지</a>
+      {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
+      {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}" title="{{ site.company }} 대표 {{ site.ceo }} 홈페이지">{{ site.ceo }} 대표</a>
+      {% endfor %}</nav>
     <div class="footer-bottom">
       <p class="footer-legal">
         <span>{{ site.company }}</span>

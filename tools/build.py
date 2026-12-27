@@ -320,7 +320,8 @@ def build_rss():
 def company_facts():
     S = D.SITE
     lines = ["- 회사명: %s (%s)" % (S["company"], S["company_en"]), "- 서비스 브랜드: 공백 (GONG BAEK) — 상가·건물 공실개발 솔루션 (2024년 출시)", "- 대표: %s" % S["ceo"],
-             "- 주소: %s" % S["address"], "- 연락처: %s / %s" % (S["phone"], S["email"]), "- 홈페이지: %s" % DOMAIN]
+             "- 주소: %s" % S["address"], "- 연락처: %s / %s" % (S["phone"], S["email"]), "- 홈페이지: %s" % DOMAIN, "- 회사 공식 홈페이지: %s" % S["company_url"],
+             "- 같은 회사의 다른 사이트: " + ", ".join(["%s(%s)" % (f["name"], f["url"]) for f in S["family"]] + ["%s 대표(%s)" % (S["ceo"], u) for u in S["ceo_same_as"]])]
     for c in D.CLAIMS + D.CLAIMS_EXTRA:
         lines.append("- %s: %s%s (%s)" % (c["label"], c["value"], c["unit"], c["note"]))
     lines.append("- 운영 브랜드: " + ", ".join(b["name"] for b in D.BRANDS if b["public"] and b["status"] in ("core", "active")))

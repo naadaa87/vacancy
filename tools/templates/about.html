@@ -68,6 +68,7 @@
       <h2>회사 정보</h2>
       <table class="info-table" style="margin-top:20px">
         <tr><td>회사명</td><td>{{ site.company }} ({{ site.company_en }})</td></tr>
+        <tr><td>회사 홈페이지</td><td><a href="{{ site.company_url }}">{{ site.company_url|replace('https://','') }}</a></td></tr>
         <tr><td>서비스 브랜드</td><td>공백 (GONG BAEK, 空白)</td></tr>
         <tr><td>대표이사</td><td>{{ site.ceo }}</td></tr>
         <tr><td>주소</td><td>{{ site.address }}</td></tr>
@@ -81,6 +82,7 @@
       <p class="muted" style="margin-top:20px">공백은 실행 사업입니다. 그 옆에서 공간의 조건을 숫자로 진단하는 평가 서비스 <b>BLANK SPACE INDEX</b>를 함께 운영합니다. 공실 원인, 적정 임대료, 영업 가능성, 공간수익화 적합성을 기준에 따라 판정하고, 판정 근거와 한계를 함께 공개하는 것이 목표입니다.</p>
       {% if site.index_url %}
       <div class="section-foot"><a class="btn btn-outline" href="{{ site.index_url }}">BLANK SPACE INDEX 바로가기</a></div>
+      <p class="muted" style="margin-top:20px">회사 전체 소개와 포트폴리오는 <a href="{{ site.company_url }}">블랭크 공식 홈페이지</a>에서, 함께 사업할 파트너 모집은 <a href="https://blankpartners.kr">블랭크 파트너스</a>에서 볼 수 있습니다.</p>
       {% else %}
       <p class="tiny" style="margin-top:14px">평가 플랫폼은 오픈 준비 중입니다. 그 전까지는 공간 사전진단과 상담으로 같은 질문에 답해 드립니다.</p>
       <div class="section-foot"><a class="btn btn-outline" href="/assessment">공간 사전진단</a></div>

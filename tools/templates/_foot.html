@@ -22,6 +22,7 @@
       <strong>패밀리 사이트</strong>
       <a href="{{ site.company_url }}" title="{{ site.company }} 공식 홈페이지">블랭크 공식 홈페이지</a>
       {% for f in site.family %}<a href="{{ f.url }}" title="{{ f.desc }}">{{ f.name }}</a>
+      {% endfor %}{% for f in site.family_links %}<a href="{{ f.url }}" title="{{ f.desc }}" target="_blank" rel="noopener">{{ f.name }}</a>
       {% endfor %}{% for u in site.ceo_same_as %}<a href="{{ u }}" title="{{ site.company }} 대표 {{ site.ceo }} 홈페이지">{{ site.ceo }} 대표</a>
       {% endfor %}</nav><div class="copyright"><span>© {{ site.year }} {{ site.company_en }}</span><a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><button type="button" id="topback">맨 위로</button></div>
 </div></footer>

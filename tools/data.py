@@ -35,6 +35,14 @@ SITE = {
         {"name": "BLANK SPACE INDEX", "url": "https://blankspaceindex.com", "desc": "공간의 가치를 데이터로 진단하는 평가 서비스"},
         {"name": "블랭크 파트너스", "url": "https://blankpartners.kr", "desc": "블랭크와 함께할 사업·운영 파트너 모집"},
     ],
+    # 함께 찾으면 좋은 관련 사이트 (바닥글 패밀리 사이트에만 표시합니다. 회사 브랜드 정보에는 넣지 않습니다)
+    "family_links": [
+        {"name": "지유공간개발", "url": "https://guspace.kr", "desc": "건물 시설관리(FM)·자산관리(PM)"},
+        {"name": "오르비스중개법인", "url": "https://orbis-estate.com", "desc": "상업용 부동산 중개·상권분석"},
+        {"name": "코어무드", "url": "https://coremood.kr", "desc": "상업공간 브랜딩·인테리어"},
+        {"name": "스스로연구소", "url": "https://seuseurolab.com", "desc": "상가·매장 셀프 인테리어 가이드"},
+        {"name": "반듯", "url": "https://bandeut24.com", "desc": "특수청소·상가 청소"},
+    ],
     # 대표 개인 홈페이지 (검색엔진에 같은 사람임을 알려 줍니다)
     "ceo_same_as": ["https://choisijun.com"],
     # 구글 서치 콘솔·Bing 웹마스터 도구의 소유 확인 코드 (메타 태그 방식으로 받았을 때 content 값만 넣습니다)
